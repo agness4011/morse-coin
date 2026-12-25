@@ -9,6 +9,7 @@
   gap:10px;
   font-size:14px;
 }
+.exhibit ~ .site-footer { border-top:0; }
 .site-footer a { color:inherit; }
 .site-footer > a { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; text-decoration:none; min-height:44px; }
 .site-footer > a:hover span { text-decoration:underline; }
