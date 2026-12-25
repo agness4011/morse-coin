@@ -4,6 +4,29 @@ import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 import { readFile } from "node:fs/promises";
 
+test("관리자 집계는 서비스 역할만 조회하며 만료된 방을 제외한다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec("create role service_role");
+  await db.exec(await readFile("supabase/migrations/011_admin_dashboard.sql","utf8"));
+  const [a,b]=[randomUUID(),randomUUID()];
+  const snapshot=async()=> (await db.query("select public.morse_admin_counts() as counts")).rows[0].counts;
+  for(const role of ["anon","authenticated"]) {
+    await db.exec("set role "+role);
+    await assert.rejects(snapshot,/permission denied/);
+    await db.exec("reset role");
+  }
+  await call(a,{action:"join",val:"Alice"});
+  await call(a,{mode:"chat",action:"join"});
+  assert.deepEqual(await snapshot(),{duels:0,duelQueue:1,chats:0,chatQueue:1,members:0});
+  await call(b,{action:"join",val:"Bob"});
+  await call(b,{mode:"chat",action:"join"});
+  await db.exec("set role service_role");
+  assert.deepEqual(await snapshot(),{duels:1,duelQueue:0,chats:1,chatQueue:0,members:0});
+  await db.exec("reset role; update duel.players set seen=now()-interval '1 minute'; update duel.chats set seen_a=now()-interval '1 minute'");
+  assert.deepEqual(await snapshot(),{duels:0,duelQueue:0,chats:0,chatQueue:0,members:0});
+});
+
 test("계정별 매칭, 채팅, 가입 요청 제한과 시간 경과 후 초기화",async t=>{
   const {db,call}=await localDuel();
   t.after(()=>db.close());

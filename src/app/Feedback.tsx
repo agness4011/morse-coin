@@ -45,6 +45,7 @@ export function Feedback() {
     }
   }
 
+  if (path==="/admin") return null;
   return <footer className="site-footer">
     <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
     <button onClick={()=>{

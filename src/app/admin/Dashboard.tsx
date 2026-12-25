@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import type { Point, Range, Snapshot } from "./types";
+
+const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
+const date=(t:number)=>new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+clock(t);
+const n=(v?:number|null)=>v==null || !Number.isFinite(v)?"—":v.toLocaleString("ko-KR",{maximumFractionDigits:1});
+const periods={"1h":"1시간","24h":"24시간","7d":"7일"};
+const pages:Record<string,string>={"/":"홈","/lesson":"레슨","/practice":"입력 연습","/duel":"대결","/chat":"랜덤 채팅","/guide":"가이드","/coin":"동전"};
+const missing="연결 확인 필요";
+
+function Plot({points,unit,empty}:{points:Point[];unit:string;empty:string}) {
+  const [hover,setHover]=useState<number>();
+  if (!points.length) return <div className="ops-empty">{empty}</div>;
+  const high=Math.max(...points.map(p=>p.value),1);
+  const first=points[0].time, last=points.at(-1)!.time;
+  const x=(p:Point)=>last===first?500:1000*(p.time-first)/(last-first);
+  const y=(p:Point)=>165-p.value/high*150;
+  const focus=points[hover??-1]??points.at(-1)!;
+  const line=points.map(p=>x(p)+","+y(p)).join(" ");
+  const label=last-first>86400000?date:clock;
+  return <div className="ops-chart">
+    <div className="ops-row"><b>{n(focus.value)} {unit}</b><span>{date(focus.time)}</span></div>
+    <svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label={label(first)+"부터 "+label(last)+"까지 최대 "+n(high)+unit}
+      onPointerLeave={()=>setHover(undefined)} onPointerMove={e=>{
+        const rect=e.currentTarget.getBoundingClientRect();
+        const cursor=1000*(e.clientX-rect.left)/rect.width;
+        setHover(points.reduce((best,p,i)=>Math.abs(x(p)-cursor)<Math.abs(x(points[best])-cursor)?i:best,0));
+      }}>
+      {[15,65,115,165].map(v=><line key={v} x1="0" x2="1000" y1={v} y2={v} stroke="var(--rule)" strokeDasharray="4 5"/>)}
+      <polygon points={"0,165 "+line+" 1000,165"} fill="var(--metal)" opacity=".22"/>
+      <polyline points={line} fill="none" stroke="var(--brass)" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
+      <line x1={x(focus)} x2={x(focus)} y1="5" y2="165" stroke="currentColor" vectorEffect="non-scaling-stroke"/>
+      <circle cx={x(focus)} cy={y(focus)} r="5" fill="currentColor"/>
+    </svg>
+    <div className="ops-row"><span>{label(first)}</span><span>MAX {n(Math.max(...points.map(p=>p.value)))} {unit}</span><span>{label(last)}</span></div>
+  </div>;
+}
+
+function Meter({label,value,detail}:{label:string;value?:number|null;detail?:string}) {
+  const level=value??0;
+  return <div className="ops-meter">
+    <div className="ops-row"><span>{label}</span><b>{detail??(value==null?"—":n(value)+"%")}</b></div>
+    <div><i style={{width:Math.max(0,Math.min(100,level))+"%",background:level>=90?"#ac3929":level>=70?"#ac7624":"var(--ink)"}}/></div>
+  </div>;
+}
+
+export default function Dashboard(){
+  const [key,setKey]=useState("");
+  const [error,setError]=useState("");
+  const [data,setData]=useState<Snapshot>();
+  const [period,setPeriod]=useState<Range>("1h");
+  const [chart,setChart]=useState<"API"|"Web"|"views"|"db">("API");
+  const [offset,setOffset]=useState(0);
+  const [refresh,setRefresh]=useState(0);
+  const [pending,setPending]=useState(false);
+  const [saving,setSaving]=useState("");
+  const [cpu,setCpu]=useState<number>();
+  const [history,setHistory]=useState<Point[]>([]);
+  const previous=useRef<Snapshot|undefined>(undefined);
+  function logout(){
+    setKey(""); setData(undefined); setOffset(0); setCpu(undefined); setHistory([]);
+    previous.current=undefined; setError(""); setPending(false);
+  }
+  useEffect(()=>{
+    if(!key) return;
+    const controller=new AbortController();
+    let timer:ReturnType<typeof setTimeout>, busy=false;
+    async function load(){
+      if(document.hidden || busy) return;
+      clearTimeout(timer);
+      busy=true;
+      setPending(true);
+      try {
+        const res=await fetch("/api/admin?range="+period+"&offset="+offset,{
+          headers:{Authorization:"Bearer "+key},cache:"no-store",
+          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])
+        });
+        if (controller.signal.aborted) return;
+        if(res.status===401){logout();setError("관리자 키와 서버 설정을 확인하세요.");return;}
+        if(!res.ok) throw Error();
+        const next:Snapshot=await res.json();
+        if(controller.signal.aborted) return;
+        const old=previous.current;
+        const db=next.db;
+        if(!db) setCpu(undefined);
+        if(db && old?.db && next.time-old.time>=10000){
+          const delta=db.cpu-old.db.cpu;
+          if(delta>0 && db.idle!=null && old.db.idle!=null)
+            setCpu(Math.max(0,Math.min(100,100*(1-(db.idle-old.db.idle)/delta))));
+          if(db.transactions!=null && old.db.transactions!=null && db.transactions>=old.db.transactions){
+            const value=(db.transactions-old.db.transactions)*1000/(next.time-old.time);
+            setHistory(items=>[...items.filter(p=>p.time>next.time-3600000),{time:next.time,value}]);
+          }
+        }
+        if(!old || next.time-old.time>=10000) previous.current=next;
+        setData(next);setError("");
+      }catch{if(!controller.signal.aborted)setError("갱신 실패 · 잠시 후 다시 시도합니다.");}
+      finally{
+        busy=false;
+        if(!controller.signal.aborted){setPending(false);timer=setTimeout(load,30000);}
+      }
+    }
+    const onFocus=()=>{if(!document.hidden) void load();};
+    document.addEventListener("visibilitychange",onFocus);
+    void load();
+    return ()=>{controller.abort();clearTimeout(timer);document.removeEventListener("visibilitychange",onFocus);};
+  },[key,period,offset,refresh]);
+
+  async function review(id:string,reviewed:boolean){
+    setSaving(id);
+    try{
+      const res=await fetch("/api/admin",{method:"PATCH",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
+        body:JSON.stringify({id,reviewed}),signal:AbortSignal.timeout(10000)});
+      if(!res.ok) throw Error();
+      setData(d=>d && ({...d,feedback:d.feedback?.map(item=>item.id===id?{...item,reviewed}:item)??null}));
+    }catch{setError("피드백 상태를 저장하지 못했습니다.");}
+    finally{setSaving("");}
+  }
+  const monitors=data?.uptime;
+  const api=monitors?.find(m=>m.name==="API");
+  const online=monitors?.length===2 && monitors.every(m=>m.status===2);
+  const rooms=data?.rooms;
+  const db=data?.db;
+  const ga=data?.analytics;
+  const samples=chart==="views"?ga?.trend:chart==="db"?history:monitors?.find(m=>m.name===chart)?.samples;
+  const incidents=monitors?.flatMap(m=>m.incidents.map(i=>({...i,name:m.name}))).sort((a,b)=>b.time-a.time);
+  return <main className="ops">
+    <header><Link href="/">Morse Coin</Link><span>Operations / 01</span>{key && <button onClick={logout}>잠금</button>}</header>
+    {!key ? <form className="ops-login" onSubmit={e=>{
+      e.preventDefault();setError("");setKey(String(new FormData(e.currentTarget).get("key")).trim());e.currentTarget.reset();
+    }}>
+      <h1>Operations</h1><label htmlFor="admin-key">관리자 키</label>
+      <input type="password" id="admin-key" name="key" autoComplete="current-password" required/>
+      <button className="primary">대시보드 열기 →</button>
+    </form> : null}
+    {error && <p role="alert">{error}</p>}
+    {key && !data && <p>{pending?"운영 지표를 확인하고 있습니다…":""}</p>}
+    {key && data && <>
+      <div className="ops-bar">
+        <h1>Overview</h1>
+        <div><span className={online?"ops-ok":"ops-warn"}>● {online?"정상":monitors?.some(m=>m.status===9)?"장애":"상태 확인 필요"}</span>
+        <span>{clock(data.time)} · 30초 갱신</span>
+        <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
+      </div>
+      <div className="ops-stats">
+        {([["활성 사용자",ga?.active,"GA4 · 최근 30분"],["대결 진행",rooms?.duels,"대기 "+n(rooms?.duelQueue)+"명"],
+          ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)
+          .map(([label,v,hint])=><div key={label}><span>{label}</span><b>{n(v)}</b><small>{hint}</small></div>)}
+      </div>
+      <div className="ops-grid">
+        <div>
+          <div className="ops-bar"><h2>Traffic</h2>
+          {chart!=="db" && <div>{(Object.keys(periods) as Range[]).map(r=><button key={r} disabled={pending} aria-pressed={period===r} onClick={()=>setPeriod(r)}>{periods[r]}</button>)}</div>}</div>
+          <div className="ops-tabs">{(["API","Web","views","db"] as const).map((id,i)=><button key={id} aria-pressed={id===chart} onClick={()=>setChart(id)}>{["API 응답","홈 응답","페이지 조회","DB 처리량"][i]}</button>)}</div>
+          <Plot points={samples??[]} unit={chart==="views"?"PV":chart==="db"?"TX/s":"ms"}
+            empty={chart==="db"&&db?"다음 갱신부터 표시합니다.":chart==="views"?"GA4 보고서 연결 확인 필요":"선택 구간의 응답 기록이 없습니다."}/>
+          <small>{chart==="db"?"현재 탭에서 수집한 최근 1시간 · 커밋과 롤백 합계":chart==="views"?"GA4 집계 지연 가능 · "+periods[period]:"UptimeRobot · 5분 간격 검사"}</small>
+        </div>
+        <div><h2>Database</h2>
+          <Meter label="CPU" value={cpu} detail={db && cpu==null?"측정 중":undefined}/>
+          <Meter label="메모리" value={db?.memory}/>
+          <Meter label="DB 연결" value={db?.max?db.connections/db.max*100:null} detail={n(db?.connections)+" / "+n(db?.max)}/>
+          <div className="ops-row"><span>가입 회원</span><b>{n(rooms?.members)}</b></div>
+          {!db && <small>Supabase Metrics · {missing}</small>}
+          {!rooms && <small>방 집계 · 011 SQL 적용 확인</small>}
+        </div>
+      </div>
+      <div className="ops-grid">
+        <div><div className="ops-bar"><h2>Pages</h2><span>{periods[period]} · {n(ga?.views)} PV</span></div>
+          {!ga?<p>GA4 보고서 연결 확인 필요</p>:ga.pages.length?ga.pages.map(p=><Meter key={p.name} label={pages[p.name]??p.name} detail={n(p.count)+" PV"} value={100*p.count/(ga.views||1)}/>):<p>조회 기록 없음</p>}
+        </div>
+        <div><h2>Incidents</h2>
+          <a href="https://dashboard.uptimerobot.com/" target="_blank" rel="noreferrer">UptimeRobot ↗</a>
+          <p>{!monitors?.length?missing:incidents?.length?"":"선택 기간에 감지된 장애 없음"}</p>
+          {incidents?.slice(0,5).map(i=><p key={i.name+i.time}>{i.name} · {date(i.time)} · {i.duration?i.duration+"초":"진행 중"}</p>)}
+          <a href="https://agness4011.sentry.io/issues/" target="_blank" rel="noreferrer">Sentry ↗</a>
+          {data.issues?.length?data.issues.map(i=><p key={i.url}><a href={i.url}>{i.title} · {i.count}회</a></p>):<p>{data.issues?"미해결 운영 오류 없음":"오류 내역 연결 확인 필요"}</p>}
+        </div>
+      </div>
+      <div className="ops-bar"><h2>Feedback</h2><div>
+        <button disabled={!offset||pending} onClick={()=>setOffset(offset-10)}>← 이전</button>
+        <span>{offset/10+1}</span>
+        <button disabled={pending||(data.feedback?.length??0)<=10} onClick={()=>setOffset(offset+10)}>다음 →</button></div></div>
+      {!data.feedback?.length && <p>{data.feedback?"접수된 피드백 없음":missing}</p>}
+      {data.feedback?.slice(0,10).map(f=><div className="ops-note" key={f.id}>
+        <small>{date(Date.parse(f.created_at))}<br/>{f.category==="issue"?"불편 사항":"개선 제안"} · {f.page}</small>
+        <p>{f.message}</p><button disabled={!!saving} aria-pressed={f.reviewed} onClick={()=>review(f.id,!f.reviewed)}>{f.reviewed?"확인 완료 ✓":"미확인"}</button>
+      </div>)}
+    </>}
+  </main>;
+}

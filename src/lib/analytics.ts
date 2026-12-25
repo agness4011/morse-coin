@@ -7,7 +7,7 @@ export const exclusionPath = "/analytics-off";
 export function canMeasure() {
   if (typeof window === "undefined") return false;
   const {hostname,pathname}=window.location;
-  if (pathname===exclusionPath || /^(localhost|.*\.localhost|127\..*|0\.0\.0\.0|\[::1\])$/.test(hostname)) return false;
+  if (pathname==="/admin" || pathname===exclusionPath || /^(localhost|.*\.localhost|127\..*|0\.0\.0\.0|\[::1\])$/.test(hostname)) return false;
   try { return localStorage.getItem(exclusionKey)!=="1"; }
   catch { return false; }
 }

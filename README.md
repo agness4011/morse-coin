@@ -98,6 +98,18 @@ Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차�
 `/guide`에서 교신 약어·Q 부호·무선 기술 용어를 검색하고 모스부호를 들을 수 있습니다.
 국가별 개인 아마추어국 입문 절차와 역사 연표의 원문 링크는 `src/app/guide/data.ts`에서 관리합니다.
 
+## 관리자 대시보드
+
+`/admin`에서 관리자 키를 입력합니다. 키는 열려 있는 화면의 메모리에만 유지되며 잠금 버튼 또는 새로고침으로 지워집니다. 운영에서는 HTTPS를 사용하세요. 키를 교체하면 이전 키로는 다음 요청부터 접근할 수 없습니다.
+
+1. 서버 환경 변수 `ADMIN_DASHBOARD_KEY`에 무작위 32바이트 이상의 키를 설정합니다. 로컬은 `.env.local`, 운영은 Vercel Production에 설정하고 재배포합니다. 관리자용 환경 변수에는 `NEXT_PUBLIC_` 접두사를 붙이지 마세요.
+2. 기존 Supabase URL과 서버 키로 리소스 지표 및 피드백을 조회합니다. 방과 회원 집계는 010까지 적용한 뒤 Supabase SQL Editor에서 `supabase/migrations/011_admin_dashboard.sql`을 한 번 실행합니다. 서비스 역할만 집계 함수를 실행할 수 있습니다.
+3. `UPTIMEROBOT_API_KEY`에는 가급적 읽기 전용 키를 사용합니다. 현재 운영 홈과 헬스 체크 모니터의 5분 검사 결과를 사용합니다.
+4. Google Cloud에서 Google Analytics Data API를 활성화하고 GA4 속성에 서비스 계정 이메일을 뷰어로 추가합니다. `GA4_PROPERTY_ID`는 숫자로 된 속성 ID입니다. 스트림 ID와 측정 ID는 사용할 수 없습니다. `GA4_SERVICE_ACCOUNT_JSON`에 서비스 계정 JSON 전체를 한 줄로 설정합니다. 로컬 dotenv에서는 바깥쪽에 작은따옴표를 씁니다.
+5. 개인 Sentry 프로젝트의 미해결 운영 오류를 보려면 해당 프로젝트에 접근 가능한 읽기 전용 `SENTRY_READ_TOKEN`을 설정합니다. DSN은 수집 전용입니다.
+
+화면을 보고 있을 때 30초마다 새로 조회합니다. CPU와 DB 초당 트랜잭션은 연속 두 표본의 차이로 계산합니다. DB 그래프는 화면을 연 이후 최장 1시간만 보관합니다. 메모리는 전체에서 사용 가능 메모리를 뺀 비율입니다. GA4 활성 사용자는 최근 30분, 페이지 조회는 GA4 처리 지연이 있을 수 있습니다. 대기·진행 수는 최근 상태 갱신을 기준으로 집계합니다. 피드백 확인 상태 변경은 실제 운영 DB에 반영됩니다.
+
 ## 운영 모니터링과 요청 제한
 
 1. 앱 배포 전에 Supabase SQL Editor에서 기존 001~009 적용 후 `supabase/migrations/010_request_limits.sql`을 한 번 실행합니다. 가입 요청을 검사하는 RPC가 없으면 가입 API가 503을 반환합니다.
