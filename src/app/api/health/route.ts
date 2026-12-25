@@ -1,0 +1,32 @@
+export async function GET() {
+  const started = performance.now();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  let healthy = false;
+
+  if (url && secret) {
+    try {
+      // Check PostgREST and PostgreSQL without retrieving any feedback rows.
+      const response = await fetch(new URL("/rest/v1/feedback?select=id&limit=0", url), {
+        method: "HEAD",
+        headers: { apikey: secret },
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      });
+      healthy = response.ok;
+    } catch {
+      // Keep upstream errors and configuration out of this public response.
+      healthy = false;
+    }
+  }
+
+  return Response.json({
+    status: healthy ? "healthy" : "unhealthy",
+    database: healthy ? "connected" : "unavailable",
+    latency: Math.round(performance.now() - started),
+  }, {
+    status: healthy ? 200 : 503,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
