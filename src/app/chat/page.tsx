@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -57,6 +59,7 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
     }
   }
   function monitor(text:string,id:string) {
+    track(preview?"chat_preview":"chat_play");
     const tone=sound(text);
     setPlaying(id);
     playback.current=tone;
@@ -124,6 +127,13 @@ export default function Chat() {
       if (data.feedback) {setError(data.feedback);return false;}
       if (action!=="status" || data.phase==="idle") setError("");
       if (action==="send" || action==="leave") channel.current?.notify();
+      const prev=current.current;
+      const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
+      if (joining) track("chat_start");
+      if (data.phase==="live" && (joining || (prev?.phase==="waiting" && prev.room===data.room)))
+        track("chat_match");
+      if (action==="leave" && prev?.phase==="waiting") track("chat_cancel");
+      if (action==="send" && data.phase==="live") track("chat_send");
       setEnded(action==="status" && data.phase==="idle" && !!current.current?.room);
       current.current=data;
       setState(data);

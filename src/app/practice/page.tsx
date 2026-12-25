@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useLanguage } from "@/app/Language";
 
 import { useState } from "react";
@@ -28,7 +30,8 @@ export default function Practice() {
   const key=round[answers.length];
   const correct=round.filter((k,i)=>answers[i]===letters[k].code);
   const missed=round.filter((k,i)=>answers[i] && answers[i]!==letters[k].code);
-  function start(pool:string[]) {
+  function start(pool:string[],mode:"random"|"retry"|"review"="random") {
+    if (pool.length) track("practice_start",{practice_mode:mode});
     setRound(questions(pool));
     setAnswers([]);
     setInput("");
@@ -36,6 +39,10 @@ export default function Practice() {
   }
   function submit() {
     if (!input || !key) return;
+    if (answers.length+1===round.length) {
+      const hits=correct.length+Number(input===letters[key].code);
+      track("practice_complete",{accuracy:Math.round(hits*100/round.length)});
+    }
     setAnswers([...answers,input]);
     setInput("");
     setHint(false);
@@ -52,11 +59,11 @@ export default function Practice() {
             {missed.map(k=><button key={k} className="review" onClick={()=>sound(k)}>
               {k}　{symbols(answers[round.indexOf(k)])} → {symbols(letters[k].code)}　▶
             </button>)}
-            <button className="wide" onClick={()=>start(missed)}>{t("오답 다시 연습")}</button>
+            <button className="wide" onClick={()=>start(missed,"retry")}>{t("오답 다시 연습")}</button>
           </> : <p>{t("모두 맞혔어요!")}</p>}
         </> : <p>{t("화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.")}</p>}
         <button className="wide primary" disabled={!ready} onClick={()=>start(alphabet)}>{t("랜덤 10문제 시작")}</button>
-        <button className="wide" disabled={!ready || !learned} onClick={()=>start([...learned])}>
+        <button className="wide" disabled={!ready || !learned} onClick={()=>start([...learned],"review")}>
           {t("학습한 문자 복습 ·")} {Math.min(learned.length,10)}{t("문제")}
         </button>
       </> : <>
@@ -64,7 +71,7 @@ export default function Practice() {
         <div className="practice-letter">{key}</div>
         <div className="radio-row">
           <button onClick={()=>sound(key)}>{t("▶ 듣기")}</button>
-          <button onClick={()=>setHint(!hint)}>{hint ? symbols(letters[key].code) : t("힌트 보기")}</button>
+          <button onClick={()=>{if(!hint) track("practice_hint");setHint(!hint);}}>{hint ? symbols(letters[key].code) : t("힌트 보기")}</button>
         </div>
         <MorsePad input={input} change={setInput} submit={submit} label={t("제출")}/>
         <p role="status">{prev ? prev+" · "+(missed.includes(prev) ? t("오답　정답은 ")+symbols(letters[prev].code) : t("정답!")) : t("점(.)과 선(-)을 입력하고 Enter로 제출하세요.")}</p>

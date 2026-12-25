@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 
@@ -66,6 +68,14 @@ export default function Duel() {
         return;
       }
       const prev = latest.current;
+      const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
+      const difficulty=data.difficulty ?? prev?.difficulty ?? level;
+      if (joining) track("duel_start",{difficulty});
+      if (data.phase==="live" && (joining || (prev?.phase==="waiting" && prev.room===data.room)))
+        track("duel_match",{difficulty});
+      if (action==="leave" && prev?.phase==="waiting") track("duel_cancel",{difficulty});
+      if (data.phase==="done" && prev?.phase==="live" && prev.room===data.room)
+        track("duel_complete",{difficulty,outcome:data.won?"win":"loss"});
       if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase) {
         setInput("");
         setDraft([]);

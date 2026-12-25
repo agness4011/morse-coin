@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useLanguage } from "@/app/Language";
 
 import Link from "next/link";
@@ -65,6 +67,7 @@ export function Account() {
           body:JSON.stringify({username,password,nick,country}),
         });
         if (!response.ok) return setError((await response.json()).error);
+        track("sign_up");
         created=true;
       }
       const {data,error}=await client.auth.signInWithPassword({email:emailFor(username),password});
@@ -73,6 +76,7 @@ export function Account() {
         return setError(created ? "가입되었습니다. 다시 로그인하세요." : "아이디 또는 비밀번호를 확인하세요.");
       }
       if (created) await importGuest(data.user.id);
+      else track("login");
       window.location.reload();
     } catch {
       setError(created ? "가입은 완료했지만 기록 동기화에 실패했습니다." : "연결할 수 없습니다. 잠시 후 다시 시도하세요.");

@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useLanguage } from "@/app/Language";
 
 import { useEffect, useRef, useState } from "react";
@@ -41,6 +43,7 @@ export function RecordCoin({learned, downloadable=false}:{learned:string; downlo
       link.href=url;
       link.download="morse-coin.png";
       link.click();
+      track("coin_download");
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     },"image/png");
   }

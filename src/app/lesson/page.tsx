@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useLanguage } from "@/app/Language";
 
 
@@ -108,6 +110,7 @@ export default function Lesson() {
 
   function start() {
     const text = practice(level,settings);
+    track("lesson_start",{lesson_level:level,wpm:settings.speed});
     setTarget(text);
     setInput("");
     setResult(undefined);
@@ -117,6 +120,7 @@ export default function Lesson() {
   function submit() {
     stop();
     const report = grade(target,input);
+    track("lesson_submit",{lesson_level:level,wpm:playedWith.speed,accuracy:report.score});
     setResult(report);
     const correct=report.pairs.filter(([a,b])=>a===b).map(([a])=>a).join("");
     recordStudy(correct,{level,score:report.score,speed:playedWith.speed,effective:playedWith.effective},level);
@@ -136,7 +140,7 @@ export default function Lesson() {
         <article>
           <div className="line">
             <h1>{t("모스부호 받아쓰기")}</h1>
-            <button disabled={!loaded || running} onClick={() => {stop(); dialog.current?.showModal();}}>{t("CW 설정")}</button>
+            <button disabled={!loaded || running} onClick={() => {stop(); track("cw_settings_open"); dialog.current?.showModal();}}>{t("CW 설정")}</button>
           </div>
           <div className="steps">
             <button aria-label={t("이전 레슨")} disabled={running || level===1} onClick={() => changeLevel(level-1)} />
@@ -153,7 +157,7 @@ export default function Lesson() {
                 else if (playing === "paused") { void ctx.current?.resume(); setPlaying("lesson"); }
                 else start();
               }}>{playing==="lesson" ? t("일시정지") : playing==="paused" ? t("이어 듣기") : target ? t("새 문제") : t("▶ 연습 시작")}</button>
-              <button disabled={!target} onClick={() => play(target)}>{t("다시 듣기")}</button>
+              <button disabled={!target} onClick={() => {track("lesson_replay");play(target);}}>{t("다시 듣기")}</button>
               <button disabled={playing==="idle"} onClick={stop}>{t("정지")}</button>
             </div>
             <div className="line meter"><progress aria-label={t("재생 진행률")} value={elapsed} max={duration || 1}/>{format(elapsed)} / {format(duration)}</div>

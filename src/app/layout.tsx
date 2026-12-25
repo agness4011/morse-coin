@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "./Analytics";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
@@ -12,14 +12,15 @@ import { InitialLoading } from "./LoadingOverlay";
 export const metadata = { title: "Morse Coin | 모스 부호 연습" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+  const gaId = process.env.NODE_ENV==="production" && process.env.VERCEL_ENV==="production"
+    ? process.env.NEXT_PUBLIC_GA_ID?.trim() : undefined;
   return (
     <html lang="ko">
       <body>
         <InitialLoading/><LanguageSync/><StudySession />
         {children}
         <Feedback/>
-        {gaId && /^G-[A-Z0-9]+$/.test(gaId) && <GoogleAnalytics gaId={gaId}/>}
+        {gaId && /^G-[A-Z0-9]+$/.test(gaId) && <Analytics gaId={gaId}/>}
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useLanguage } from "@/app/Language";
 
 import "./receiver.css";
@@ -56,7 +58,8 @@ export default function Home() {
   const { learned, ready } = useStudy();
   useEffect(() => () => { void audio.current?.close(); }, []);
 
-  function play(key: string, index:number|null=null) {
+  function play(key: string, index:number|null=null, control:"coin"|"alphabet"|"next"|"previous"|"replay"="alphabet") {
+    track("coin_click",{letter:key,control:index===null?control:"wordmark"});
     setActiveGlyph(index);
     setColored(true);
     select(key);
@@ -75,7 +78,7 @@ export default function Home() {
       <section className="receiver">
         <figure>
           <div className="stage" data-colored={colored}>
-            <Coin selected={selected} learned={learned} play={play} activate={()=>setColored(true)}/>
+            <Coin selected={selected} learned={learned} play={key=>play(key,null,"coin")} activate={()=>setColored(true)}/>
         </div>
         <figcaption>⟷　{t("드래그하여 회전")}</figcaption>
         </figure>
@@ -89,7 +92,7 @@ export default function Home() {
                 {[...letters[selected].code].map((c,i)=><i key={i} className={c==="."?"dot":"dash"}/>)}
               </span>
             </output>
-            <button className="play" aria-label={t("다시 듣기")} onClick={() => play(selected)}>
+            <button className="play" aria-label={t("다시 듣기")} onClick={() => play(selected,null,"replay")}>
               <svg width="20" height="20" aria-hidden="true"><path d="M4 1v18L19 10Z" fill="currentColor"/></svg>
             </button>
           </div>
@@ -100,7 +103,7 @@ export default function Home() {
                 aria-pressed={selected === key} onClick={() => play(key)}>{key}</button>
             ))}
             {[-1,1].map(step=><button className="step-key" key={step} aria-label={step<0?t("이전 문자"):t("다음 문자")}
-              onClick={()=>play(alphabet[(alphabet.indexOf(selected)+step+26)%26])}>{step<0?"←":"→"}</button>)}
+              onClick={()=>play(alphabet[(alphabet.indexOf(selected)+step+26)%26],null,step<0?"previous":"next")}>{step<0?"←":"→"}</button>)}
           </div>
           <div className="coin-progress">
             <span>{learned.length===26 ? t("동전 완성!") : t("학습 진도")}</span>

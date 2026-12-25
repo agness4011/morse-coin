@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useRef, useState } from "react";
 import { Header } from "../Header";
 import { useLanguage } from "../Language";
@@ -28,6 +30,7 @@ function Glossary() {
   const active=useRef<OscillatorNode|null>(null);
   function listen(code:string) {
     if (code===playing) {active.current?.stop(); return;}
+    track("guide_listen");
     const tone=sound(code);
     active.current=tone;
     setPlaying(code);
@@ -40,7 +43,7 @@ function Glossary() {
       [code,...text].some(item=>normalize(item).includes(query))));
   return <>
     <div className="guide-search">
-      <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
+      <input type="search" value={search} onChange={e=>{if(!search.trim() && e.target.value.trim()) track("guide_search");setSearch(e.target.value);}}
         aria-label={t("용어 검색")} placeholder={t("약어, 뜻 또는 모스부호 검색")} />
       <span role="status">{results.length} / {terms.length}</span>
     </div>
@@ -70,7 +73,7 @@ function StationGuide() {
   return <>
     <label className="region-select">
       <i aria-hidden className={"fi fi-"+region.toLowerCase()}/>
-      <select aria-label={t("국가 선택")} value={region} onChange={e=>setRegion(e.target.value)}>
+      <select aria-label={t("국가 선택")} value={region} onChange={e=>{setRegion(e.target.value);track("guide_country",{guide_region:e.target.value});}}>
         {stations.map(s=><option value={s.region} key={s.region}>{names.of(s.region)}</option>)}
       </select>
     </label>
@@ -113,7 +116,10 @@ export default function Guide() {
       <div>
         <h1>{t("무선통신 가이드")}</h1>
         <div className="guide-menu">
-          {sections.map((label,i)=><button key={label} aria-pressed={section===i} onClick={()=>setSection(i)}>
+          {sections.map((label,i)=><button key={label} aria-pressed={section===i} onClick={()=>{
+            if(i!==section) track("guide_section",{guide_section:(["glossary","licensing","history"] as const)[i]});
+            setSection(i);
+          }}>
             <span>0{i+1}</span>{t(label)}
           </button>)}
         </div>

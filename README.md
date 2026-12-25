@@ -97,3 +97,28 @@ Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차�
 
 `/guide`에서 교신 약어·Q 부호·무선 기술 용어를 검색하고 모스부호를 들을 수 있습니다.
 국가별 개인 아마추어국 입문 절차와 역사 연표의 원문 링크는 `src/app/guide/data.ts`에서 관리합니다.
+
+## GA4 운영 통계
+
+Vercel Production에 `NEXT_PUBLIC_GA_ID`를 설정하고 재배포합니다. 시스템 변수 `VERCEL_ENV`가 production인 운영 빌드에서만 태그를 로드합니다. 개발 서버, 로컬호스트와 Preview는 제외합니다.
+
+- 운영자 브라우저에서 배포 후 https://morse-coin.vercel.app/analytics-off 를 직접 여세요. 해당 출처의 로컬 저장소에 제외 설정이 남습니다. 기기, 브라우저 프로필, 도메인별로 설정합니다. 같은 주소에서 해제할 수 있습니다. 이미 수집된 기록은 유지됩니다.
+- GA4 관리 → 데이터 스트림 → 웹 → 향상된 측정에서 페이지 조회와 방문 기록 변경 감지를 켜세요. 페이지 조회는 Google 태그가 담당합니다. GTM 등에서 같은 측정 ID로 페이지 조회를 한 번 더 전송하지 마세요.
+- 보고서 → 페이지 및 화면에서 페이지 경로별 조회수, 활성 사용자, 참여 시간을 확인합니다. 탐색에서 페이지 경로와 이벤트 이름을 행에 넣고 이벤트 수와 총 사용자 수를 비교합니다. DAU·WAU·MAU는 각각 최근 1·7·30일 활성 사용자이며 유지율은 첫 방문 코호트별로 확인합니다.
+
+| 기능 | 이벤트 |
+| --- | --- |
+| 홈 및 기록 | coin_click, coin_download |
+| 레슨 | lesson_start, lesson_replay, lesson_submit, cw_settings_open |
+| 입력 연습 | practice_start, practice_hint, practice_complete |
+| 대결 | duel_start, duel_match, duel_cancel, duel_complete |
+| 채팅 | chat_start, chat_match, chat_cancel, chat_preview, chat_send, chat_play |
+| 가이드 | guide_section, guide_country, guide_search, guide_listen |
+| 계정 및 문의 | sign_up, login, contact_click, feedback_submit |
+
+GA4 관리 → 맞춤 정의에서 아래 매개변수를 이벤트 범위로 등록하면 탐색에 사용할 수 있습니다.
+
+- 측정기준은 page_group, control, letter, lesson_level, wpm, practice_mode, difficulty, outcome, guide_section, guide_region, feedback_type 입니다.
+- 측정항목은 accuracy (표준 단위, 0~100) 입니다. 평균 정답률은 해당 이벤트만 필터링하고 accuracy 합계를 이벤트 수로 나눕니다.
+- 매칭 성공률은 같은 기간의 duel_match 수 / duel_start 수, chat_match 수 / chat_start 수입니다. 시작은 서버가 수락한 요청이며 즉시 매칭도 포함합니다. 성공은 참가자별로 집계합니다. 새로고침으로 복원한 진행 중인 방은 다시 세지 않습니다. 기간 경계나 페이지 이탈에 따라 비율에 차이가 생길 수 있습니다.
+- 사용자당 채점 횟수는 lesson_submit 이벤트 수를 해당 이벤트의 총 사용자 수로 나눈 값입니다. 맞춤 이벤트에는 닉네임, 계정 ID, 채팅 내용, 입력한 답안, 검색어, 의견 본문을 넣지 않습니다.

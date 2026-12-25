@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -36,6 +38,7 @@ export function Feedback() {
       if (result.error || typeof result.data!=="boolean") throw result.error;
       if (!result.data) { setStatus("limited"); return; }
       setMessage("");
+      track("feedback_submit",{feedback_type:category});
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -43,7 +46,7 @@ export function Feedback() {
   }
 
   return <footer className="site-footer">
-    <a href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
+    <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
     <button onClick={()=>{
       if (status==="sent") setStatus("idle");
       dialog.current?.showModal();
