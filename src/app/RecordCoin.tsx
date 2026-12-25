@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/app/Language";
+
 import { useEffect, useRef, useState } from "react";
 import { drawFace } from "./face";
 
@@ -22,6 +24,7 @@ function renderCoin(canvas: HTMLCanvasElement, learned: string) {
 }
 
 export function RecordCoin({learned, downloadable=false}:{learned:string; downloadable?:boolean}) {
+  const {t}=useLanguage();
   const canvas=useRef<HTMLCanvasElement>(null);
   const [failed,setFailed]=useState(false);
 
@@ -43,18 +46,18 @@ export function RecordCoin({learned, downloadable=false}:{learned:string; downlo
   }
 
   const coin=<canvas ref={canvas} className="record-coin" width={1200} height={1200}
-    role="img" aria-label={learned ? "학습한 알파벳 "+[...learned].sort().join(", ") : "아직 학습한 알파벳이 없는 동전"}/>;
+    role="img" aria-label={learned ? t("학습한 알파벳 ")+[...learned].sort().join(", ") : t("아직 학습한 알파벳이 없는 동전")}/>;
 
   if (!downloadable) return coin;
   return <>
     <div className="coin-preview">
       {coin}
-      <button type="button" className="coin-save" onClick={save} aria-label="동전 이미지 저장" title="동전 이미지 저장">
+      <button type="button" className="coin-save" onClick={save} aria-label={t("동전 이미지 저장")} title={t("동전 이미지 저장")}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
         </svg>
       </button>
     </div>
-    {failed && <p role="alert">저장할 수 없습니다. 다시 시도해 주세요.</p>}
+    {failed && <p role="alert">{t("저장할 수 없습니다. 다시 시도해 주세요.")}</p>}
   </>;
 }

@@ -1,6 +1,7 @@
 import { getSupabaseBrowserClient } from "./supabase";
 
 export type Match = {
+  flags?: Record<string,string>;
   phase: "idle" | "waiting" | "live" | "left" | "done";
   nick: string | null;
   points: number;
@@ -40,6 +41,7 @@ export function subscribeRoom(room: string, refresh: () => void) {
 }
 
 export type Conversation = {
+  participants?: Partial<Record<"a"|"b",{nick:string;country:string}>>;
   phase:"idle"|"waiting"|"live";
   room:string|null;
   side:"a"|"b";

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/app/Language";
+
 import { useEffect, useRef } from "react";
 import { codes, defaults, schedule } from "@/lib/cw";
 import { playSignal } from "@/lib/morse";
@@ -35,6 +37,7 @@ type Props = {
 
 export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!input,
   reveal=false,limit=4,separate,erase}:Props) {
+  const {t}=useLanguage();
   const sound = useSignalAudio();
   function tap(signal:string) {
     if (locked || input.length>=limit) return;
@@ -48,7 +51,7 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
   useEffect(()=>{
     function handle(event:KeyboardEvent) {
       if (locked || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
-        (event.target as HTMLElement)?.closest?.("input,select,textarea,dialog,[contenteditable]")) return;
+        (event.target as HTMLElement)?.closest?.("input,select,textarea,dialog,.language,[contenteditable]")) return;
       const key=event.key;
       if (key==="Enter" && (event.target as HTMLElement)?.closest?.("a,button:not(.signal-pad button)")) return;
       if (![".","-","Enter","Backspace"].includes(key) && !(key===" " && separate)) return;
@@ -66,12 +69,12 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
     <div className="player">
       <b aria-live="polite">{symbols(input) || "· · · ·"}</b>
       {reveal && input && <span>{decode(input) ?? "?"}</span>}
-      <button disabled={locked} onClick={back} aria-label="지우기">⌫</button>
+      <button disabled={locked} onClick={back} aria-label={t("지우기")}>⌫</button>
     </div>
     <div className="pad">
-      <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>• 점</button>
-      <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>− 선</button>
-      {separate && <button disabled={locked} onClick={separate}>{input?"글자 확정":"띄어쓰기"}</button>}
+      <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>{t("• 점")}</button>
+      <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>{t("− 선")}</button>
+      {separate && <button disabled={locked} onClick={separate}>{input?t("글자 확정"):t("띄어쓰기")}</button>}
       <button className="primary" disabled={locked || !canSubmit} onClick={submit}>{label}</button>
     </div>
   </div>;

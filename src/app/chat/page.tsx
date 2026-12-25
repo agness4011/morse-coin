@@ -1,9 +1,13 @@
 "use client";
 
+import { LanguageMenu, useLanguage } from "@/app/Language";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, subscribeRoom, type Conversation } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
+import { PlayerName } from "../PlayerName";
+import { useStudy } from "@/lib/study";
 import { MorsePad, decode, symbols, useSignalAudio } from "../MorsePad";
 import "./chat.css";
 
@@ -12,12 +16,14 @@ function read(code:string) {
 }
 
 function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value:string)=>Promise<boolean>}) {
+  const {t}=useLanguage();
   const [draft,setDraft]=useState<string[]>([]);
   const [input,setInput]=useState("");
   const [translate,setTranslate]=useState(true);
   const log=useRef<HTMLDivElement>(null);
   const sound=useSignalAudio();
   const latest=state.messages.at(-1)?.id;
+  const partner=state.participants?.[state.side==="a"?"b":"a"];
   useEffect(()=>{
     if (log.current) log.current.scrollTop=log.current.scrollHeight;
   },[latest]);
@@ -44,30 +50,33 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
   }
   return <>
     <div className="radio-row">
-      <small>1:1 연결됨</small>
-      <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>해독 {translate?"켜짐":"꺼짐"}</button>
+      {partner ? <PlayerName {...partner}/> : <small>{t("1:1 연결됨")}</small>}
+      <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>{t("해독")} {translate?t("켜짐"):t("꺼짐")}</button>
     </div>
-    <div className="conversation" ref={log} role="log" aria-label="모스 대화">
-      {!state.messages.length && <p>상대와 연결됐어요. 점 4개와 점 2개를 각각 확정해 HI를 보내 보세요.</p>}
+    <div className="conversation" ref={log} role="log" aria-label={t("모스 대화")}>
+      {!state.messages.length && <p>{t("상대와 연결됐어요. 점 4개와 점 2개를 각각 확정해 HI를 보내 보세요.")}</p>}
       {state.messages.map(m=><div className={m.sender===state.side?"mine":""} key={m.id}>
-        <button onClick={()=>sound(read(m.code))} aria-label="메시지 신호음 듣기">▶</button>
-        <div><small>{m.sender===state.side?"나":"상대"}</small>
+        <button onClick={()=>sound(read(m.code))} aria-label={t("메시지 신호음 듣기")}>▶</button>
+        <div><small><PlayerName nick={state.participants?.[m.sender]?.nick ?? (m.sender===state.side?t("나"):t("상대"))}
+          country={state.participants?.[m.sender]?.country}/></small>
           <div className="encoded">{symbols(m.code)}</div>
           {translate && <div>{read(m.code)}</div>}
         </div>
       </div>)}
     </div>
-    <div className="radio-row draft"><span>{read(draft.join(" ")) || "보낼 내용"}</span><span>{count} / 40</span></div>
-    <MorsePad input={input} change={setInput} reveal limit={full?0:6} label="보내기"
+    <div className="radio-row draft"><span>{read(draft.join(" ")) || t("보낼 내용")}</span><span>{count} / 40</span></div>
+    <MorsePad input={input} change={setInput} reveal limit={full?0:6} label={t("보내기")}
       locked={busy} canSubmit={canSubmit} submit={submit} separate={separate}
       erase={()=>{const last=draft.at(-1);setDraft(draft.slice(0,-1));setInput(last==="/"?"":last??"");}}/>
-    <p>{full ? "한 메시지에 최대 40자까지 보낼 수 있어요." :
-      input && !valid ? "아직 완성되지 않은 부호예요. 점이나 선을 추가하거나 지워 보세요." :
-      "점(.) · 선(-) · 글자 확정(Space) · 전송(Enter)"}</p>
+    <p>{full ? t("한 메시지에 최대 40자까지 보낼 수 있어요.") :
+      input && !valid ? t("아직 완성되지 않은 부호예요. 점이나 선을 추가하거나 지워 보세요.") :
+      t("점(.) · 선(-) · 글자 확정(Space) · 전송(Enter)")}</p>
   </>;
 }
 
 export default function Chat() {
+  const {t}=useLanguage();
+  const {profile,ready}=useStudy();
   const [state,setState]=useState<Conversation>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -123,25 +132,26 @@ export default function Chat() {
   },[room,request]);
 
   return <main>
-    {room ? <header><strong>Morse Coin</strong><button disabled={busy} onClick={()=>request("leave")}>
-      {state?.phase==="waiting"?"매칭 취소":"대화 종료"}
+    {room ? <header><strong>Morse Coin</strong><LanguageMenu/><button disabled={busy} onClick={()=>request("leave")}>
+      {state?.phase==="waiting"?t("매칭 취소"):t("대화 종료")}
     </button></header> : <Header/>}
     <article className="radio-panel chat-panel">
       {state?.phase==="live" ? <ChatRoom key={room} state={state} busy={busy} send={value=>request("send",value)}/> :
         state?.phase==="waiting" ? <>
           <small>MORSE CHAT</small>
-          <h1>상대를 찾고 있어요</h1>
-          <p>다른 사람이 참여하면 바로 대화가 시작됩니다.</p>
-          <progress aria-label="매칭 중"/>
+          <h1>{t("상대를 찾고 있어요")}</h1>
+          <p>{t("다른 사람이 참여하면 바로 대화가 시작됩니다.")}</p>
+          <progress aria-label={t("매칭 중")}/>
         </> : <>
           <small>MORSE CHAT</small>
-          <h1>{ended?"대화가 끝났어요":"익명 랜덤 채팅"}</h1>
-          <p>점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.</p>
-          <p>닉네임은 공개되지 않아요. 개인정보는 보내지 마세요. 대화를 종료하면 방과 메시지가 삭제됩니다.</p>
-          <button className="wide primary" disabled={busy} onClick={()=>request("join")}>{ended?"새 상대 찾기":"대화 상대 찾기"}</button>
+          <h1>{ended?t("대화가 끝났어요"):t("랜덤 채팅")}</h1>
+          {profile && <PlayerName nick={profile.nick} country={profile.country}/>}
+          <p>{t("점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.")}</p>
+          <p>{t("회원은 닉네임과 국기가 상대에게 표시됩니다. 비회원은 익명으로 참여합니다. 대화 종료 시 메시지가 삭제됩니다.")}</p>
+          <button className="wide primary" disabled={busy || !ready} onClick={()=>request("join",profile?"profile":"")}>{ended?t("새 상대 찾기"):t("대화 상대 찾기")}</button>
         </>}
-      {error && <p role="alert">{error}</p>}
-      {localMode && <small>로컬 연습 · 시크릿 창으로 접속해 함께 연습하세요.</small>}
+      {error && <p role="alert">{t(error)}</p>}
+      {localMode && <small>{t("로컬 연습 · 시크릿 창으로 접속해 함께 연습하세요.")}</small>}
     </article>
   </main>;
 }

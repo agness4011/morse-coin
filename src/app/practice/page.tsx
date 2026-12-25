@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/app/Language";
+
 import { useState } from "react";
 import { alphabet, letters } from "@/lib/morse";
 import { useStudy } from "@/lib/study";
@@ -16,6 +18,7 @@ function questions(pool:string[]) {
 }
 
 export default function Practice() {
+  const {t}=useLanguage();
   const [round,setRound]=useState<string[]>([]);
   const [answers,setAnswers]=useState<string[]>([]);
   const [input,setInput]=useState("");
@@ -41,32 +44,32 @@ export default function Practice() {
   return <main><Header/>
     <article className="radio-panel">
       <small>TRANSMIT　/　A–Z</small>
-      <h1>모스 부호 입력 연습</h1>
+      <h1>{t("모스 부호 입력 연습")}</h1>
       {!key ? <>
         {round.length ? <>
-          <h2>정답 {correct.length} / {round.length}</h2>
+          <h2>{t("정답")} {correct.length} / {round.length}</h2>
           {missed.length ? <>
-            <p>틀린 문자를 눌러 정답 신호를 들어보세요.</p>
+            <p>{t("틀린 문자를 눌러 정답 신호를 들어보세요.")}</p>
             {missed.map(k=><button key={k} className="review" onClick={()=>sound(k)}>
               {k}　{symbols(answers[round.indexOf(k)])} → {symbols(letters[k].code)}　▶
             </button>)}
-            <button className="wide" onClick={()=>start(missed)}>오답 다시 연습</button>
-          </> : <p>모두 맞혔어요!</p>}
-        </> : <p>화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.</p>}
-        <button className="wide primary" disabled={!ready} onClick={()=>start(alphabet)}>랜덤 10문제 시작</button>
+            <button className="wide" onClick={()=>start(missed)}>{t("오답 다시 연습")}</button>
+          </> : <p>{t("모두 맞혔어요!")}</p>}
+        </> : <p>{t("화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.")}</p>}
+        <button className="wide primary" disabled={!ready} onClick={()=>start(alphabet)}>{t("랜덤 10문제 시작")}</button>
         <button className="wide" disabled={!ready || !learned} onClick={()=>start([...learned])}>
-          학습한 문자 복습 · {Math.min(learned.length,10)}문제
+          {t("학습한 문자 복습 ·")} {Math.min(learned.length,10)}{t("문제")}
         </button>
       </> : <>
-        <div className="radio-row"><span>{answers.length+1} / {round.length} 문제</span><span>정답 {correct.length}</span></div>
+        <div className="radio-row"><span>{answers.length+1} / {round.length} {t("문제")}</span><span>{t("정답")} {correct.length}</span></div>
         <div className="practice-letter">{key}</div>
         <div className="radio-row">
-          <button onClick={()=>sound(key)}>▶ 듣기</button>
-          <button onClick={()=>setHint(!hint)}>{hint ? symbols(letters[key].code) : "힌트 보기"}</button>
+          <button onClick={()=>sound(key)}>{t("▶ 듣기")}</button>
+          <button onClick={()=>setHint(!hint)}>{hint ? symbols(letters[key].code) : t("힌트 보기")}</button>
         </div>
-        <MorsePad input={input} change={setInput} submit={submit} label="제출"/>
-        <p role="status">{prev ? prev+" · "+(missed.includes(prev) ? "오답　정답은 "+symbols(letters[prev].code) : "정답!") : "점(.)과 선(-)을 입력하고 Enter로 제출하세요."}</p>
-        <button onClick={()=>start([])}>연습 종료</button>
+        <MorsePad input={input} change={setInput} submit={submit} label={t("제출")}/>
+        <p role="status">{prev ? prev+" · "+(missed.includes(prev) ? t("오답　정답은 ")+symbols(letters[prev].code) : t("정답!")) : t("점(.)과 선(-)을 입력하고 Enter로 제출하세요.")}</p>
+        <button onClick={()=>start([])}>{t("연습 종료")}</button>
       </>}
     </article>
   </main>;

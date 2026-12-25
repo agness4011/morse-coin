@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguageMenu, useLanguage } from "@/app/Language";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Account } from "./Account";
@@ -10,12 +12,13 @@ const pages = [
 ];
 
 export function Header() {
+  const {t}=useLanguage();
   const path=usePathname();
   return <header className="site-header">
     <strong>Morse Coin</strong>
-    <nav aria-label="주 메뉴">{pages.map(([href,title])=>
-      <Link key={href} href={href} aria-current={href===path?"page":undefined}>{title}</Link>
+    <nav aria-label={t("주 메뉴")}>{pages.map(([href,title])=>
+      <Link key={href} href={href} aria-current={href===path?"page":undefined}>{t(title)}</Link>
     )}</nav>
-    <Account/>
+    <div className="header-tools"><LanguageMenu/><Account/></div>
   </header>;
 }

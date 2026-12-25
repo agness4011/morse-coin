@@ -1,13 +1,16 @@
 "use client";
 
+import { useLanguage } from "@/app/Language";
+
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
 import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
 
 export function StudySession() {
+  const {t}=useLanguage();
   useEffect(()=>{
     if (!configured) { void loadStudy(); return; }
     const client=getSupabaseBrowserClient();
@@ -21,10 +24,16 @@ export function StudySession() {
     return ()=>data.subscription.unsubscribe();
   },[]);
   const warning=useStudy(s=>s.warning);
-  return warning ? <div className="save-warning" role="alert">{warning}</div> : null;
+  return warning ? <div className="save-warning" role="alert">{t(warning)}</div> : null;
 }
 
 export function Account() {
+  const {t,locale}=useLanguage();
+  const regions=useMemo(()=>{
+    const names=new Intl.DisplayNames([locale],{type:"region"});
+    return countries.map(({code})=>({code,name:names.of(code)??code}))
+      .sort((a,b)=>a.name.localeCompare(b.name,locale));
+  },[locale]);
   const {profile,learned,history,warning}=useStudy();
   const dialog=useRef<HTMLDialogElement>(null);
   const [open,setOpen]=useState(false);
@@ -72,36 +81,36 @@ export function Account() {
 
   return <>
     <button className="account-link" onClick={()=>{setError("");setOpen(true);dialog.current?.showModal();}}>
-      {profile ? "내 기록" : "로그인"}
+      {profile ? t("내 기록") : t("로그인")}
     </button>
-    <dialog className="account-box" ref={dialog} aria-label="회원 계정" onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
+    <dialog className="account-box" ref={dialog} aria-label={t("회원 계정")} onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
       <div className="account-top">
-        <h2>{profile ? profile.nick : signup ? "회원가입" : "로그인"}</h2>
-        <button disabled={busy} aria-label="닫기" onClick={()=>dialog.current?.close()}>×</button>
+        <h2>{profile ? profile.nick : signup ? t("회원가입") : t("로그인")}</h2>
+        <button disabled={busy} aria-label={t("닫기")} onClick={()=>dialog.current?.close()}>×</button>
       </div>
       {profile ? <>
-        <p>@{profile.username} · {countries.find(c=>c.code===profile.country)?.name}</p>
+        <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>
         {open && <RecordCoin key={learned} learned={learned} downloadable/>}
-        <h3>학습한 알파벳 {learned.length} / 26</h3>
+        <h3>{t("학습한 알파벳")} {learned.length} / 26</h3>
         <progress value={learned.length} max={26} />
-        <p className="coin-rule">레슨 정답률이 {coinThreshold}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.</p>
-        <p>최근 레슨 {history[0] ? history[0].level+" · "+history[0].score+"%" : "기록 없음"}</p>
-        <Link href="/lesson" onClick={()=>dialog.current?.close()}>레슨 기록 보기 →</Link>
-        <button className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>로그아웃</button>
+        <p className="coin-rule">{t("레슨 정답률이 {score}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.").replace("{score}",String(coinThreshold))}</p>
+        <p>{t("최근 레슨")} {history[0] ? history[0].level+" · "+history[0].score+"%" : t("기록 없음")}</p>
+        <Link href="/lesson" onClick={()=>dialog.current?.close()}>{t("레슨 기록 보기 →")}</Link>
+        <button className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</button>
       </> : <form onSubmit={submit} key={String(signup)}>
-        <label>아이디<input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder="영문, 숫자, 밑줄 3~20자"/></label>
-        <label>비밀번호<input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder="8자 이상"/></label>
+        <label>{t("아이디")}<input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></label>
+        <label>{t("비밀번호")}<input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/></label>
         {signup && <>
-          <label>닉네임<input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder="대결에서 사용할 이름"/></label>
-          <label>나라<select name="country" required defaultValue="KR">{countries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
-          <p>현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.</p>
+          <label>{t("닉네임")}<input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("대결에서 사용할 이름")}/></label>
+          <label>{t("나라")}<select name="country" required defaultValue="KR">{regions.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+          <p>{t("현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.")}</p>
         </>}
-        {!configured && <p>Supabase 연결 후 이용할 수 있습니다.</p>}
-        <button className="account-main" disabled={busy || !configured}>{busy?"처리 중…":signup?"가입하기":"로그인"}</button>
-        <button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?"이미 계정이 있어요 · 로그인":"처음이에요 · 회원가입"}</button>
+        {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
+        <button className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</button>
+        <button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</button>
       </form>}
-      {warning && <button onClick={()=>void logout()}>로그아웃</button>}
-      {error && <p role="alert">{error}</p>}
+      {warning && <button onClick={()=>void logout()}>{t("로그아웃")}</button>}
+      {error && <p role="alert">{t(error)}</p>}
     </dialog>
   </>;
 }

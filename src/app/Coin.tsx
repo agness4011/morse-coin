@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { alphabet, letters } from "@/lib/morse";
 import { drawFace } from "./face";
+import { useLanguage } from "./Language";
 
 type Props = { selected: string; learned: string; play: (key: string) => void };
 
@@ -48,9 +49,10 @@ function Medal({ selected, learned, play }: Props) {
 }
 
 export default function Coin(props: Props) {
+  const {t}=useLanguage();
   const [tilt, setTilt] = useState([0.1,-0.08]);
   const [supported] = useState(() => !!document.createElement("canvas").getContext("webgl2"));
-  if (!supported) return <p>3D를 지원하지 않는 환경입니다. 문자표에서 선택해 주세요.</p>;
+  if (!supported) return <p>{t("3D를 지원하지 않는 환경입니다. 문자표에서 선택해 주세요.")}</p>;
   return (
     <div className="scene" aria-hidden="true"
       onPointerMove={e => {

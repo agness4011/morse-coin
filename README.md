@@ -44,9 +44,11 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 점과 선은 화면 버튼 또는 키보드의 `.`와 `-`로 입력합니다.
 `Backspace`로 지우고 `Enter`로 제출합니다. 대결에서도 같은 키를 쓸 수 있습니다.
 
-## 익명 랜덤 채팅
+## 랜덤 채팅
 
-[랜덤 채팅](http://localhost:3000/chat)에서 대화 상대 찾기를 누릅니다. 대결과 별도 매칭되며 회원의 닉네임도 상대에게 보이지 않습니다.
+[랜덤 채팅](http://localhost:3000/chat)에서 대화 상대 찾기를 누릅니다. 대결과 별도로 매칭됩니다.
+새 대화에 참여하는 회원은 가입 시 선택한 나라의 국기와 닉네임이 상대에게 표시됩니다. 비회원은 익명으로 표시됩니다.
+대결과 누적 순위에도 회원의 닉네임 옆에 같은 국기를 표시하며 화면 언어와는 무관합니다.
 점과 선으로 한 글자를 만든 뒤 `Space`로 확정합니다. 한 번 더 누르면 단어를 띄웁니다.
 마지막 글자는 확정하지 않고 바로 전송할 수 있습니다. 메시지 옆 재생 버튼으로 다시 듣고 해독 표시를 켜거나 끌 수 있습니다.
 
@@ -67,7 +69,7 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## Supabase 연결과 배포
 
 1. Supabase 프로젝트에서 익명 로그인과 Email 로그인을 켭니다. SQL Editor에서
-   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql) 순서로 미적용 파일만 한 번 실행합니다.
+   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql) 순서로 미적용 파일만 한 번 실행합니다.
 2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
    가입용 서버 키는 `SUPABASE_SECRET_KEY`에만 설정합니다. 이 키에 `NEXT_PUBLIC_`을 붙이지 마세요.
 3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.
