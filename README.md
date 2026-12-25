@@ -69,7 +69,7 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## Supabase 연결과 배포
 
 1. Supabase 프로젝트에서 익명 로그인과 Email 로그인을 켭니다. SQL Editor에서
-   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql) 순서로 미적용 파일만 한 번 실행합니다.
+   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql), [사용자 의견](supabase/migrations/006_feedback.sql) 순서로 미적용 파일만 한 번 실행합니다.
 2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
    가입용 서버 키는 `SUPABASE_SECRET_KEY`에만 설정합니다. 이 키에 `NEXT_PUBLIC_`을 붙이지 마세요.
 3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.
@@ -78,3 +78,12 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 서버는 방 단위로 잠금을 걸어 중복 득점을 막습니다. Realtime은 변경만 알리고 실제 상태는 RPC로 조회합니다.
 25초간 응답이 없는 참가자가 있으면 다음 상태 조회 때 대결이 종료됩니다.
 공개 운영 전에는 익명 가입 남용 방지와 오래된 방 및 채팅 데이터의 정리 주기를 설정하세요.
+
+## 문의와 사용자 의견
+
+하단 문의 메일은 사용자의 메일 앱에서 morsecoin.contact@gmail.com으로 보내는 새 편지를 엽니다.
+의견 남기기는 Supabase 연결과 익명 로그인이 필요합니다. 메일로 자동 발송되지는 않습니다.
+
+Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차순으로 정렬합니다.
+`issue`는 불편 사항, `suggestion`은 개선 제안입니다. 확인 후 `reviewed`를 체크하면 미확인 건만 필터링할 수 있습니다.
+의견에는 계정이나 연락처를 저장하지 않습니다. 제출 간격 제한을 위해 계정별 마지막 접수 시각은 별도 테이블에 기록합니다.

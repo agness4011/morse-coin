@@ -14,32 +14,50 @@ import { useStudy } from "@/lib/study";
 const Coin = dynamic(() => import("./Coin"), { ssr: false, loading: LoadingOverlay });
 
 // Stencil lettering with open joins and a split at each round counter.
-function Wordmark() {
-  return <svg className="wordmark" viewBox="0 0 884 104" role="img" aria-label="Morse Coin"
-    fill="none" stroke="currentColor" strokeWidth="11">
-    <path d="M6 102V2 M106 2V102"/>
-    {[165,710].map(x=><ellipse key={x} cx={x} cy="52" rx="41" ry="46"/>)}
-    <path d="M224 2V102 M232 8H274C313 8 313 55 274 55H232 M267 56L303 100
-      M392 29C389 -4 322 -1 322 29C322 60 394 43 394 74C394 106 321 106 320 73
-      M413 2V102 M421 8H486 M421 51H480 M421 96H486
-      M647 35C637 -10 565 -5 565 52C565 109 637 114 647 69
-      M769 2V102 M792 2V102 M878 2V102"/>
-    <path fill="currentColor" stroke="none" d="M13 2H25L56 82 87 2H99L61 102H51Z M799 2H812L871 86V102H869L799 4Z"/>
-    <path stroke="var(--paper)" strokeWidth="2" d="M165 0V104M710 0V104M556 52h18"/>
-  </svg>;
+const roundO = (x:number) => <>
+  <ellipse cx={x} cy="52" rx="41" ry="46"/>
+  <path stroke="var(--paper)" strokeWidth="2" d={`M${x} 0V104`}/>
+</>;
+
+const glyphs = [
+  ["M",0,115,() => <><path d="M6 102V2 M106 2V102"/><path fill="currentColor" stroke="none" d="M13 2H25L56 82 87 2H99L61 102H51Z"/></>],
+  ["O",115,215,() => roundO(165)],
+  ["R",215,312,() => <path d="M224 2V102 M232 8H274C313 8 313 55 274 55H232 M267 56L303 100"/>],
+  ["S",312,404,() => <path d="M392 29C389 -4 322 -1 322 29C322 60 394 43 394 74C394 106 321 106 320 73"/>],
+  ["E",404,489,() => <path d="M413 2V102 M421 8H486 M421 51H480 M421 96H486"/>],
+  ["C",555,658,() => <><path d="M647 35C637 -10 565 -5 565 52C565 109 637 114 647 69"/><path stroke="var(--paper)" strokeWidth="2" d="M556 52h18"/></>],
+  ["O",658,760,() => roundO(710)],
+  ["I",760,781,() => <path d="M769 2V102"/>],
+  ["N",781,884,() => <><path d="M792 2V102 M878 2V102"/><path fill="currentColor" stroke="none" d="M799 2H812L871 86V102H869L799 4Z"/></>],
+] as const;
+
+function Wordmark({play,active}:{play:(key:string,index:number)=>void;active:number|null}) {
+  return <div className="wordmark" role="group" aria-label="Morse Coin">
+    {glyphs.map(([letter,left,right,draw],index)=>
+      <button key={left} aria-label={letter+" "+letters[letter].code} data-playing={active===index}
+        style={{left:left/884*100+"%",width:(right-left)/884*100+"%",animationDelay:`${120+index*75}ms`}}
+        onClick={()=>play(letter,index)}>
+        <svg viewBox={`${left} 0 ${right-left} 104`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="11">
+          {draw()}
+        </svg>
+      </button>
+    )}
+  </div>;
 }
 
 export default function Home() {
   const {t}=useLanguage();
   const audio = useRef<AudioContext | null>(null);
   const current = useRef<OscillatorNode | null>(null);
+  const [activeGlyph,setActiveGlyph]=useState<number|null>(null);
   const [colored,setColored]=useState(false);
   const [playing,setPlaying] = useState(false);
   const [selected, select] = useState("A");
   const { learned, ready } = useStudy();
   useEffect(() => () => { void audio.current?.close(); }, []);
 
-  function play(key: string) {
+  function play(key: string, index:number|null=null) {
+    setActiveGlyph(index);
     setColored(true);
     select(key);
     const ctx = audio.current ??= new AudioContext();
@@ -53,7 +71,7 @@ export default function Home() {
   return (
     <main className="exhibit">
       <Header/>
-      <Wordmark/>
+      <Wordmark play={play} active={playing ? activeGlyph : null}/>
       <section className="receiver">
         <figure>
           <div className="stage" data-colored={colored}>
@@ -66,7 +84,7 @@ export default function Home() {
           <h1>{t("모스 부호 듣기")}</h1>
           <p>{t("알파벳을 눌러 신호음을 들어보세요.")}</p>
           <div className="readout" data-playing={playing}>
-            <output aria-live="polite">{selected}
+            <output aria-live="polite"><span className="letter">{selected}</span>
               <span className="marks" aria-label={letters[selected].code} role="img">
                 {[...letters[selected].code].map((c,i)=><i key={i} className={c==="."?"dot":"dash"}/>)}
               </span>

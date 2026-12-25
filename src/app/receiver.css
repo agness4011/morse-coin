@@ -1,6 +1,16 @@
 .exhibit { width:min(96%,1640px); --header:64px; }
 .exhibit .site-header { text-transform:uppercase; }
-.wordmark { width:100%; display:block; margin:1.8vw 0 0; }
+.wordmark { position:relative; aspect-ratio:884/104; margin:1.8vw 0 0; }
+.wordmark button {
+  position:absolute; top:50%; translate:0 -50%; height:100%;
+  min-height:44px; border:0; padding:0; color:inherit;
+}
+.wordmark svg { display:block; width:100%; height:100%; }
+.wordmark button:is(:hover,:focus-visible,[data-playing=true]) { color:var(--brass); }
+.wordmark button[data-playing=true] { color:#bd8c2e; }
+.wordmark button:nth-child(8)::after {
+  content:""; position:absolute; inset:0; min-width:24px; left:50%; translate:-50% 0;
+}
 .receiver {
   display:grid;
   grid-template-columns:minmax(360px, .85fr) minmax(0,1.35fr);
@@ -18,7 +28,7 @@
 .stage p { position:absolute; inset:38% 15% auto; text-align:center; }
 .receiver figcaption { display:flex; align-items:center; justify-content:center; gap:10px; color:var(--muted); font-size:13px; margin-top:18px; }
 .lesson { width:100%; max-width:510px; border-left:1px solid; padding-left:clamp(16px,2vw,36px); }
-.lesson small { color:inherit; }
+.lesson small { display:inline-block; color:inherit; }
 .lesson h1 { margin:12px 0 6px; font-weight:500; font-size:clamp(28px,2.8vw,44px); }
 .lesson p { margin:0; font-size:16px; }
 .readout {
@@ -58,7 +68,7 @@
   .receiver figcaption { margin-top:10px; font-size:12px; }
   .exhibit { width:calc(100% - 32px); }
   .wordmark { margin-top:18px; }
-  .lesson { max-width:490px; border:0; padding:0; }
+  .lesson { max-width:490px; padding-left:12px; }
   .lesson h1 { font-size:26px; margin:8px 0 4px; }
   .lesson small { display:none; }
   .lesson p { font-size:14px; }
@@ -83,4 +93,60 @@
   .keys { gap:4px; }
   .keys button { height:44px; }
   .coin-progress { margin-top:12px; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .exhibit .site-header, .exhibit .lesson { position:relative; }
+  .exhibit .site-header { border-bottom-color:transparent; }
+  .exhibit .lesson { border-left-color:transparent; }
+  .exhibit .site-header::after, .exhibit .lesson::before {
+    content:""; position:absolute; background:var(--ink); pointer-events:none;
+    transform-origin:top left;
+  }
+  .exhibit .site-header::after {
+    bottom:-1px; left:0; width:100%; height:1px;
+    animation:draw-horizontal .72s cubic-bezier(.25,.7,.25,1) backwards;
+  }
+  .exhibit .lesson::before {
+    top:0; left:-1px; height:100%; width:1px;
+    animation:draw-vertical .62s .36s cubic-bezier(.25,.7,.25,1) backwards;
+  }
+  .wordmark button {
+    animation:wordmark-in .55s ease-out backwards;
+  }
+  .wordmark button:is(:focus-visible,[data-playing=true]) { mask-image:none!important; color:var(--brass)!important; }
+  .exhibit :is(.lesson h1,.lesson p,.lesson small,.letter,.coin-progress span,figcaption,.site-header nav a) {
+    animation:pixel-type .75s var(--start,.32s) backwards;
+  }
+
+  .exhibit .site-header nav a { --start:.04s; }
+  .exhibit .lesson p { --start:.44s; }
+  .exhibit .letter { --start:.5s; }
+  .exhibit :is(.coin-progress span,figcaption) { --start:.57s; }
+  body:has(.loading-overlay) .exhibit :is(h1,p,small,.letter,.coin-progress span,figcaption,nav a,.wordmark button),
+  body:has(.loading-overlay) .exhibit .site-header::after,
+  body:has(.loading-overlay) .exhibit .lesson::before { animation-play-state:paused; }
+}
+@keyframes draw-horizontal { from { transform:scaleX(0); } }
+@keyframes draw-vertical { from { transform:scaleY(0); } }
+@keyframes wordmark-in {
+  0%,100% {
+    mask-image:url("/pixel-reveal.svg");
+    mask-size:220% 100%;
+    mask-repeat:no-repeat;
+  }
+  0% { mask-position:100% 0; color:var(--metal); }
+  100% { mask-position:0 0; color:inherit; }
+}
+@keyframes pixel-type {
+  0%,100% {
+    mask-image:url("/pixel-reveal.svg");
+    mask-size:220% 100%;
+    mask-repeat:no-repeat;
+    color:transparent;
+    background:linear-gradient(105deg,var(--ink) 35%,#c89b3c 54%,#f0d8a5 65%) text;
+    background-size:240% 100%;
+  }
+  0% { mask-position:100% 0; background-position:100% 0; }
+  100% { mask-position:0 0; background-position:0 0; }
 }

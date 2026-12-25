@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 
@@ -39,4 +40,34 @@ test("가입, 기존 점수 유지, 중복 및 타인 기록 접근 차단, 진�
   await call(a,{mode:"chat",action:"leave",room:chat.room});
   await call(a,{...join,val:""});
   assert.deepEqual((await call(randomUUID(),join)).participants,{});
+});
+
+test("사용자 의견 접수, 입력 검증, 연속 제출 제한과 목록 비공개",async t=>{
+  const {db}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec(await readFile("supabase/migrations/006_feedback.sql","utf8"));
+  const a=randomUUID(), b=randomUUID();
+  await db.query("insert into auth.users(id) values ($1),($2)",[a,b]);
+  const selectUser=id=>db.query("select set_config('app.player',$1,false)",[id]);
+  const submit=async (category,message,page="/duel")=>
+    (await db.query("select public.submit_feedback($1,$2,$3) as ok",[category,message,page])).rows[0].ok;
+  await db.exec("set role anon");
+  await assert.rejects(submit("issue","test"));
+  await db.exec("reset role; set role authenticated");
+  await selectUser(a);
+  await assert.rejects(submit("unknown","test"));
+  await assert.rejects(submit("issue"," \n "));
+  await assert.rejects(submit("issue","a".repeat(1001)));
+  await assert.rejects(submit("issue","test","/invalid"));
+  assert.equal(await submit("issue","  키보드 오류  "),true);
+  assert.equal(await submit("issue","중복"),false);
+  await selectUser(b);
+  assert.equal(await submit("suggestion","색상 변경","/"),true);
+  await assert.rejects(db.query("select * from public.feedback"));
+  await assert.rejects(db.query("update public.feedback set reviewed=true"));
+  await db.exec("reset role");
+  assert.deepEqual((await db.query("select category,message,page,reviewed from public.feedback order by category")).rows,[
+    {category:"issue",message:"키보드 오류",page:"/duel",reviewed:false},
+    {category:"suggestion",message:"색상 변경",page:"/",reviewed:false}
+  ]);
 });
