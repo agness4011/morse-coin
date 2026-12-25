@@ -68,7 +68,7 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## Supabase 연결과 배포
 
 1. Supabase 프로젝트에서 익명 로그인과 Email 로그인을 켭니다. SQL Editor에서
-   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql), [사용자 의견](supabase/migrations/006_feedback.sql), [레슨 활동](supabase/migrations/007_lesson_activity.sql), [대결 채팅 차단](supabase/migrations/008_duel_answers_only.sql) 순서로 미적용 파일만 한 번 실행합니다.
+   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql), [사용자 의견](supabase/migrations/006_feedback.sql), [레슨 활동](supabase/migrations/007_lesson_activity.sql), [대결 채팅 차단](supabase/migrations/008_duel_answers_only.sql), [가이드 의견 접수](supabase/migrations/009_guide_feedback.sql) 순서로 미적용 파일만 한 번 실행합니다.
 2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
    가입용 서버 키는 `SUPABASE_SECRET_KEY`에만 설정합니다. 이 키에 `NEXT_PUBLIC_`을 붙이지 마세요.
 3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.
@@ -92,3 +92,8 @@ Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차�
 기기 현지 날짜를 기준으로 채점할 때마다 정답률과 무관하게 한 번씩 집계합니다.
 최근 18주를 표시하며 1~10회, 11~30회, 31~50회, 51회 이상 순서로 색이 진해집니다.
 날짜가 없는 기존 기록은 집계에서 제외합니다. 회원 기록을 위해 배포 전에 007을 적용하세요.
+
+## 무선통신 가이드
+
+`/guide`에서 교신 약어·Q 부호·무선 기술 용어를 검색하고 모스부호를 들을 수 있습니다.
+국가별 개인 아마추어국 입문 절차와 역사 연표의 원문 링크는 `src/app/guide/data.ts`에서 관리합니다.

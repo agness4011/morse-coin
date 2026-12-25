@@ -59,6 +59,7 @@ test("사용자 의견 접수, 입력 검증, 연속 제출 제한과 목록 비
   const {db}=await localDuel();
   t.after(()=>db.close());
   await db.exec(await readFile("supabase/migrations/006_feedback.sql","utf8"));
+  await db.exec(await readFile("supabase/migrations/009_guide_feedback.sql","utf8"));
   const a=randomUUID(), b=randomUUID();
   await db.query("insert into auth.users(id) values ($1),($2)",[a,b]);
   const selectUser=id=>db.query("select set_config('app.player',$1,false)",[id]);
@@ -75,12 +76,12 @@ test("사용자 의견 접수, 입력 검증, 연속 제출 제한과 목록 비
   assert.equal(await submit("issue","  키보드 오류  "),true);
   assert.equal(await submit("issue","중복"),false);
   await selectUser(b);
-  assert.equal(await submit("suggestion","색상 변경","/"),true);
+  assert.equal(await submit("suggestion","색상 변경","/guide"),true);
   await assert.rejects(db.query("select * from public.feedback"));
   await assert.rejects(db.query("update public.feedback set reviewed=true"));
   await db.exec("reset role");
   assert.deepEqual((await db.query("select category,message,page,reviewed from public.feedback order by category")).rows,[
     {category:"issue",message:"키보드 오류",page:"/duel",reviewed:false},
-    {category:"suggestion",message:"색상 변경",page:"/",reviewed:false}
+    {category:"suggestion",message:"색상 변경",page:"/guide",reviewed:false}
   ]);
 });

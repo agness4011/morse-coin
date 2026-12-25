@@ -8,7 +8,7 @@ import { Account } from "./Account";
 
 const pages = [
   ["/","홈"], ["/lesson","레슨"], ["/practice","입력 연습"],
-  ["/duel","1:1 대결"], ["/chat","랜덤 채팅"],
+  ["/duel","1:1 대결"], ["/chat","랜덤 채팅"], ["/guide","가이드"],
 ];
 
 export function Header() {
