@@ -1,7 +1,8 @@
 # Morse Coin
 
 모스 부호 학습과 익명 채팅을 위한 Next.js App Router 프로젝트입니다.
-현재 첫 화면에서 Web Audio API로 점과 선의 길이를 비교할 수 있습니다.
+3D 동전이나 문자표에서 A–Z를 누르면 Web Audio API로 모스 부호를 재생합니다.
+점은 E, 선은 T로 들어볼 수 있습니다. 드래그하면 동전이 기울고 두 번 클릭하면 정면으로 돌아옵니다.
 
 ## 로컬 실행
 
@@ -13,17 +14,27 @@ pnpm dev
 ```
 
 [로컬 첫 화면](http://localhost:3000)은 환경 변수 없이 실행됩니다.
-검증은 `pnpm lint`, `pnpm type-check`, `pnpm build` 순으로 실행합니다.
+검증은 `pnpm test`, `pnpm lint`, `pnpm type-check`, `pnpm build` 순으로 실행합니다.
 
-## Supabase 연결 준비
+## 1:1 모스 대결
 
-채팅 개발 시 `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과
-publishable key를 입력한 뒤 개발 서버를 다시 시작합니다.
-브라우저에서는 `src/lib/supabase.ts`의 `getSupabaseBrowserClient()`를 사용합니다.
-Vercel에도 동일한 환경 변수 두 개를 등록합니다.
+1. 일반 창과 시크릿 창에서 [대결 화면](http://localhost:3000/duel)을 엽니다.
+2. 서로 다른 닉네임으로 매칭을 시작합니다. 같은 브라우저 프로필의 탭은 한 세션을 공유합니다.
+3. 같은 알파벳을 보고 점과 선을 누른 뒤 제출합니다. 서버에서 먼저 처리된 정답에 1점이 주어지며 3점 선승입니다.
+4. 모스 채팅에서는 알파벳 한 글자씩 보낼 수 있습니다. 최근 6개를 화면에 표시합니다.
 
-## 다음 작업
+환경 변수 없이 `pnpm dev`를 실행하면 PGlite 메모리 DB에서 대결을 진행합니다.
+서버를 재시작하면 기록이 사라집니다. 로컬 API는 개발 모드에서만 열립니다.
+매칭과 채점 테스트는 같은 SQL을 별도의 메모리 DB에서 실행합니다.
 
-- React Three Fiber와 Drei로 3D 동전과 문자별 선택 영역 구현
-- Zustand로 학습 진행 상태와 모스 키보드 입력 관리
-- Supabase 익명 로그인, PostgreSQL 매칭 및 방별 접근 정책, Realtime 채팅 구현
+## Supabase 연결과 배포
+
+1. Supabase 프로젝트에서 익명 로그인을 켜고 SQL Editor에서
+   [대결 마이그레이션](supabase/migrations/001_duel.sql)을 한 번 실행합니다.
+2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
+3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.
+
+익명 세션 ID에 누적 점수가 연결됩니다. 닉네임은 표시용이며 세션을 삭제하면 닉네임으로 점수를 복구할 수 없습니다.
+서버는 방 단위로 잠금을 걸어 중복 득점을 막습니다. Realtime은 변경만 알리고 실제 상태는 RPC로 조회합니다.
+25초간 응답이 없는 참가자가 있으면 다음 상태 조회 때 대결이 종료됩니다.
+공개 운영 전에는 익명 가입 남용 방지와 오래된 방 및 채팅 데이터의 정리 주기를 설정하세요.

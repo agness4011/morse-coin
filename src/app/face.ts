@@ -1,0 +1,91 @@
+import { alphabet, letters } from "@/lib/morse";
+
+export function drawFace(selected: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1200;
+  const c = canvas.getContext("2d")!;
+  c.scale(6, 6);
+  c.translate(100, 100);
+  const brass = c.createLinearGradient(-70, -70, 70, 70);
+  ["#49311c","#957043","#594022","#a77c48","#432816"].forEach((color,i) =>
+    brass.addColorStop(i / 4, color));
+  c.fillStyle = brass;
+  c.fillRect(-100,-100,200,200);
+  const patina = c.createRadialGradient(0,0,50,0,0,96);
+  patina.addColorStop(0,"#25160920");
+  patina.addColorStop(1,"#180e06de");
+  c.fillStyle = patina;
+  c.fillRect(-100,-100,200,200);
+
+  const pixels = c.getImageData(0,0,1200,1200);
+  let seed = 47;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    seed = (seed * 16807) % 2147483647;
+    const noise = (seed / 2147483647 - 0.5) * 42;
+    for (let j = i; j < i+3; j++) pixels.data[j] += noise;
+  }
+  c.putImageData(pixels,0,0);
+
+  const gold = c.createLinearGradient(-80,-80,80,80);
+  ["#d79d52","#fff0b9","#eec17b","#ffe4a3","#b57d39"].forEach((color,i) =>
+    gold.addColorStop(i / 4,color));
+  c.strokeStyle = c.fillStyle = gold;
+  c.lineCap = "round";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.shadowColor = "#100a04";
+  c.shadowBlur = 10;
+  c.shadowOffsetY = 7;
+  function circle(x: number,y: number,r: number,fill = true) {
+    c.beginPath();
+    c.arc(x,y,r,0,2*Math.PI);
+    if (fill) c.fill();
+    else c.stroke();
+  }
+  c.lineWidth = 0.8;
+  circle(0,0,91,false);
+  for (let i=0; i<120; i++) {
+    const a = i*Math.PI/60;
+    circle(94*Math.cos(a),94*Math.sin(a),0.72);
+  }
+  c.font = "bold 8px Georgia, serif";
+  c.fillText("R E C E I V E   S I D E",0,-65);
+  c.font = "bold 6px Arial";
+  c.fillText("•   −   •",0,81);
+  const code = letters[selected].code;
+  for (const key of alphabet) {
+    const { node: [x,y], code: path } = letters[key];
+    const [px,py] = Object.values(letters).find(l => l.code === path.slice(0,-1))!.node;
+    c.strokeStyle = c.fillStyle = code.startsWith(path) ? "#fffbd4" : gold;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(px,py);
+    if (key === "G" || key === "N" || key === "C") c.lineTo(x,py);
+    else c.lineTo(px,y);
+    c.lineTo(x,y);
+    c.stroke();
+    if (path.endsWith(".")) circle(x,y,1.95);
+    else {
+      c.lineWidth = 3.6;
+      c.beginPath();
+      c.moveTo(x,y);
+      c.lineTo(x === px ? x : x-8, x === px ? y-8 : y);
+      c.stroke();
+    }
+  }
+  c.fillStyle = gold;
+  c.font = "bold 17px Arial";
+  c.fillText("★",0,-34);
+  c.font = "bold 12px Arial";
+  for (const key of alphabet) {
+    const [x,y] = letters[key].label;
+    c.fillStyle = gold;
+    if (key === selected) {
+      c.fillStyle = "#ffebac";
+      circle(x,y,8);
+      c.fillStyle = "#34200e";
+    }
+    c.fillText(key,x,y+0.6);
+  }
+  return canvas;
+}
