@@ -1,5 +1,10 @@
 // Korean source text → English, Japanese, Simplified Chinese
 export const translations: Record<string, [string, string, string]> = {
+  "드래그하여 회전": ["Drag to rotate","ドラッグして回転","拖动旋转"],
+  "이전 문자": ["Previous letter","前の文字","上一个字母"],
+  "다음 문자": ["Next letter","次の文字","下一个字母"],
+  "연결 전에는 입력한 신호가 내 기기에서만 재생됩니다.": ["Before matching, signals play only on this device.","接続前の信号はこの端末でのみ再生されます。","连接前，信号仅在本机播放。"],
+  "홈": ["Home","ホーム","首页"],
   "동전": ["Coin","コイン","硬币"],
   "레슨": ["Lessons","レッスン","课程"],
   "입력 연습": ["Keying","送信練習","发报练习"],
@@ -95,7 +100,7 @@ export const translations: Record<string, [string, string, string]> = {
   "승리했어요!": ["You won!","勝ちました！","你赢了！"],
   "아쉽게 졌어요": ["You lost","負けました","你输了"],
   "대결이 종료됐어요": ["Duel ended","対戦終了","对战结束"],
-  "1:1 모스 대결": ["1:1 Morse duel","1対1 モールス対戦","1对1电码对战"],
+  "1:1 모스부호 대결": ["1:1 Morse duel","1対1 モールス対戦","1对1电码对战"],
   "같은 알파벳을 보고 점과 선을 입력하세요.": ["Both players see the same letter. Enter its dots and dashes.","同じ文字を見て、短点と長点を入力します。","双方看到同一个字母，请输入对应的点和划。"],
   "먼저 정답을 제출하면 1점, 3점을 먼저 모으면 승리해요.": ["First correct answer earns a point. First to three wins.","先に正解すると1点。3点先取で勝利です。","率先答对得1分，先得3分者获胜。"],
   "한글, 영문, 숫자, 밑줄 2~12자": ["2–12 Korean or English letters, digits or _","韓国語・英数字・下線で2〜12文字","2–12个韩文、英文字母、数字或下划线"],
@@ -111,7 +116,7 @@ export const translations: Record<string, [string, string, string]> = {
   "첫 정답으로 순위에 올라보세요.": ["Score a point to join the leaderboard.","1点獲得すると順位に表示されます。","获得首分即可上榜。"],
   "저장한 설정을 읽지 못해 기본값으로 시작합니다.": ["Settings unavailable. Using defaults.","設定を読み込めないため初期値を使います。","无法读取设置，已使用默认值。"],
   "신호음을 재생할 수 없습니다. 브라우저의 오디오 설정을 확인하세요.": ["Check your browser’s audio settings.","ブラウザの音声設定を確認してください。","请检查浏览器音频设置。"],
-  "모스 받아쓰기": ["Morse dictation","モールス受信練習","电码听写"],
+  "모스부호 연습하기": ["Morse code practice","モールス信号の練習","摩尔斯电码练习"],
   "CW 설정": ["CW settings","CW設定","CW 设置"],
   "이전 레슨": ["Previous lesson","前のレッスン","上一课"],
   "레슨 선택": ["Select lesson","レッスンを選択","选择课程"],

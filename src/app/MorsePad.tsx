@@ -19,6 +19,7 @@ export function useSignalAudio() {
     void ctx.resume();
     current.current?.stop();
     current.current = raw ? playSignal(ctx,text) : schedule(ctx,text,defaults).tone;
+    return current.current;
   };
 }
 

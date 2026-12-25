@@ -133,17 +133,16 @@ export default function Lesson() {
       <Header/>
       <div className="workbench">
         <article>
-          <small>KOCH　/　{level} OF 40</small>
           <div className="line">
-            <h1>{t("모스 받아쓰기")}</h1>
+            <h1>{t("모스부호 받아쓰기")}</h1>
             <button disabled={!loaded || running} onClick={() => {stop(); dialog.current?.showModal();}}>{t("CW 설정")}</button>
           </div>
           <div className="steps">
-            <button aria-label={t("이전 레슨")} disabled={running || level===1} onClick={() => changeLevel(level-1)}>‹</button>
+            <button aria-label={t("이전 레슨")} disabled={running || level===1} onClick={() => changeLevel(level-1)} />
             <select aria-label={t("레슨 선택")} disabled={!loaded || running} value={level} onChange={e => changeLevel(+e.target.value)}>
               {levels.map(n => <option key={n} value={n}>{t("레슨")} {n}　{n===1 ? "K M" : "+ "+order[n]}</option>)}
             </select>
-            <button aria-label={t("다음 레슨")} disabled={running || level===40} onClick={() => changeLevel(level+1)}>›</button>
+            <button aria-label={t("다음 레슨")} disabled={running || level===40} onClick={() => changeLevel(level+1)} />
           </div>
           <div className="summary">{settings.speed} / {settings.effective} WPM　·　{settings.frequency} Hz　·　{settings.length}{t("자 ×")} {settings.groups}{t("그룹")}</div>
           <div className="listen">

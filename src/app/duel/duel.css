@@ -1,13 +1,13 @@
 .arena { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 7%; padding: 7vh 0; align-items: start; overflow-wrap: anywhere; }
 .duel article { padding: 24px 0; }
-.duel aside { padding: 24px; border-radius: 20px; background: #ffffff06; border: 1px solid #ffffff21; }
+.duel aside { padding: 16px 0; }
 .duel h2 { margin: 10px 0; font-size: 21px; }
 .duel button { padding: 0 16px; }
 .duel button:disabled { cursor: default; opacity: .5; }
 .duel form { display: grid; gap: 12px; margin: 36px 0 24px; }
-.duel input { padding: 16px; border-radius: 10px; background: #121b19; border: 1px solid #ffffff36; color: inherit; font: inherit; min-width: 0; }
-.duel .primary { background: #edc380; color: #16201f; font-weight: bold; min-height: 54px; }
-.rank, .scores, .duel [role=log] div { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid #ffffff1c; overflow-wrap: anywhere; }
+.duel input { padding: 16px; border-radius: 2px; background: transparent; border: 1px solid var(--rule); color: inherit; font: inherit; min-width: 0; }
+.duel .primary {  min-height: 54px; }
+.rank, .scores, .duel [role=log] div { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 .duel [role=log] { margin-bottom: 28px; }
 .scores { margin-top: 16px; gap: 12px; }
 .scores b { font-size: 24px; }
@@ -17,17 +17,16 @@
 .duel aside b { flex-shrink: 0; font-size: 18px; }
 .duel [role=log] div, .rank { gap: 10px; }
 .duel .player button { min-width: 44px; }
-.prompt { display: grid; place-content: center; text-align: center; min-height: 200px; color: #b6c5c1; }
-.prompt h1 { font: 90px var(--font-text); color: #ffe2a6; margin: 0; }
-.mode, .pad { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
-.pad { grid-template-columns: repeat(3,1fr); }
+.prompt { display: grid; place-content: center; text-align: center; min-height: 200px; color: var(--muted); }
+.prompt h1 { font: 600 90px var(--display); color: var(--ink); margin: 0; }
+.mode, .duel .pad { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+.duel .pad { grid-template-columns: repeat(3,1fr); }
 .duel .player { margin: 12px 0; }
 .duel .player b { font-size: 26px; }
 @media (max-width: 820px), (max-height: 540px) {
   .arena { grid-template-columns: 100%; gap: 16px; padding: 10px 0 calc(32px + env(safe-area-inset-bottom)); max-width: 540px; margin: auto; }
   .duel button { padding: 0 8px; }
   .duel article { padding: 12px 0; }
-  .duel aside { padding: 14px 16px; }
   .duel form { margin: 20px 0 16px; gap: 8px; }
   .duel p { font-size: 14px; line-height: 1.55; word-break: keep-all; }
   .duel article.live { padding: 0; }
@@ -37,7 +36,7 @@
   .prompt h1 { font-size: clamp(64px, 11svh, 88px); }
   .mode button { min-height: 48px; }
   .duel .player { margin: 8px 0; padding: 6px 10px; }
-  .pad button { min-height: 58px; font-size: 18px; }
+  .duel .pad button { min-height: 58px; font-size: 18px; }
   .duel .pad .primary { min-height: 58px; }
   .live [role=status] { margin: 8px 0 0; min-height: 22px; }
 }

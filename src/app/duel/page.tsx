@@ -104,7 +104,6 @@ export default function Duel() {
       {active ? <header><strong>Morse Coin</strong><LanguageMenu/><button disabled={busy} onClick={() => send("leave")}>{t("나가기")}</button></header> : <Header/>}
       <div className="arena">
         <article className={phase === "live" ? "live" : undefined}>
-          <small>02　/　MORSE DUEL</small>
           {match && phase === "live" ? <>
             <div className="scores">
               <span>{player(match.nick)} <b>{match.mine}</b></span>
@@ -128,7 +127,7 @@ export default function Duel() {
             <button disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</button>
           </> : <>
             <h1>{phase === "done" ? match?.won ? t("승리했어요!") : t("아쉽게 졌어요") :
-              phase === "left" ? t("대결이 종료됐어요") : t("1:1 모스 대결")}</h1>
+              phase === "left" ? t("대결이 종료됐어요") : t("1:1 모스부호 대결")}</h1>
             {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent)}</h2>}
             <p>{t("같은 알파벳을 보고 점과 선을 입력하세요.")}<br/>
               {t("먼저 정답을 제출하면 1점, 3점을 먼저 모으면 승리해요.")}</p>

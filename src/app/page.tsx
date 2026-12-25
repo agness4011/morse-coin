@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useLanguage } from "@/app/Language";
 
+import "./receiver.css";
 import dynamic from "next/dynamic";
 
 import { useEffect, useRef, useState } from "react";
@@ -11,41 +12,66 @@ import { useStudy } from "@/lib/study";
 
 const Coin = dynamic(() => import("./Coin"), { ssr: false });
 
+// Stencil lettering with open joins and a split at each round counter.
+function Wordmark() {
+  return <svg className="wordmark" viewBox="0 0 884 104" role="img" aria-label="Morse Coin"
+    fill="none" stroke="currentColor" strokeWidth="11">
+    <path d="M6 102V2 M106 2V102"/>
+    {[165,710].map(x=><ellipse key={x} cx={x} cy="52" rx="41" ry="46"/>)}
+    <path d="M224 2V102 M232 8H274C313 8 313 55 274 55H232 M267 56L303 100
+      M392 29C389 -4 322 -1 322 29C322 60 394 43 394 74C394 106 321 106 320 73
+      M413 2V102 M421 8H486 M421 51H480 M421 96H486
+      M647 35C637 -10 565 -5 565 52C565 109 637 114 647 69
+      M769 2V102 M792 2V102 M878 2V102"/>
+    <path fill="currentColor" stroke="none" d="M13 2H25L56 82 87 2H99L61 102H51Z M799 2H812L871 86V102H869L799 4Z"/>
+    <path stroke="var(--paper)" strokeWidth="2" d="M165 0V104M710 0V104M556 52h18"/>
+  </svg>;
+}
+
 export default function Home() {
   const {t}=useLanguage();
   const audio = useRef<AudioContext | null>(null);
   const current = useRef<OscillatorNode | null>(null);
+  const [colored,setColored]=useState(false);
+  const [playing,setPlaying] = useState(false);
   const [selected, select] = useState("A");
   const { learned, ready } = useStudy();
   useEffect(() => () => { void audio.current?.close(); }, []);
 
   function play(key: string) {
+    setColored(true);
     select(key);
     const ctx = audio.current ??= new AudioContext();
     current.current?.stop();
-    current.current = playSignal(ctx, letters[key].code);
+    const tone = playSignal(ctx, letters[key].code);
+    current.current = tone;
+    setPlaying(true);
+    tone.onended = () => { if(current.current===tone) setPlaying(false); };
   }
 
   return (
-    <main>
+    <main className="exhibit">
       <Header/>
-      <section>
-        <div className="stage"><Coin selected={selected} learned={learned} play={play} /></div>
+      <Wordmark/>
+      <section className="receiver">
+        <figure>
+          <div className="stage" data-colored={colored}>
+            <Coin selected={selected} learned={learned} play={play} activate={()=>setColored(true)}/>
+        </div>
+        <figcaption>⟷　{t("드래그하여 회전")}</figcaption>
+        </figure>
         <div className="lesson">
-          <small>01　/　ALPHABET</small>
+          <small>{String(alphabet.indexOf(selected)+1).padStart(2,"0")} / 26</small>
           <h1>{t("모스 부호 듣기")}</h1>
-          <p>{t("알파벳을 눌러 신호음을 들어보세요.")}<br/>{t("좌우로 밀면 동전이 기울어져요.")}</p>
-          <div className="coin-progress">
-            <span>{learned.length===26 ? t("동전 완성!") : t("학습 진도")}</span>
-            <progress aria-label={t("학습한 알파벳")} value={learned.length} max={26}/>
-            <span>{ready ? learned.length : "…"} / 26</span>
-          </div>
-          <div className="player">
+          <p>{t("알파벳을 눌러 신호음을 들어보세요.")}</p>
+          <div className="readout" data-playing={playing}>
             <output aria-live="polite">{selected}
-              <b>{letters[selected].code.replaceAll(".", "•").replaceAll("-", "−")}</b>
+              <span className="marks" aria-label={letters[selected].code} role="img">
+                {[...letters[selected].code].map((c,i)=><i key={i} className={c==="."?"dot":"dash"}/>)}
+              </span>
             </output>
             <button className="play" aria-label={t("다시 듣기")} onClick={() => play(selected)}>
-              ▶
+              <svg width="20" height="20" aria-hidden="true"><path d="M4 1v18L19 10Z" fill="currentColor"/></svg>
             </button>
           </div>
           <div className="keys">
@@ -54,6 +80,15 @@ export default function Home() {
                 aria-label={learned.includes(key) ? key+t(" 학습 완료") : key}
                 aria-pressed={selected === key} onClick={() => play(key)}>{key}</button>
             ))}
+            {[-1,1].map(step=><button className="step-key" key={step} aria-label={step<0?t("이전 문자"):t("다음 문자")}
+              onClick={()=>play(alphabet[(alphabet.indexOf(selected)+step+26)%26])}>{step<0?"←":"→"}</button>)}
+          </div>
+          <div className="coin-progress">
+            <span>{learned.length===26 ? t("동전 완성!") : t("학습 진도")}</span>
+            <span>{ready ? learned.length : "…"} / 26</span>
+            <div role="progressbar" aria-label={t("학습한 알파벳")} aria-valuenow={learned.length} aria-valuemax={26}>
+              {alphabet.map((key,i)=><i key={key} data-filled={i<learned.length}/>)}
+            </div>
           </div>
         </div>
       </section>

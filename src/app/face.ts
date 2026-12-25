@@ -1,13 +1,17 @@
 import { alphabet, letters } from "@/lib/morse";
 
-export function drawFace(selected: string | null, learned: string) {
+let base: HTMLCanvasElement | undefined;
+let recordBase: HTMLCanvasElement | undefined;
+function brushedBrass(record: boolean) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1200;
   const c = canvas.getContext("2d")!;
   c.scale(6, 6);
   c.translate(100, 100);
   const brass = c.createLinearGradient(-70, -70, 70, 70);
-  ["#49311c","#957043","#594022","#a77c48","#432816"].forEach((color,i) =>
+  const colors = record ? ["#514433","#ae9569","#685236","#a78d62","#473827"] :
+    ["#79501b","#e6bf65","#a97827","#d4a344","#694418"];
+  colors.forEach((color,i) =>
     brass.addColorStop(i / 4, color));
   c.fillStyle = brass;
   c.fillRect(-100,-100,200,200);
@@ -26,8 +30,26 @@ export function drawFace(selected: string | null, learned: string) {
   }
   c.putImageData(pixels,0,0);
 
+  for(let i=0;i<16000;i++){
+    seed=seed*16807%2147483647;
+    const x=seed%220-120;
+    seed=seed*16807%2147483647;
+    c.fillStyle=i%2?"#ffecb721":"#24160924";
+    c.fillRect(x,(seed%20000)/100-100,seed%23,.13);
+  }
+  return canvas;
+}
+
+export function drawFace(selected: string | null, learned: string) {
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=1200;
+  const c=canvas.getContext("2d")!;
+  const background = selected === null ? (recordBase ??= brushedBrass(true)) : (base ??= brushedBrass(false));
+  c.drawImage(background,0,0);
+  c.scale(6,6);
+  c.translate(100,100);
   const gold = c.createLinearGradient(-80,-80,80,80);
-  ["#d79d52","#fff0b9","#eec17b","#ffe4a3","#b57d39"].forEach((color,i) =>
+  ["#b89150","#fff1c1","#d3b579","#fae6b7","#b09057"].forEach((color,i) =>
     gold.addColorStop(i / 4,color));
   c.strokeStyle = c.fillStyle = gold;
   c.lineCap = "round";
@@ -48,9 +70,9 @@ export function drawFace(selected: string | null, learned: string) {
     const a = i*Math.PI/60;
     circle(94*Math.cos(a),94*Math.sin(a),0.72);
   }
-  c.font = "bold 8px Georgia, serif";
+  c.font = "700 8px 'Space Grotesk Variable', sans-serif";
   c.fillText("R E C E I V E   S I D E",0,-65);
-  c.font = "bold 6px Arial";
+  c.font = "bold 6px sans-serif";
   c.fillText("•   −   •",0,81);
   const code = selected ? letters[selected].code : "";
   for (const key of alphabet) {
@@ -74,15 +96,15 @@ export function drawFace(selected: string | null, learned: string) {
     }
   }
   c.fillStyle = gold;
-  c.font = "bold 17px Arial";
+  c.font = "bold 17px sans-serif";
   c.fillText("★",0,-34);
-  c.font = 'bold 12px Georgia, "Times New Roman", serif';
+  c.font = '700 12px "Space Grotesk Variable", sans-serif';
   for (const key of alphabet) {
     if (selected === null && !learned.includes(key)) continue;
     const [x,y] = letters[key].label;
-    c.fillStyle = selected === null ? gold : "#c4b49b";
-    if (selected !== null && learned.includes(key)) {
-      c.fillStyle = gold;
+    c.fillStyle = gold;
+    if (selected !== null && (learned.includes(key) || key === selected)) {
+      c.fillStyle = key===selected ? "#fff4ce" : gold;
       circle(x,y,7.6);
       c.fillStyle = "#34200e";
     }
