@@ -12,8 +12,8 @@ header, section, .player, output { display: flex; align-items: center; justify-c
 header { padding: 24px 0; font: 26px Georgia; border-bottom: 1px solid #ffffff21; }
 header span, small, b { color: #edc380; letter-spacing: .16em; }
 section { min-height: calc(100svh - 90px); padding: 40px 0; }
-.stage { width: 55%; aspect-ratio: 1; display: grid; place-items: center; }
-.scene { width: 100%; height: 100%; touch-action: none; cursor: grab; filter: drop-shadow(0 24px 20px #0008); }
+.stage { position: relative; min-width: 0; width: 55%; aspect-ratio: 1; display: grid; place-items: center; }
+.scene { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; cursor: grab; filter: drop-shadow(0 24px 20px #0008); }
 .scene:active { cursor: grabbing; }
 .lesson { width: 37%; }
 small { font: 600 12px monospace; letter-spacing: .16em; }
@@ -24,12 +24,41 @@ output { font: 48px Georgia; gap: 24px; }
 b { font: bold 34px monospace; letter-spacing: .1em; }
 button { background: #ffffff08; color: inherit; border: 1px solid #ffffff1c; border-radius: 10px; cursor: pointer; font: 16px system-ui; min-height: 44px; }
 button:hover { border-color: #edc380; }
+button, header a { touch-action: manipulation; }
+header a { display: inline-flex; align-items: center; min-height: 44px; }
+.play { flex-shrink: 0; }
 .play { width: 48px; height: 48px; border-radius: 50%; }
 .play, [aria-pressed=true] { background: #edc380; color: #131c19; }
 .keys { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+@media (max-width: 1050px) {
+  main { width: min(94%, 100% - 28px); }
+  .lesson { width: 43%; }
+  .player { margin: 12px 0; padding: 8px 12px; }
+  output { font-size: 38px; gap: 16px; }
+  output b { font-size: 28px; }
+  header { padding: 6px 0; font-size: 22px; }
+  header a { font-size: 14px; }
+  section { min-height: calc(100svh - 57px); }
+}
 @media (max-width: 820px) {
-  section { flex-direction: column; justify-content: start; padding: 16px 0 40px; gap: 24px; }
-  .stage, .lesson { width: min(100%, 460px); }
-  header { padding: 14px 0; font-size: 22px; }
-  .player { margin: 16px 0; padding: 10px 16px; }
+  section { flex-direction: column; justify-content: start; padding: 10px 0 calc(24px + env(safe-area-inset-bottom)); gap: 12px; }
+  .stage { width: min(100%, 460px, max(300px, 48svh)); }
+  .lesson { width: min(100%, 460px); }
+  .lesson small { display: none; }
+  .lesson h1 { margin: 0; font-size: 23px; }
+  .lesson p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+  .keys { gap: 4px; }
+  .keys button { padding: 0; }
+}
+@media (max-width: 359px) {
+  .keys { grid-template-columns: repeat(6, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+  section { flex-direction: row; justify-content: space-between; min-height: calc(100svh - 57px); padding: 6px 0; }
+  .stage { width: min(46%, 100svh - 70px); }
+  .lesson { width: 51%; }
+  .lesson small, .lesson p { display: none; }
+  .lesson h1 { margin: 0; font-size: 20px; }
+  .lesson .player { margin: 6px 0; padding: 3px 10px; }
+  .keys { gap: 4px; }
 }

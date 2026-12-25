@@ -28,7 +28,7 @@ export default function Home() {
         <div className="lesson">
           <small>01　/　ALPHABET</small>
           <h1>모스 부호 듣기</h1>
-          <p>동전의 알파벳을 눌러 신호음을 들어보세요.<br/>드래그하면 동전을 기울일 수 있어요.</p>
+          <p>동전의 알파벳을 눌러 신호음을 들어보세요.<br/>좌우로 밀면 동전이 기울어져요.</p>
           <div className="player">
             <output aria-live="polite">{selected}
               <b>{letters[selected].code.replaceAll(".", "•").replaceAll("-", "−")}</b>

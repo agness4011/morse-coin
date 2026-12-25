@@ -56,7 +56,7 @@ export default function Coin(props: Props) {
       onPointerMove={e => {
         if (!e.buttons) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        setTilt([(0.5-(e.clientY-rect.top)/rect.height)*1.3,
+        setTilt([e.pointerType === "touch" ? 0.1 : (0.5-(e.clientY-rect.top)/rect.height)*1.3,
           ((e.clientX-rect.left)/rect.width-0.5)*1.3]);
       }}
       onDoubleClick={() => setTilt([0,0])}>

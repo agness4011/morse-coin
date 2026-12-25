@@ -108,13 +108,13 @@ export default function Duel() {
           : <Link href="/">← 동전 학습</Link>}
       </header>
       <div className="arena">
-        <article>
+        <article className={phase === "live" ? "live" : undefined}>
           <small>02　/　MORSE DUEL</small>
           {match && phase === "live" ? <>
             <div className="scores">
-              <span>{match.nick} <b>{match.mine}</b></span>
+              <span><span>{match.nick}</span> <b>{match.mine}</b></span>
               <small>VS</small>
-              <span><b>{match.theirs}</b> {match.opponent}</span>
+              <span><b>{match.theirs}</b> <span>{match.opponent}</span></span>
             </div>
             <div className="prompt" aria-live="polite">
               {ready ? <>ROUND {match.turn+1}<h1>{match.question}</h1>이 문자를 모스 부호로 보내세요</>
