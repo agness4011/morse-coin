@@ -60,7 +60,11 @@ export function Account() {
       const client=getSupabaseBrowserClient();
       if (signup) {
         let {data:{session}}=await client.auth.getSession();
-        if (!session) session=(await client.auth.signInAnonymously()).data.session;
+        if (!session) {
+          const guest=await client.auth.signInAnonymously();
+          if (guest.error?.status===429) return setError("요청이 너무 많습니다. 잠시 후 다시 시도하세요.");
+          session=guest.data.session;
+        }
         if (!session?.user.is_anonymous) return setError("익명 세션을 시작할 수 없습니다. 잠시 후 다시 시도하세요.");
         const response=await fetch("/api/register",{
           method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
@@ -72,8 +76,13 @@ export function Account() {
       }
       const {data,error}=await client.auth.signInWithPassword({email:emailFor(username),password});
       if (error || !data.user) {
-        if (created) setSignup(false);
-        return setError(created ? "가입되었습니다. 다시 로그인하세요." : "아이디 또는 비밀번호를 확인하세요.");
+        if (created) {
+          setSignup(false);
+          return setError("가입되었습니다. 다시 로그인하세요.");
+        }
+        if (error?.status===429) return setError("요청이 너무 많습니다. 잠시 후 다시 시도하세요.");
+        if (!error?.status || error.status>=500) return setError("연결할 수 없습니다. 잠시 후 다시 시도하세요.");
+        return setError("아이디 또는 비밀번호를 확인하세요.");
       }
       if (created) await importGuest(data.user.id);
       else track("login");

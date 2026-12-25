@@ -55,6 +55,8 @@ export const translations: Record<string, [string, string, string]> = {
   "익명 세션을 시작할 수 없습니다. 잠시 후 다시 시도하세요.": ["Could not start a guest session. Try again shortly.","ゲスト接続に失敗しました。再度お試しください。","无法启动访客会话，请稍后重试。"],
   "가입되었습니다. 다시 로그인하세요.": ["Account created. Please sign in again.","登録が完了しました。再度ログインしてください。","注册成功，请重新登录。"],
   "아이디 또는 비밀번호를 확인하세요.": ["Check your username and password.","IDとパスワードを確認してください。","请检查用户名和密码。"],
+  "요청이 너무 많습니다. 잠시 후 다시 시도하세요.": ["Too many requests. Please try again later.","リクエストが多すぎます。しばらくしてから再度お試しください。","请求过多，请稍后重试。"],
+  "회원가입은 10분에 5회까지 시도할 수 있습니다.": ["You can try signing up 5 times every 10 minutes.","登録は10分間に5回まで試行できます。","每10分钟最多可尝试注册5次。"],
   "가입은 완료했지만 기록 동기화에 실패했습니다.": ["Account created, but progress could not be synced.","登録は完了しましたが、記録を同期できませんでした。","注册成功，但记录同步失败。"],
   "연결할 수 없습니다. 잠시 후 다시 시도하세요.": ["Could not connect. Try again shortly.","接続できません。再度お試しください。","连接失败，请稍后重试。"],
   "내 기록": ["My progress","記録","我的记录"],
