@@ -20,6 +20,7 @@ export type Match = {
   turn: number;
   delay: number;
   question: string | null;
+  localized?: Partial<Record<"en"|"ja"|"zh-CN",string>>;
   won: boolean | null;
   result: string;
   board: { nick: string; points: number; place: number }[];

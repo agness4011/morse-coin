@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { exclusionKey } from "@/lib/analytics";
+import { visitorPages, type LiveCounts } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
@@ -47,6 +49,52 @@ function Meter({label,value,detail}:{label:string;value?:number|null;detail?:str
   </div>;
 }
 
+function LiveVisitors({token}:{token:string}){
+  const [counts,setCounts]=useState<LiveCounts|null>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    let busy=false;
+    async function load(){
+      if(document.hidden || busy) return;
+      busy=true;
+      try{
+        const response=await fetch("/api/admin?live=1",{
+          headers:{Authorization:"Bearer "+token},cache:"no-store",
+          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]),
+        });
+        const result=response.ok?await response.json():null;
+        if(!controller.signal.aborted) setCounts(result);
+      }catch{if(!controller.signal.aborted) setCounts(null);}
+      finally{busy=false;}
+    }
+    void load();
+    const timer=setInterval(load,5000);
+    document.addEventListener("visibilitychange",load);
+    return ()=>{
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",load);
+    };
+  },[token]);
+  return <section className="ops-live" aria-label="실시간 접속 현황">
+    <div>
+      <div className="ops-bar"><h2>Live visitors</h2><small>5초 갱신</small></div>
+      <div className="ops-live-totals">
+        <div>현재 접속자<b>{n(counts?.total)}<small>명</small></b></div>
+        <div>오늘 최고<b>{n(counts?.peak)}<small>명</small></b></div>
+      </div>
+      <small>{counts===null?"집계 연결 확인 필요 · 012 SQL": "브라우저당 1명 · 한국 시간 0시 기준"}</small>
+    </div>
+    <div className="ops-live-pages">
+      {visitorPages.map(path=>{
+        const value=counts?.pages[path]??0;
+        return <Meter key={path} label={pages[path]} detail={counts?n(value)+"명":"—"}
+          value={counts?.total?100*value/counts.total:0}/>;
+      })}
+    </div>
+  </section>;
+}
+
 export default function Dashboard(){
   const [key,setKey]=useState("");
   const [error,setError]=useState("");
@@ -83,6 +131,7 @@ export default function Dashboard(){
         if(!res.ok) throw Error();
         const next:Snapshot=await res.json();
         if(controller.signal.aborted) return;
+        try{localStorage.setItem(exclusionKey,"1");}catch{ /* Storage unavailable */ }
         const old=previous.current;
         const db=next.db;
         if(!db) setCpu(undefined);
@@ -145,6 +194,7 @@ export default function Dashboard(){
         <span>{clock(data.time)} · 30초 갱신</span>
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
+      <LiveVisitors token={key}/>
       <div className="ops-stats">
         {([["활성 사용자",ga?.active,"GA4 · 최근 30분"],["대결 진행",rooms?.duels,"대기 "+n(rooms?.duelQueue)+"명"],
           ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)

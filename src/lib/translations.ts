@@ -1,5 +1,6 @@
 // Korean source text → English, Japanese, Simplified Chinese
 export const translations: Record<string, [string, string, string]> = {
+  "모스부호 받아쓰기": ["Morse Code Dictation","モールス信号の書き取り","摩尔斯电码听写"],
   "드래그하여 회전": ["Drag to rotate","ドラッグして回転","拖动旋转"],
   "이전 문자": ["Previous letter","前の文字","上一个字母"],
   "다음 문자": ["Next letter","次の文字","下一个字母"],

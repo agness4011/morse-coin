@@ -39,7 +39,7 @@ function WordProgress({match,word}:{match:Match;word:string}) {
 }
 
 export default function Duel() {
-  const {t}=useLanguage();
+  const {locale,t}=useLanguage();
   const [match, setMatch] = useState<Match>();
   const [difficulty,setDifficulty]=useState<Difficulty>("easy");
   const [draft,setDraft]=useState<string[]>([]);
@@ -158,7 +158,7 @@ export default function Duel() {
               <small>ROUND {match.turn+(ready || !match.solution ? 1:0)}</small>
               {match.question ? <>
                 {mode.id==="medium" ? <WordProgress match={match} word={match.question}/> :
-                  <h1>{t(match.question)}</h1>}
+                  <h1>{locale==="ko" ? match.question : match.localized?.[locale] ?? t(match.question)}</h1>}
                 {mode.id==="easy" && t("이 문자를 모스 부호로 보내세요")}
                 {quiz && <div className="answer-slots">
                   {Array.from({length:match.length ?? 0},(_,i)=><b key={i} data-current={draft.length===i}>

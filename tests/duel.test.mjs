@@ -2,6 +2,52 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
+import { readFile } from "node:fs/promises";
+
+test("상식 퀴즈 112개, 생성 권한과 중복 방지, 번역 및 모스 채점",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const {rows}=await db.query("select * from duel.questions where difficulty='hard'");
+  assert.equal(rows.length,112);
+  assert.equal(new Set(rows.map(q=>q.answer)).size,112);
+  const localized=rows.filter(q=>q.translations);
+  assert.equal(localized.length,100);
+  for(const q of localized){
+    assert.match(q.answer,/^[A-Z]{3,8}$/);
+    for(const lang of ["en","ja","zh-CN"]) assert.ok(q.translations[lang]?.trim());
+  }
+  await db.exec("create role service_role");
+  await db.exec(await readFile("supabase/migrations/014_quiz_generation.sql","utf8"));
+  const claim=async()=> (await db.query("select public.claim_quiz_batch() as batch")).rows[0].batch;
+  for(const role of ["anon","authenticated"]){
+    await db.exec("set role "+role);
+    await assert.rejects(claim,/permission denied/);
+    await db.exec("reset role");
+  }
+  await db.exec("set role service_role");
+  const batch=await claim();
+  assert.equal(batch.used.length,112);
+  assert.equal(await claim(),null);
+  const q={ko:"태양계에서 가장 먼 행성은?",en:"Which planet is farthest from the Sun?",ja:"太陽から最も遠い惑星は？",zh:"离太阳最远的行星是哪颗？",answer:"NEPTUNE"};
+  const save=async()=> (await db.query("select public.save_quiz_batch($1,$2) as added",
+    [batch.day,JSON.stringify([q,q,{...q,answer:"DRAGON",ko:"기존 정답 중복"},{...q,ko:"잘못된 답",answer:"BAD!"}])])).rows[0].added;
+  assert.equal(await save(),1);
+  assert.equal(await save(),0);
+  await db.exec("reset role");
+  const a=randomUUID(),b=randomUUID();
+  const {room}=await call(a,{action:"join",difficulty:"hard",val:"Alpha"});
+  await call(b,{action:"join",difficulty:"hard",val:"Bravo"});
+  await db.exec("update duel.rooms set ready=now(),question=(select id from duel.questions where answer='NEPTUNE')");
+  for(const id of [a,b]){
+    const state=await call(id,{action:"status"});
+    assert.equal(state.question,q.ko);
+    assert.deepEqual(state.localized,{en:q.en,ja:q.ja,"zh-CN":q.zh});
+    assert.ok(!JSON.stringify(state).includes(q.answer));
+  }
+  const win=await call(a,{action:"answer",room,turn:0,val:"-. . .--. - ..- -. ."});
+  assert.equal(win.points,1);
+  assert.equal(win.solution,q.answer);
+});
 
 test("익명 매칭, 대결 채팅 차단, 중복 제출, 승리, 순위, 퇴장", async t => {
   const { db, call } = await localDuel();

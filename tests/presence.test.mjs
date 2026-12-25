@@ -1,0 +1,44 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {readFile} from "node:fs/promises";
+import {localDuel} from "../src/lib/local-duel.mjs";
+
+test("접속자 탭 중복 제거, 페이지 이동, 종료 순서, 만료와 KST 최고치",async t=>{
+  const {db}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec("create role service_role");
+  await db.exec(await readFile("supabase/migrations/012_live_visitors.sql","utf8"));
+  const [a,b,x,y,z]=Array.from({length:5},()=>randomUUID());
+  const ping=(browser,tab,rev,page,focus=true)=>db.query(
+    "select public.morse_presence($1,$2,$3,$4,$5)",[browser,tab,rev,page,focus]);
+  const counts=async()=> (await db.query("select public.morse_live_counts() as stats")).rows[0].stats;
+  for(const role of ["anon","authenticated"]){
+    await db.exec("set role "+role);
+    await assert.rejects(counts,/permission denied/);
+    await assert.rejects(ping(a,x,1,"/"),/permission denied/);
+    await db.exec("reset role");
+  }
+  await db.exec("set role service_role");
+  assert.deepEqual(await counts(),{total:0,peak:0,pages:{}});
+  await ping(a,x,1,"/");
+  await ping(a,y,1,"/lesson");
+  await ping(a,x,2,"/",false);
+  assert.deepEqual(await counts(),{total:1,peak:1,pages:{"/lesson":1}});
+  await ping(b,z,1,"/lesson");
+  assert.deepEqual(await counts(),{total:2,peak:2,pages:{"/lesson":2}});
+  await ping(a,y,2,"/chat");
+  assert.deepEqual((await counts()).pages,{"/lesson":1,"/chat":1});
+  await ping(a,y,4,null);
+  await ping(a,y,3,"/chat",false);
+  assert.deepEqual((await counts()).pages,{"/":1,"/lesson":1});
+  await ping(a,x,3,null);
+  await db.exec("reset role; update duel.live_tabs set seen_at=now()-interval '46 seconds'");
+  assert.deepEqual(await counts(),{total:0,peak:2,pages:{}});
+  await db.exec("update duel.daily_peaks set day=day-1; delete from duel.live_tabs");
+  await ping(a,x,1,"/guide");
+  assert.deepEqual(await counts(),{total:1,peak:1,pages:{"/guide":1}});
+  await db.exec("delete from duel.daily_peaks; update duel.live_tabs set seen_at=(date_trunc('day',now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul') - interval '10 seconds'");
+  await ping(a,x,2,null);
+  assert.deepEqual(await counts(),{total:0,peak:1,pages:{}});
+});

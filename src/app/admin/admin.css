@@ -35,7 +35,18 @@
 .ops-grid small {display:block;margin-top:12px}
 .ops-note {display:grid;grid-template-columns:160px 1fr 105px;align-items:center;gap:16px;border-top:1px solid var(--rule);padding:16px 0}
 .ops-note p {white-space:pre-wrap;margin:0}
+.ops-live {display:grid;grid-template-columns:2fr 3fr;gap:4vw;align-items:center;border-top:1px solid;padding:22px 0 28px}
+.ops-live h2 {margin:0}
+.ops-live-totals,.ops-live-pages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 3vw}
+.ops-live-totals {margin:18px 0}
+.ops-live-totals b {display:block;font:500 clamp(32px,4vw,58px)/1.3 var(--mono);letter-spacing:-.06em}
+.ops-live-totals small {margin-left:8px}
+.ops-live-totals div:first-child b {color:var(--brass)}
+.ops-live-pages .ops-meter {margin:0}
+.ops-live-pages .ops-meter>div+div {height:5px;margin-top:5px}
+.ops-live-pages .ops-meter i {background:var(--brass)!important}
 @media(max-width:800px) {
+ .ops-live {grid-template-columns:1fr;margin-top:16px}
  .ops {width:92%}
  .ops header span {font-size:11px}
  .ops-stats {grid-template-columns:1fr 1fr;row-gap:22px;margin-top:12px}

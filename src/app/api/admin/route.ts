@@ -72,6 +72,10 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("live")==="1") {
+    const counts=await rest("rpc/morse_live_counts",{method:"POST",body:"{}"}).catch(()=>null);
+    return reply(counts,counts?200:503);
+  }
   const period=params.get("range");
   const range=period==="7d"||period==="24h"?period:"1h";
   const offset=Math.min(100000,Math.max(0,Number.parseInt(params.get("offset")??"0")||0));
