@@ -6,6 +6,7 @@ import { useLanguage } from "@/app/Language";
 import { useEffect, useRef, useState } from "react";
 import { codes, defaults, grade, limits, order, practice, schedule, type Settings } from "@/lib/cw";
 import "./lesson.css";
+import { Activity } from "./Activity";
 import { Header } from "../Header";
 import { useStudy, recordStudy } from "@/lib/study";
 
@@ -187,6 +188,7 @@ export default function Lesson() {
           {history.slice(0,5).map((entry,i) => <div className="line attempt" key={i}>
             {t("레슨")} {entry.level}<span>{entry.speed}/{entry.effective} WPM</span><strong>{entry.score}%</strong>
           </div>)}
+          {ready && <Activity/>}
         </aside>
       </div>
       <dialog ref={dialog} aria-labelledby="cw-title" onClose={stop}>

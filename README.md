@@ -69,7 +69,7 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## Supabase 연결과 배포
 
 1. Supabase 프로젝트에서 익명 로그인과 Email 로그인을 켭니다. SQL Editor에서
-   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql), [사용자 의견](supabase/migrations/006_feedback.sql) 순서로 미적용 파일만 한 번 실행합니다.
+   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql), [사용자 의견](supabase/migrations/006_feedback.sql), [레슨 활동](supabase/migrations/007_lesson_activity.sql) 순서로 미적용 파일만 한 번 실행합니다.
 2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
    가입용 서버 키는 `SUPABASE_SECRET_KEY`에만 설정합니다. 이 키에 `NEXT_PUBLIC_`을 붙이지 마세요.
 3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.
@@ -87,3 +87,9 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차순으로 정렬합니다.
 `issue`는 불편 사항, `suggestion`은 개선 제안입니다. 확인 후 `reviewed`를 체크하면 미확인 건만 필터링할 수 있습니다.
 의견에는 계정이나 연락처를 저장하지 않습니다. 제출 간격 제한을 위해 계정별 마지막 접수 시각은 별도 테이블에 기록합니다.
+
+## 레슨 활동
+
+기기 현지 날짜를 기준으로 채점할 때마다 정답률과 무관하게 한 번씩 집계합니다.
+최근 18주를 표시하며 1~10회, 11~30회, 31~50회, 51회 이상 순서로 색이 진해집니다.
+날짜가 없는 기존 기록은 집계에서 제외합니다. 회원 기록을 위해 배포 전에 007을 적용하세요.

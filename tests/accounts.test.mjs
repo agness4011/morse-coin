@@ -20,6 +20,7 @@ test("가입, 기존 점수 유지, 중복 및 타인 기록 접근 차단, 진�
   await db.query("select set_config('app.player',$1,false)",[a]);
   const study=async (id,marks="",records=[]) => (await db.query(
     "select public.morse_study($1,$2,$3) as state",[id,marks,JSON.stringify(records)])).rows[0].state;
+  await db.exec(await readFile("supabase/migrations/007_lesson_activity.sql","utf8"));
   assert.equal((await study(a)).points,7);
   await assert.rejects(study(b));
   await assert.rejects(study(a,"!"));
@@ -27,6 +28,18 @@ test("가입, 기존 점수 유지, 중복 및 타인 기록 접근 차단, 진�
   const result=await study(a,"KU");
   assert.equal(result.learned,"KMU");
   assert.equal(result.history.length,1);
+  assert.deepEqual(result.activity,{});
+  const grade=async (counts,records=[{level:1,score:0,speed:20,effective:10}])=>
+    (await db.query("select public.morse_study($1,'',$2,null,$3) as state",
+      [a,JSON.stringify(records),JSON.stringify(counts)])).rows[0].state;
+  await grade({"2025-01-01":50,"2025-01-02":1},Array(50).fill(result.history[0]));
+  await grade({"2025-01-01":1});
+  const saved=await study(a);
+  assert.equal(saved.history.length,50);
+  assert.deepEqual(saved.activity,{"2025-01-01":51,"2025-01-02":1});
+  await assert.rejects(grade({"2025-02-30":1}));
+  await assert.rejects(grade({"2025-01-02":-1}));
+  await assert.rejects(grade({"2025-01-02":1},[]));
   await assert.rejects(call(a,{action:"join",val:"가짜닉네임"}));
   const duel=await call(b,{action:"join",val:"두번째"});
   assert.equal(duel.flags[duel.opponent],"KR");
