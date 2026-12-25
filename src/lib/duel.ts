@@ -30,6 +30,39 @@ export const localMode = !process.env.NEXT_PUBLIC_SUPABASE_URL &&
 
 export type Action = "join" | "status" | "leave" | "answer";
 
+// Coalesce broadcasts received during a read into a single trailing refresh.
+export function roomUpdates(room: string | null, read: () => Promise<boolean>,
+  interval: () => number, initial = false) {
+  let timer: ReturnType<typeof setTimeout>;
+  let running = false, pending = false, closed = false, failures = 0;
+  function schedule(delay: number) {
+    clearTimeout(timer);
+    if (!closed && !document.hidden) timer = setTimeout(refresh, delay);
+  }
+  async function refresh() {
+    if (closed || document.hidden) return;
+    if (running) { pending = true; return; }
+    running = true;
+    failures = await read().catch(() => false) ? 0 : failures + 1;
+    running = false;
+    schedule(failures ? Math.min(30000, 1000 * 2 ** failures) : pending ? 100 : interval());
+    pending = false;
+  }
+  function resume() { schedule(0); }
+  document.addEventListener("visibilitychange", resume);
+  const channel = room && !localMode ? subscribeRoom(room, refresh) : null;
+  schedule(initial ? 0 : interval());
+  return {
+    notify: () => channel?.notify(),
+    close() {
+      closed = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      channel?.close();
+    },
+  };
+}
+
 // Broadcast only an invalidation. The RPC remains the sole source of scores and chat.
 export function subscribeRoom(room: string, refresh: () => void) {
   const client = getSupabaseBrowserClient();

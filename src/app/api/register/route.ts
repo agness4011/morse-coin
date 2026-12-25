@@ -20,6 +20,11 @@ export async function POST(request: Request) {
   if (!session.ok) return fail("익명 세션을 다시 확인하세요.",403);
   const user = await session.json();
   if (!user.is_anonymous) return fail("이미 가입한 계정입니다.",403);
+  const attempt = await fetch(url+"/rest/v1/rpc/morse_registration_attempt",{
+    method:"POST",headers,body:"{}",signal:AbortSignal.timeout(5000),
+  }).catch(()=>null);
+  if (!attempt?.ok) return fail("회원가입 요청을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",503);
+  if (await attempt.json() !== true) return fail("회원가입은 10분에 5회까지 시도할 수 있습니다.",429);
   const check = await fetch(url+"/rest/v1/rpc/morse_study",{
     method:"POST",headers,body:JSON.stringify({owner_id:user.id}),
   });

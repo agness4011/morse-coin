@@ -98,6 +98,16 @@ Supabase Table Editor에서 `public.feedback`를 열고 `created_at` 내림차�
 `/guide`에서 교신 약어·Q 부호·무선 기술 용어를 검색하고 모스부호를 들을 수 있습니다.
 국가별 개인 아마추어국 입문 절차와 역사 연표의 원문 링크는 `src/app/guide/data.ts`에서 관리합니다.
 
+## 운영 모니터링과 요청 제한
+
+1. 앱 배포 전에 Supabase SQL Editor에서 기존 001~009 적용 후 `supabase/migrations/010_request_limits.sql`을 한 번 실행합니다. 가입 요청을 검사하는 RPC가 없으면 가입 API가 503을 반환합니다.
+2. Vercel Production에 `NEXT_PUBLIC_SENTRY_DSN`을 설정합니다. 소스맵을 업로드하려면 빌드 환경에만 `SENTRY_AUTH_TOKEN`을 설정합니다. 토큰은 저장소에 커밋하지 않습니다.
+3. 배포 후 `/api/health`의 HTTP 200과 실제 가입, 매칭, 채팅을 확인합니다. 헬스 체크는 DB 연결만 확인하며 개별 RPC의 정상 동작까지 검증하지 않습니다.
+
+가입은 인증된 익명 사용자별 10분에 5회, 대결과 채팅 매칭은 각각 1분에 10회, 메시지 전송은 1분에 60회까지 시도할 수 있습니다. 로그인은 Supabase Auth에서 처리합니다. 이 제한은 IP 단위가 아니며 여러 사용자에 걸친 트래픽은 별도로 모니터링해야 합니다.
+
+탭이 숨겨지면 주기 조회를 멈추고 복귀할 때 상태를 다시 읽습니다. 기존 서버 만료 시간(대결 25초, 채팅 30초)을 넘기면 상대방의 상태 조회로 연결이 종료될 수 있습니다.
+
 ## GA4 운영 통계
 
 Vercel Production에 `NEXT_PUBLIC_GA_ID`를 설정하고 재배포합니다. 시스템 변수 `VERCEL_ENV`가 production인 운영 빌드에서만 태그를 로드합니다. 개발 서버, 로컬호스트와 Preview는 제외합니다.

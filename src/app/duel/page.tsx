@@ -6,7 +6,7 @@ import { LanguageMenu, useLanguage } from "@/app/Language";
 
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { duel, localMode, subscribeRoom, type Action, type Difficulty, type Match } from "@/lib/duel";
+import { duel, localMode, roomUpdates, type Action, type Difficulty, type Match } from "@/lib/duel";
 import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
@@ -47,7 +47,7 @@ export default function Duel() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
-  const channel = useRef<ReturnType<typeof subscribeRoom> | undefined>(undefined);
+  const channel = useRef<ReturnType<typeof roomUpdates> | undefined>(undefined);
   const latest = useRef<Match | undefined>(undefined);
   const phase = match?.phase;
   const ready = !!match?.question;
@@ -91,6 +91,7 @@ export default function Duel() {
       }
       latest.current = data;
       setMatch(data);
+      return true;
     } catch (error) {
       if (error && typeof error==="object" && "code" in error && error.code==="PGRST202") {
         setMessage("대결 서버에 005_duel_difficulty.sql 적용이 필요합니다.");
@@ -103,25 +104,12 @@ export default function Duel() {
   }, []);
 
   useEffect(() => {
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function refresh() {
-      await send("status");
-      if (!stopped) {
-        const phase = latest.current?.phase;
-        timer = setTimeout(refresh, phase === "live" ? 650 : phase === "waiting" ? 900 : 10000);
-      }
-    }
-    timer = setTimeout(refresh,0);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [send,active]);
-
-  useEffect(() => {
-    if (!active || !match?.room || localMode) return;
-    channel.current = subscribeRoom(match.room, () => void send("status"));
+    channel.current = roomUpdates(active ? match?.room ?? null : null,
+      async () => !!(await send("status")), () => {
+        if (!active) return 30000;
+        if (localMode) return latest.current?.phase === "live" ? 650 : 900;
+        return latest.current?.phase === "live" ? 3000 : 4000;
+      }, !latest.current);
     return () => {
       channel.current?.close();
       channel.current = undefined;

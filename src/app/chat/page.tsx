@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics";
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { conversation, localMode, subscribeRoom, type Conversation } from "@/lib/duel";
+import { conversation, localMode, roomUpdates, type Conversation } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
 import { MatchSearchTitle } from "../LoadingOverlay";
@@ -114,7 +114,7 @@ export default function Chat() {
   const [error,setError]=useState("");
   const [ended,setEnded]=useState(false);
   const current=useRef<Conversation | undefined>(undefined);
-  const channel=useRef<ReturnType<typeof subscribeRoom> | undefined>(undefined);
+  const channel=useRef<ReturnType<typeof roomUpdates> | undefined>(undefined);
   const querying=useRef(false);
   const room=state?.room;
   const request=useCallback(async (action:"status"|"join"|"send"|"leave",val="")=>{
@@ -137,7 +137,7 @@ export default function Chat() {
       setEnded(action==="status" && data.phase==="idle" && !!current.current?.room);
       current.current=data;
       setState(data);
-      return data.phase==="live";
+      return action==="status" || data.phase==="live";
     } catch (err) {
       setError(err && typeof err==="object" && "code" in err && err.code==="PGRST202"
         ? "채팅 서버 설정이 필요합니다. 003_chat.sql 적용 여부를 확인하세요."
@@ -160,11 +160,9 @@ export default function Chat() {
   },[request]);
   useEffect(()=>{
     if (!room) return;
-    const refresh=()=>void request("status");
-    if (!localMode) channel.current=subscribeRoom(room,refresh);
-    const timer=setInterval(refresh,localMode ? 900 : 3000);
+    channel.current=roomUpdates(room,()=>request("status"),
+      ()=>localMode ? 900 : current.current?.phase==="waiting" ? 4000 : 9000);
     return ()=>{
-      clearInterval(timer);
       channel.current?.close();
       channel.current=undefined;
     };
