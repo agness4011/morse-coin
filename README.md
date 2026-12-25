@@ -58,8 +58,8 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## 1:1 모스 대결
 
 1. 일반 창과 시크릿 창에서 [대결 화면](http://localhost:3000/duel)을 엽니다.
-2. 서로 다른 닉네임으로 매칭을 시작합니다. 같은 브라우저 프로필의 탭은 한 세션을 공유합니다.
-3. 같은 알파벳을 보고 점과 선을 누른 뒤 제출합니다. 서버에서 먼저 처리된 정답에 1점이 주어지며 3점 선승입니다.
+2. 서로 다른 닉네임으로 같은 난이도를 선택해 매칭을 시작합니다. 같은 브라우저 프로필의 탭은 한 세션을 공유합니다.
+3. 하에서는 알파벳 하나를, 중에서는 영어 단어를 한 글자씩 제출합니다. 중에서는 양쪽에 정오가 표시되고 틀린 글자부터 재시도합니다. 상에서는 상식 퀴즈의 영어 답을 글자마다 Space로 확정한 뒤 Enter로 제출합니다. 단어 문제는 전체 단어를 완성해야 득점합니다. 서버에서 먼저 처리된 정답에 1점이 주어지며 3점 선승입니다.
 4. 모스 채팅에서는 알파벳 한 글자씩 보낼 수 있습니다. 최근 6개를 화면에 표시합니다.
 
 환경 변수 없이 `pnpm dev`를 실행하면 PGlite 메모리 DB에서 대결을 진행합니다.
@@ -69,7 +69,7 @@ Supabase Auth 내부 식별자에는 아이디와 예약 도메인 `morse-coin.i
 ## Supabase 연결과 배포
 
 1. Supabase 프로젝트에서 익명 로그인과 Email 로그인을 켭니다. SQL Editor에서
-   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql) 순서로 미적용 파일만 한 번 실행합니다.
+   [대결](supabase/migrations/001_duel.sql), [회원](supabase/migrations/002_accounts.sql), [채팅](supabase/migrations/003_chat.sql), [국기 표시](supabase/migrations/004_player_flags.sql), [대결 난이도](supabase/migrations/005_duel_difficulty.sql) 순서로 미적용 파일만 한 번 실행합니다.
 2. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 publishable key를 입력합니다.
    가입용 서버 키는 `SUPABASE_SECRET_KEY`에만 설정합니다. 이 키에 `NEXT_PUBLIC_`을 붙이지 마세요.
 3. 개발 서버를 다시 시작합니다. Vercel에서는 빌드 전에 같은 환경 변수를 설정합니다.

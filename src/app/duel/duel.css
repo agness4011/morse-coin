@@ -1,8 +1,16 @@
+@media (max-width:480px) {
+  .duel .match-search h1 { font-size:clamp(22px,6.8vw,31px); }
+}
+.match-search .sos-signal { margin-left:4em; font-size:.1em; }
+@media (max-width:540px) {
+  .match-search .sos-signal { display:flex; margin:6em 0 0; }
+}
 .arena { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 7%; padding: 7vh 0; align-items: start; overflow-wrap: anywhere; }
 .duel article { padding: 24px 0; }
 .duel aside { padding: 16px 0; }
 .duel h2 { margin: 10px 0; font-size: 21px; }
 .duel button { padding: 0 16px; }
+.duel header > button { border: 0; }
 .duel button:disabled { cursor: default; opacity: .5; }
 .duel form { display: grid; gap: 12px; margin: 36px 0 24px; }
 .duel input { padding: 16px; border-radius: 2px; background: transparent; border: 1px solid var(--rule); color: inherit; font: inherit; min-width: 0; }
@@ -46,4 +54,27 @@
   .scores { grid-column: 1 / -1; }
   .prompt { grid-row: 2 / 5; }
   .live [role=status] { grid-column: 2; }
+}
+
+.difficulty { display:grid; grid-template-columns:repeat(3,1fr); margin-top:26px; }
+.duel .difficulty button { padding:6px 3px; border-radius:0; font-size:clamp(13px,1.3vw,16px); }
+.difficulty button + button { border-left:0; }
+.prompt.hard h1 { margin:14px auto; max-width:28em; font-size:clamp(18px,2vw,28px); line-height:1.45; word-break:keep-all; }
+.prompt.medium,.prompt.hard { padding:14px 0; gap:6px; }
+.word-progress > div,.answer-slots { display:flex; justify-content:center; align-items:center; gap:5px; margin:8px 0; }
+.word-progress > div > span { width:4em; text-align:left; font-size:13px; }
+.word-progress b,.answer-slots b {
+  width:clamp(24px,7vw,44px); text-align:center; font-size:clamp(18px,4vw,26px);
+  color:var(--ink); border-bottom:1px solid var(--rule);
+}
+.word-progress b span { display:block; color:var(--brass); line-height:1.25; font-size:16px; }
+.word-progress [data-current=true],.answer-slots [data-current=true] { background:var(--ink); color:var(--paper); }
+.word-progress [data-current=true] span { color:var(--metal); }
+.word-progress [data-wrong=true] { background:#91351e; }
+.word-progress [data-wrong=true] span { color:white; }
+.duel .pad:has(:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.duel .pad:has(:nth-child(4)) button { padding:0 2px; font-size:14px; }
+@media (max-height:540px) and (min-width:600px) {
+  .prompt .word-progress b,.answer-slots b { width:22px; }
+  .prompt .word-progress > div > span { width:3em; }
 }

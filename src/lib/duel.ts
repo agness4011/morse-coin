@@ -1,6 +1,14 @@
 import { getSupabaseBrowserClient } from "./supabase";
 
+export type Difficulty = "easy" | "medium" | "hard";
+type Progress = { count:number; wrong:boolean };
+
 export type Match = {
+  difficulty: Difficulty | null;
+  myProgress: Progress | null;
+  theirProgress: Progress | null;
+  solution: string | null;
+  length: number | null;
   flags?: Record<string,string>;
   phase: "idle" | "waiting" | "live" | "left" | "done";
   nick: string | null;
@@ -78,8 +86,12 @@ function enqueue<T>(task:()=>Promise<T>) {
   return next;
 }
 
-export function duel(action: Action, val = "", state?: Match) {
-  return enqueue(()=>request<Match>("duel",{action,val,room:state?.room??null,turn:state?.turn??null}));
+export function duel(action: Action, val = "", state?: Match, difficulty:Difficulty="easy") {
+  return enqueue(()=>request<Match>("duel",{
+    action,val,room:state?.room??null,turn:state?.turn??null,
+    ...(action==="join" && difficulty!=="easy" ? {difficulty} : {}),
+    ...(action==="answer" && state?.difficulty==="medium" ? {letter_index:state.myProgress?.count??0} : {}),
+  }));
 }
 
 export function conversation(action:ChatAction,room:string|null,val="") {

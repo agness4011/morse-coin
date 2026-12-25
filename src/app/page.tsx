@@ -8,9 +8,10 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { alphabet, letters, playSignal } from "@/lib/morse";
 import { Header } from "./Header";
+import { LoadingOverlay } from "./LoadingOverlay";
 import { useStudy } from "@/lib/study";
 
-const Coin = dynamic(() => import("./Coin"), { ssr: false });
+const Coin = dynamic(() => import("./Coin"), { ssr: false, loading: LoadingOverlay });
 
 // Stencil lettering with open joins and a split at each round counter.
 function Wordmark() {

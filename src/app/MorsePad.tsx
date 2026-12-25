@@ -32,12 +32,13 @@ type Props = {
   canSubmit?: boolean;
   reveal?: boolean;
   limit?: number;
+  separateLabel?: string;
   separate?: () => void;
   erase?: () => void;
 };
 
 export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!input,
-  reveal=false,limit=4,separate,erase}:Props) {
+  reveal=false,limit=4,separate,separateLabel,erase}:Props) {
   const {t}=useLanguage();
   const sound = useSignalAudio();
   function tap(signal:string) {
@@ -75,7 +76,7 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
     <div className="pad">
       <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>{t("• 점")}</button>
       <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>{t("− 선")}</button>
-      {separate && <button disabled={locked} onClick={separate}>{input?t("글자 확정"):t("띄어쓰기")}</button>}
+      {separate && <button disabled={locked || (!!separateLabel && !decode(input))} onClick={separate}>{separateLabel ?? (input?t("글자 확정"):t("띄어쓰기"))}</button>}
       <button className="primary" disabled={locked || !canSubmit} onClick={submit}>{label}</button>
     </div>
   </div>;

@@ -1,18 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { localDuel } from "../src/lib/local-duel.mjs";
 
 test("가입, 기존 점수 유지, 중복 및 타인 기록 접근 차단, 진도 합산", async t => {
   const {db,call}=await localDuel();
   t.after(()=>db.close());
-  await db.exec(`
-    create table auth.users(id uuid primary key, is_anonymous boolean default true,raw_app_meta_data jsonb);
-    create function auth.jwt() returns jsonb language sql as $$ select '{"is_anonymous":false}'::jsonb $$;
-  `);
-  await db.exec(await readFile("supabase/migrations/002_accounts.sql","utf8"));
-  await db.exec(await readFile("supabase/migrations/004_player_flags.sql","utf8"));
   const a=randomUUID(), b=randomUUID();
   await call(a,{action:"join",val:"기존이름"});
   await db.query("insert into auth.users(id) values ($1),($2)",[a,b]);

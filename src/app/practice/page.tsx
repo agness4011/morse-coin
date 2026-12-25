@@ -42,7 +42,7 @@ export default function Practice() {
   }
   const prev=round[answers.length-1];
   return <main><Header/>
-    <article className="radio-panel">
+    <article className="radio-panel practice">
       <h1>{t("모스 부호 입력 연습")}</h1>
       {!key ? <>
         {round.length ? <>

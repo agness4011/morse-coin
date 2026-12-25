@@ -5,9 +5,10 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import { StudySession } from "./Account";
 import { LanguageSync } from "./Language";
+import { InitialLoading } from "./LoadingOverlay";
 
 export const metadata = { title: "Morse Coin | 모스 부호 연습" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="ko"><body><LanguageSync/><StudySession />{children}</body></html>;
+  return <html lang="ko"><body><InitialLoading/><LanguageSync/><StudySession />{children}</body></html>;
 }

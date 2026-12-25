@@ -9,17 +9,20 @@ export async function localDuel() {
     create schema auth;
     create function auth.uid() returns uuid language sql as
       $$ select current_setting('app.player')::uuid $$;
+    create table auth.users(id uuid primary key, is_anonymous boolean default true,raw_app_meta_data jsonb);
+    create function auth.jwt() returns jsonb language sql as $$ select '{"is_anonymous":false}'::jsonb $$;
   `);
-  await db.exec(await readFile("supabase/migrations/001_duel.sql", "utf8"));
-  await db.exec(await readFile("supabase/migrations/003_chat.sql", "utf8"));
+  for (const name of ["001_duel","002_accounts","003_chat","004_player_flags","005_duel_difficulty"]) {
+    await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
+  }
   return {
     db,
-    call(id, {action, val = "", room = null, turn = null, mode}) {
+    call(id, {action, val = "", room = null, turn = null, mode, difficulty="easy", letter_index=null}) {
       return db.transaction(async tx => {
         await tx.query("select set_config('app.player',$1,true)", [id]);
         const res = mode==="chat"
           ? await tx.query("select public.morse_chat($1,$2,$3) as state",[action,val,room])
-          : await tx.query("select public.morse_duel($1,$2,$3,$4) as state",[action,val,room,turn]);
+          : await tx.query("select public.morse_duel($1,$2,$3,$4,$5,$6) as state",[action,val,room,turn,difficulty,letter_index]);
         return res.rows[0].state;
       });
     }
