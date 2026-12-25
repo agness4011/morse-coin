@@ -39,12 +39,20 @@ export function subscribeRoom(room: string, refresh: () => void) {
   };
 }
 
-async function request(action: Action, val: string, state?: Match): Promise<Match> {
-  const args = {action, val, room: state?.room ?? null, turn: state?.turn ?? null};
+export type Conversation = {
+  phase:"idle"|"waiting"|"live";
+  room:string|null;
+  side:"a"|"b";
+  messages:{id:string;sender:"a"|"b";code:string}[];
+  feedback?:string;
+};
+type ChatAction = "join"|"leave"|"status"|"send";
+
+async function request<T>(mode:"chat"|"duel",args:Record<string,unknown>): Promise<T> {
   if (localMode) {
     const response = await fetch("/api/local-duel", {
       method: "POST", headers: {"Content-Type":"application/json"},
-      body: JSON.stringify(args), signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({...args,mode}), signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error("로컬 대결 서버 연결 실패");
     return response.json();
@@ -55,15 +63,23 @@ async function request(action: Action, val: string, state?: Match): Promise<Matc
     const {error} = await client.auth.signInAnonymously();
     if (error) throw error;
   }
-  const {data,error} = await client.rpc("morse_duel",args).abortSignal(AbortSignal.timeout(10000));
+  const {data,error} = await client.rpc(mode==="chat"?"morse_chat":"morse_duel",args).abortSignal(AbortSignal.timeout(10000));
   if (error) throw error;
   return data;
 }
 
 // Preserve order between background refreshes and explicit submissions.
 let queue = Promise.resolve();
-export function duel(action: Action, val = "", state?: Match) {
-  const next = queue.then(() => request(action,val,state));
+function enqueue<T>(task:()=>Promise<T>) {
+  const next = queue.then(task);
   queue = next.then(() => {}, () => {});
   return next;
+}
+
+export function duel(action: Action, val = "", state?: Match) {
+  return enqueue(()=>request<Match>("duel",{action,val,room:state?.room??null,turn:state?.turn??null}));
+}
+
+export function conversation(action:ChatAction,room:string|null,val="") {
+  return enqueue(()=>request<Conversation>("chat",{action,val,room}));
 }

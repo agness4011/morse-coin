@@ -1,0 +1,147 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { conversation, localMode, subscribeRoom, type Conversation } from "@/lib/duel";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { Header } from "../Header";
+import { MorsePad, decode, symbols, useSignalAudio } from "../MorsePad";
+import "./chat.css";
+
+function read(code:string) {
+  return code.split(" ").map(c=>c==="/" ? " " : decode(c)).join("");
+}
+
+function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value:string)=>Promise<boolean>}) {
+  const [draft,setDraft]=useState<string[]>([]);
+  const [input,setInput]=useState("");
+  const [translate,setTranslate]=useState(true);
+  const log=useRef<HTMLDivElement>(null);
+  const sound=useSignalAudio();
+  const latest=state.messages.at(-1)?.id;
+  useEffect(()=>{
+    if (log.current) log.current.scrollTop=log.current.scrollHeight;
+  },[latest]);
+
+  const count=draft.filter(c=>c!=="/").length;
+  const full=count>=40;
+  const valid=!!decode(input);
+  const value=[...draft,input].join(" ").trim().replace(/ \/$/,"");
+  const canSubmit=!!value && (!input || valid);
+  function separate() {
+    if (full) return;
+    if (valid) {
+      setDraft([...draft,input]);
+      setInput("");
+    } else if (!input && draft.length && draft.at(-1)!=="/") {
+      setDraft([...draft,"/"]);
+    }
+  }
+  async function submit() {
+    if (canSubmit && await send(value)) {
+      setDraft([]);
+      setInput("");
+    }
+  }
+  return <>
+    <div className="radio-row">
+      <small>1:1 연결됨</small>
+      <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>해독 {translate?"켜짐":"꺼짐"}</button>
+    </div>
+    <div className="conversation" ref={log} role="log" aria-label="모스 대화">
+      {!state.messages.length && <p>상대와 연결됐어요. 점 4개와 점 2개를 각각 확정해 HI를 보내 보세요.</p>}
+      {state.messages.map(m=><div className={m.sender===state.side?"mine":""} key={m.id}>
+        <button onClick={()=>sound(read(m.code))} aria-label="메시지 신호음 듣기">▶</button>
+        <div><small>{m.sender===state.side?"나":"상대"}</small>
+          <div className="encoded">{symbols(m.code)}</div>
+          {translate && <div>{read(m.code)}</div>}
+        </div>
+      </div>)}
+    </div>
+    <div className="radio-row draft"><span>{read(draft.join(" ")) || "보낼 내용"}</span><span>{count} / 40</span></div>
+    <MorsePad input={input} change={setInput} reveal limit={full?0:6} label="보내기"
+      locked={busy} canSubmit={canSubmit} submit={submit} separate={separate}
+      erase={()=>{const last=draft.at(-1);setDraft(draft.slice(0,-1));setInput(last==="/"?"":last??"");}}/>
+    <p>{full ? "한 메시지에 최대 40자까지 보낼 수 있어요." :
+      input && !valid ? "아직 완성되지 않은 부호예요. 점이나 선을 추가하거나 지워 보세요." :
+      "점(.) · 선(-) · 글자 확정(Space) · 전송(Enter)"}</p>
+  </>;
+}
+
+export default function Chat() {
+  const [state,setState]=useState<Conversation>();
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [ended,setEnded]=useState(false);
+  const current=useRef<Conversation | undefined>(undefined);
+  const channel=useRef<ReturnType<typeof subscribeRoom> | undefined>(undefined);
+  const querying=useRef(false);
+  const room=state?.room;
+  const request=useCallback(async (action:"status"|"join"|"send"|"leave",val="")=>{
+    if (action==="status") {
+      if (querying.current) return false;
+      querying.current=true;
+    } else setBusy(true);
+    try {
+      const data=await conversation(action,current.current?.room??null,val);
+      if (data.feedback) {setError(data.feedback);return false;}
+      if (action!=="status" || data.phase==="idle") setError("");
+      if (action==="send" || action==="leave") channel.current?.notify();
+      setEnded(action==="status" && data.phase==="idle" && !!current.current?.room);
+      current.current=data;
+      setState(data);
+      return data.phase==="live";
+    } catch (err) {
+      setError(err && typeof err==="object" && "code" in err && err.code==="PGRST202"
+        ? "채팅 서버 설정이 필요합니다. 003_chat.sql 적용 여부를 확인하세요."
+        : "채팅 서버에 연결하지 못했어요. 잠시 후 다시 시도하세요.");
+      return false;
+    } finally {
+      if (action==="status") querying.current=false;
+      else setBusy(false);
+    }
+  },[]);
+
+  useEffect(()=>{
+    let mounted=true;
+    async function restore() {
+      const session=localMode || (await getSupabaseBrowserClient().auth.getSession()).data.session;
+      if (session && mounted && !current.current) void request("status");
+    }
+    void restore().catch(()=>{ /* Missing configuration is reported on join. */ });
+    return ()=>{mounted=false;};
+  },[request]);
+  useEffect(()=>{
+    if (!room) return;
+    const refresh=()=>void request("status");
+    if (!localMode) channel.current=subscribeRoom(room,refresh);
+    const timer=setInterval(refresh,localMode ? 900 : 3000);
+    return ()=>{
+      clearInterval(timer);
+      channel.current?.close();
+      channel.current=undefined;
+    };
+  },[room,request]);
+
+  return <main>
+    {room ? <header><strong>Morse Coin</strong><button disabled={busy} onClick={()=>request("leave")}>
+      {state?.phase==="waiting"?"매칭 취소":"대화 종료"}
+    </button></header> : <Header/>}
+    <article className="radio-panel chat-panel">
+      {state?.phase==="live" ? <ChatRoom key={room} state={state} busy={busy} send={value=>request("send",value)}/> :
+        state?.phase==="waiting" ? <>
+          <small>MORSE CHAT</small>
+          <h1>상대를 찾고 있어요</h1>
+          <p>다른 사람이 참여하면 바로 대화가 시작됩니다.</p>
+          <progress aria-label="매칭 중"/>
+        </> : <>
+          <small>MORSE CHAT</small>
+          <h1>{ended?"대화가 끝났어요":"익명 랜덤 채팅"}</h1>
+          <p>점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.</p>
+          <p>닉네임은 공개되지 않아요. 개인정보는 보내지 마세요. 대화를 종료하면 방과 메시지가 삭제됩니다.</p>
+          <button className="wide primary" disabled={busy} onClick={()=>request("join")}>{ended?"새 상대 찾기":"대화 상대 찾기"}</button>
+        </>}
+      {error && <p role="alert">{error}</p>}
+      {localMode && <small>로컬 연습 · 시크릿 창으로 접속해 함께 연습하세요.</small>}
+    </article>
+  </main>;
+}

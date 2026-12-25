@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { duel, localMode, subscribeRoom, type Action, type Match } from "@/lib/duel";
-import { alphabet, letters, playSignal } from "@/lib/morse";
+import { MorsePad, decode, symbols } from "../MorsePad";
 import "./duel.css";
-import { Account } from "../Account";
+import { Header } from "../Header";
 import { useStudy } from "@/lib/study";
 
-const decode = (code: string) => alphabet.find(k => letters[k].code === code);
-const symbols = (code: string) => code.replaceAll(".", "•").replaceAll("-", "−");
 
 export default function Duel() {
   const [match, setMatch] = useState<Match>();
@@ -19,7 +17,6 @@ export default function Duel() {
   const [input, setInput] = useState("");
   const [chat, setChat] = useState(false);
   const channel = useRef<ReturnType<typeof subscribeRoom> | undefined>(undefined);
-  const audio = useRef<AudioContext | null>(null);
   const latest = useRef<Match | undefined>(undefined);
   const phase = match?.phase;
   const ready = !!match?.question;
@@ -89,16 +86,8 @@ export default function Duel() {
     return () => clearTimeout(timer);
   }, [phase,ready,match?.delay,send]);
 
-  useEffect(() => () => { void audio.current?.close(); }, []);
 
   const locked = busy || (!chat && !ready);
-  function tap(signal: string) {
-    if (locked || input.length >= 4) return;
-    const ctx = audio.current ??= new AudioContext();
-    playSignal(ctx,signal);
-    setInput(input + signal);
-    setMessage("");
-  }
   function submit() {
     if (!input || locked || (chat && !decode(input))) return;
     void send(chat ? "chat" : "answer",input);
@@ -106,10 +95,7 @@ export default function Duel() {
 
   return (
     <main className="duel">
-      <header><strong>Morse Coin</strong>
-        {active ? <button disabled={busy} onClick={() => send("leave")}>나가기</button>
-          : <nav><Link href="/">동전 학습</Link><Link href="/lesson">레슨</Link><Account /></nav>}
-      </header>
+      {active ? <header><strong>Morse Coin</strong><button disabled={busy} onClick={() => send("leave")}>나가기</button></header> : <Header/>}
       <div className="arena">
         <article className={phase === "live" ? "live" : undefined}>
           <small>02　/　MORSE DUEL</small>
@@ -127,17 +113,8 @@ export default function Duel() {
               <button aria-pressed={!chat} onClick={() => {setChat(false);setInput("");}}>정답 입력</button>
               <button aria-pressed={chat} onClick={() => {setChat(true);setInput("");}}>모스 채팅</button>
             </div>
-            <div className="player"><b>{symbols(input) || "· · · ·"}</b>
-              {chat && input && (decode(input) ?? "없는 문자")}
-              <button onClick={() => setInput(input.slice(0,-1))} aria-label="한 글자 지우기">⌫</button>
-            </div>
-            <div className="pad">
-              <button disabled={locked || input.length===4} onClick={() => tap(".")}>• 점</button>
-              <button disabled={locked || input.length===4} onClick={() => tap("-")}>− 선</button>
-              <button className="primary" disabled={locked || !input || (chat && !decode(input))} onClick={submit}>
-                {chat ? "보내기" : "제출"}
-              </button>
-            </div>
+            <MorsePad input={input} change={value=>{setInput(value);setMessage("");}} submit={submit}
+              label={chat?"보내기":"제출"} locked={locked} reveal={chat} canSubmit={!!input && (!chat || !!decode(input))}/>
           </> : phase === "waiting" ? <>
             <h1>상대를 찾고 있어요</h1>
             <p>{match?.nick} 님, 상대가 입장하면 대결이 시작됩니다.</p>

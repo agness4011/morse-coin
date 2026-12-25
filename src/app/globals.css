@@ -9,6 +9,26 @@ body {
 header a { color: #edc380; font: 600 15px var(--font-text); text-decoration: none; }
 header a:hover { text-decoration: underline; }
 header nav { display: flex; gap: clamp(12px, 3vw, 32px); }
+.site-header nav a[aria-current] { color: #fff5db; box-shadow: inset 0 -2px #edc380; }
+.signal-pad { display: contents; }
+.radio-panel { width: min(100%, 540px); margin: 5svh auto 0; padding-bottom: 36px; }
+.radio-panel .primary { background: #edc380; color: #14201d; font-weight: bold; }
+.radio-panel button { padding: 0 12px; }
+.radio-panel button:disabled { opacity: .5; }
+.radio-panel .wide, .radio-panel .review { display: block; width: 100%; margin-top: 12px; min-height: 52px; }
+.radio-panel .review { color: #ffe0a8; }
+.radio-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.practice-letter { font-size: clamp(72px,14svh,120px); text-align: center; color: #ffe0a8; padding: 16px; }
+.radio-panel .pad { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; gap: 6px; }
+.radio-panel .pad button { min-height: 58px; padding: 0 3px; }
+.radio-panel .player { margin: 12px 0; padding: 8px 12px; }
+.radio-panel .player b { font-size: 26px; }
+@media (max-width: 740px) {
+  .site-header { flex-wrap: wrap; }
+  .site-header nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; }
+  .radio-panel { margin-top: 20px; }
+  .radio-panel .pad button { font-size: 14px; }
+}
 @media (max-width: 359px) {
   header strong { font-size: 19px; }
   header nav a { font-size: 13px; }

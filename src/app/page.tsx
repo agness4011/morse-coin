@@ -1,10 +1,10 @@
 ﻿"use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
+
 import { useEffect, useRef, useState } from "react";
 import { alphabet, letters, playSignal } from "@/lib/morse";
-import { Account } from "./Account";
+import { Header } from "./Header";
 import { recordStudy, useStudy } from "@/lib/study";
 
 const Coin = dynamic(() => import("./Coin"), { ssr: false });
@@ -29,7 +29,7 @@ export default function Home() {
 
   return (
     <main>
-      <header><strong>Morse Coin</strong><nav><Link href="/lesson">레슨</Link><Link href="/duel">1:1 대결</Link><Account /></nav></header>
+      <Header/>
       <section>
         <div className="stage"><Coin selected={selected} learned={learned} play={play} /></div>
         <div className="lesson">

@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test tests/duel.test.mjs tests/accounts.test.mjs",
+    "test": "node --test tests/duel.test.mjs tests/accounts.test.mjs tests/chat.test.mjs",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+
 import { useEffect, useRef, useState } from "react";
 import { codes, defaults, grade, limits, order, practice, schedule, type Settings } from "@/lib/cw";
 import "./lesson.css";
-import { Account } from "../Account";
+import { Header } from "../Header";
 import { useStudy, recordStudy } from "@/lib/study";
 
 const storageKey = "morse-coin.cw.v1";
@@ -127,7 +127,7 @@ export default function Lesson() {
 
   return (
     <main className="course">
-      <header><strong>Morse Coin</strong><nav><Link href="/">동전</Link><Link href="/duel">1:1 대결</Link><Account /></nav></header>
+      <Header/>
       <div className="workbench">
         <article>
           <small>KOCH　/　{level} OF 40</small>
