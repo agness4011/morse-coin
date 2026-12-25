@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { alphabet, letters, playSignal } from "@/lib/morse";
 import { Header } from "./Header";
-import { recordStudy, useStudy } from "@/lib/study";
+import { useStudy } from "@/lib/study";
 
 const Coin = dynamic(() => import("./Coin"), { ssr: false });
 
@@ -21,10 +21,6 @@ export default function Home() {
     const ctx = audio.current ??= new AudioContext();
     current.current?.stop();
     current.current = playSignal(ctx, letters[key].code);
-    const tone = current.current;
-    tone.onended = () => {
-      if (tone === current.current && ctx.state !== "closed") recordStudy(key);
-    };
   }
 
   return (
@@ -35,7 +31,7 @@ export default function Home() {
         <div className="lesson">
           <small>01　/　ALPHABET</small>
           <h1>모스 부호 듣기</h1>
-          <p>신호음을 끝까지 들으면 동전에 금색으로 새겨져요.<br/>좌우로 밀면 동전이 기울어져요.</p>
+          <p>알파벳을 눌러 신호음을 들어보세요.<br/>좌우로 밀면 동전이 기울어져요.</p>
           <div className="coin-progress">
             <span>{learned.length===26 ? "동전 완성!" : "학습 진도"}</span>
             <progress aria-label="학습한 알파벳" value={learned.length} max={26}/>

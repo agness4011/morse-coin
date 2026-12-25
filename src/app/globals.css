@@ -117,6 +117,7 @@ dialog.account-box form { display: grid; gap: 14px; margin: 20px 0 0; }
 dialog.account-box :is(input,select) { display: block; background: #101a18; color: inherit; width: 100%; font: inherit; border: 1px solid #ffffff30; border-radius: 10px; padding: 12px; margin-top: 6px; }
 .account-box .account-main { width: 100%; background: #edc380; color: #121b19; font-weight: 700; margin-top: 8px; }
 .account-box [role=alert], .save-warning { color: #ffae96; }
+.account-box .coin-rule { margin: 6px 0 0; font-size: 13px; line-height: 1.5; word-break: keep-all; }
 .save-warning { text-align: center; padding: 10px; }
 .coin-progress { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #edc380; }
 .coin-progress progress, .account-box progress { width: 100%; min-width: 0; accent-color: #edc380; height: 10px; }

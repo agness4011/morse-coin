@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { alphabet, letters } from "@/lib/morse";
-import { recordStudy, useStudy } from "@/lib/study";
+import { useStudy } from "@/lib/study";
 import { MorsePad, symbols, useSignalAudio } from "../MorsePad";
 import { Header } from "../Header";
 
@@ -33,7 +33,6 @@ export default function Practice() {
   }
   function submit() {
     if (!input || !key) return;
-    if (input===letters[key].code) recordStudy(key);
     setAnswers([...answers,input]);
     setInput("");
     setHint(false);
@@ -53,7 +52,7 @@ export default function Practice() {
             </button>)}
             <button className="wide" onClick={()=>start(missed)}>오답 다시 연습</button>
           </> : <p>모두 맞혔어요!</p>}
-        </> : <p>화면의 알파벳을 점과 선으로 입력하세요. 맞힌 문자는 내 동전에 새겨집니다.</p>}
+        </> : <p>화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.</p>}
         <button className="wide primary" disabled={!ready} onClick={()=>start(alphabet)}>랜덤 10문제 시작</button>
         <button className="wide" disabled={!ready || !learned} onClick={()=>start([...learned])}>
           학습한 문자 복습 · {Math.min(learned.length,10)}문제

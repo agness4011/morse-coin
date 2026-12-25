@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { getSupabaseBrowserClient } from "./supabase";
 
 export type Attempt = {level:number;score:number;speed:number;effective:number};
+export const coinThreshold = 80;
 type Profile = {id:string;username:string;country:string;nick:string;points:number};
 type Progress = {learned:string;history:Attempt[];lesson:number};
 type State = Progress & {ready:boolean;profile?:Profile;warning:string};
@@ -41,7 +42,9 @@ let pending=Promise.resolve();
 export function recordStudy(marks="",attempt?:Attempt,stage?:number) {
   const before=useStudy.getState();
   if (!before.ready) return;
-  const additions=[...new Set(marks.match(/[A-Z]/g))].filter(c=>!before.learned.includes(c)).join("");
+  const additions = attempt && attempt.score >= coinThreshold
+    ? [...new Set(marks.match(/[A-Z]/g))].filter(c=>!before.learned.includes(c)).join("")
+    : "";
   if (!additions && !attempt && !stage) return;
   const progress={
     learned:before.learned+additions,

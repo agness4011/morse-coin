@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
-import { configured, importGuest, loadStudy, logout, useStudy } from "@/lib/study";
+import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
 
@@ -82,9 +82,9 @@ export function Account() {
       {profile ? <>
         <p>@{profile.username} · {countries.find(c=>c.code===profile.country)?.name}</p>
         {open && <RecordCoin key={learned} learned={learned} downloadable/>}
-        {!learned && <p>알파벳 신호음을 끝까지 들으면 여기에 한 글자씩 새겨져요.</p>}
         <h3>학습한 알파벳 {learned.length} / 26</h3>
         <progress value={learned.length} max={26} />
+        <p className="coin-rule">레슨 정답률이 {coinThreshold}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.</p>
         <p>최근 레슨 {history[0] ? history[0].level+" · "+history[0].score+"%" : "기록 없음"}</p>
         <Link href="/lesson" onClick={()=>dialog.current?.close()}>레슨 기록 보기 →</Link>
         <button className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>로그아웃</button>
