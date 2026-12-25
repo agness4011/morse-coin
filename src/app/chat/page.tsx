@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, subscribeRoom, type Conversation } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
+import { MatchSearchTitle } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
 import { MorsePad, decode, symbols, useSignalAudio } from "../MorsePad";
@@ -166,9 +167,8 @@ export default function Chat() {
     <article className={state?.phase==="live"?"chat-layout connected":"chat-layout"}>
       {state?.phase!=="live" && <div className="tuning">
         {state?.phase==="waiting" ? <>
-          <h1>{t("상대를 찾고 있어요")}</h1>
+          <MatchSearchTitle/>
           <p>{t("다른 사람이 참여하면 바로 대화가 시작됩니다.")}</p>
-          <progress aria-label={t("매칭 중")}/>
         </> : <>
           <h1>{ended?t("대화가 끝났어요"):t("랜덤 채팅")}</h1>
           {profile && <PlayerName nick={profile.nick} country={profile.country}/>}

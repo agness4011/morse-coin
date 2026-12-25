@@ -7,7 +7,8 @@
 }
 .chat-layout.connected { display:block; padding:4vh 0; }
 .tuning p+p,.chat-panel p { font-size:14px; }
-.tuning .wide,.tuning progress { width:100%; margin-top:18px; min-height:54px; accent-color:var(--brass); }
+.tuning .wide { width:100%; margin-top:18px; min-height:54px; }
+.tuning .match-search-title { font-size:clamp(24px,2.45vw,40px); }
 .chat-panel { width:100%; max-width:860px; margin:0 auto; }
 .chat-panel > .radio-row:first-child { padding:10px 20px; }
 .chat-panel > .radio-row:first-child,.conversation { background:var(--ink); color:var(--paper); }

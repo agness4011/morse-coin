@@ -13,6 +13,14 @@ export function InitialLoading() {
   return ready ? null : <LoadingOverlay/>;
 }
 
+export function MatchSearchTitle() {
+  const {t}=useLanguage();
+  return <h1 className="match-search-title" aria-live="polite">
+    {t("상대를 찾고 있어요").replace(/…$/, "")}
+    <SosSignal/>
+  </h1>;
+}
+
 export function SosSignal() {
   return <span aria-hidden="true" className="sos-signal">
     {[..."...---..."].map((mark,i)=><i key={i} className={mark==="-"?"dash":"dot"}/>)}

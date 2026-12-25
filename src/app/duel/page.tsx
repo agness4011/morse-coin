@@ -8,7 +8,7 @@ import { duel, localMode, subscribeRoom, type Action, type Difficulty, type Matc
 import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
-import { SosSignal } from "../LoadingOverlay";
+import { MatchSearchTitle } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
 
@@ -178,10 +178,7 @@ export default function Duel() {
           </> : phase === "waiting" ? <>
             <div className="match-search">
               <small>{t({easy:"난이도 하",medium:"난이도 중",hard:"난이도 상"}[mode.id])}</small>
-              <h1>
-                {t("상대를 찾고 있어요").replace(/…$/, "")}
-                <SosSignal/>
-              </h1>
+              <MatchSearchTitle/>
             </div>
             <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
             {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
