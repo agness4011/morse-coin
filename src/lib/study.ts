@@ -1,0 +1,83 @@
+import { create } from "zustand";
+import { getSupabaseBrowserClient } from "./supabase";
+
+export type Attempt = {level:number;score:number;speed:number;effective:number};
+type Profile = {id:string;username:string;country:string;nick:string;points:number};
+type Progress = {learned:string;history:Attempt[];lesson:number};
+type State = Progress & {ready:boolean;profile?:Profile;warning:string};
+const guestKey = "morse-coin.guest.v1";
+const empty: Progress = {learned:"",history:[],lesson:1};
+export const useStudy = create<State>(()=>({...empty,ready:false,warning:""}));
+
+export function guestProgress(): Progress {
+  try {
+    const stored = JSON.parse(localStorage.getItem(guestKey) || "null");
+    if (stored) return stored;
+    const previous = JSON.parse(localStorage.getItem("morse-coin.lesson.v1") || "null");
+    return {...empty,lesson:previous?.level ?? 1,history:previous?.history ?? []};
+  } catch { return empty; }
+}
+
+export const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+export async function loadStudy(id?:string) {
+  if (!id) {
+    useStudy.setState({...guestProgress(),ready:true,profile:undefined,warning:""});
+    return;
+  }
+  useStudy.setState({...empty,ready:false,profile:undefined,warning:""});
+  const client=getSupabaseBrowserClient();
+  const {data,error}=await client.rpc("morse_study",{owner_id:id});
+  const session=(await client.auth.getSession()).data.session;
+  if (session?.user.id!==id) return;
+  if (error || !data?.username) {
+    useStudy.setState({warning:"계정 기록을 불러오지 못했습니다. 새로고침해 주세요."});
+    return;
+  }
+  useStudy.setState({ready:true,profile:data,learned:data.learned,history:data.history,lesson:data.lesson});
+}
+
+let pending=Promise.resolve();
+export function recordStudy(marks="",attempt?:Attempt,stage?:number) {
+  const before=useStudy.getState();
+  if (!before.ready) return;
+  const additions=[...new Set(marks.match(/[A-Z]/g))].filter(c=>!before.learned.includes(c)).join("");
+  if (!additions && !attempt && !stage) return;
+  const progress={
+    learned:before.learned+additions,
+    history:attempt ? [attempt,...before.history].slice(0,50) : before.history,
+    lesson:stage ?? before.lesson,
+  };
+  useStudy.setState(progress);
+  const id=before.profile?.id;
+  if (!id) {
+    try { localStorage.setItem(guestKey,JSON.stringify(progress)); }
+    catch { useStudy.setState({warning:"이 브라우저에서는 기록을 저장할 수 없습니다."}); }
+    return;
+  }
+  pending=pending.then(async()=>{
+    const {error}=await getSupabaseBrowserClient().rpc("morse_study",{
+      owner_id:id,marks:additions,attempts:attempt ? [attempt] : [],stage:stage ?? null,
+    });
+    if (error) throw error;
+  }).catch(()=>{
+    if (useStudy.getState().profile?.id===id)
+      useStudy.setState({warning:"서버 저장에 실패했습니다. 연결을 확인하세요."});
+  });
+}
+
+export async function importGuest(id:string) {
+  const guest=guestProgress();
+  const {error}=await getSupabaseBrowserClient().rpc("morse_study",{
+    owner_id:id,marks:guest.learned,attempts:guest.history,stage:guest.lesson,
+  });
+  if (error) throw error;
+  localStorage.setItem(guestKey,JSON.stringify(empty));
+}
+
+export async function logout() {
+  await pending;
+  const {error}=await getSupabaseBrowserClient().auth.signOut({scope:"local"});
+  if (error) throw error;
+  window.location.reload();
+}

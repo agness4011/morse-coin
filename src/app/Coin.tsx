@@ -4,15 +4,15 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import { alphabet, letters } from "@/lib/morse";
 import { drawFace } from "./face";
 
-type Props = { selected: string; play: (key: string) => void };
+type Props = { selected: string; learned: string; play: (key: string) => void };
 
-function Medal({ selected, play }: Props) {
+function Medal({ selected, learned, play }: Props) {
   const texture = useMemo(() => {
-    const map = new CanvasTexture(drawFace(selected));
+    const map = new CanvasTexture(drawFace(selected,learned));
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 4;
     return map;
-  }, [selected]);
+  }, [selected,learned]);
   useEffect(() => () => texture.dispose(), [texture]);
 
   return (

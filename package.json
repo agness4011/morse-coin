@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test tests/duel.test.mjs",
+    "test": "node --test tests/duel.test.mjs tests/accounts.test.mjs",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
+    "pretendard": "^1.3.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0",

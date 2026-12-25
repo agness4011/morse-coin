@@ -1,28 +1,34 @@
-﻿* { box-sizing: border-box; }
+﻿:root { --font-text: Georgia, "Times New Roman", "Pretendard Variable", serif; }
+* { box-sizing: border-box; }
 body {
   margin: 0;
   background: radial-gradient(ellipse at 30% 45%, #25332f, #0d1515 72%);
   color: #f6efdc;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-text);
 }
-header a { color: #edc380; font: 600 15px system-ui; text-decoration: none; }
+header a { color: #edc380; font: 600 15px var(--font-text); text-decoration: none; }
 header a:hover { text-decoration: underline; }
+header nav { display: flex; gap: clamp(12px, 3vw, 32px); }
+@media (max-width: 359px) {
+  header strong { font-size: 19px; }
+  header nav a { font-size: 13px; }
+}
 main { width: min(1140px, 90%); margin: auto; min-height: 100svh; }
 header, section, .player, output { display: flex; align-items: center; justify-content: space-between; }
-header { padding: 24px 0; font: 26px Georgia; border-bottom: 1px solid #ffffff21; }
+header { padding: 24px 0; font: 26px var(--font-text); border-bottom: 1px solid #ffffff21; }
 header span, small, b { color: #edc380; letter-spacing: .16em; }
 section { min-height: calc(100svh - 90px); padding: 40px 0; }
 .stage { position: relative; min-width: 0; width: 55%; aspect-ratio: 1; display: grid; place-items: center; }
 .scene { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; cursor: grab; filter: drop-shadow(0 24px 20px #0008); }
 .scene:active { cursor: grabbing; }
 .lesson { width: 37%; }
-small { font: 600 12px monospace; letter-spacing: .16em; }
+small { font: 600 12px var(--font-text); letter-spacing: .16em; }
 h1 { font-size: clamp(30px,3vw,44px); margin: 12px 0; letter-spacing: -.055em; }
 p { color: #afbbb6; line-height: 1.75; font-size: 15px; }
 .player { padding: 16px 20px; margin: 28px 0 18px; background: #ffffff08; border: 1px solid #ffffff26; border-radius: 18px; }
-output { font: 48px Georgia; gap: 24px; }
-b { font: bold 34px monospace; letter-spacing: .1em; }
-button { background: #ffffff08; color: inherit; border: 1px solid #ffffff1c; border-radius: 10px; cursor: pointer; font: 16px system-ui; min-height: 44px; }
+output { font: 48px var(--font-text); gap: 24px; }
+b { font: bold 34px var(--font-text); letter-spacing: .1em; }
+button { background: #ffffff08; color: inherit; border: 1px solid #ffffff1c; border-radius: 10px; cursor: pointer; font: 16px var(--font-text); min-height: 44px; }
 button:hover { border-color: #edc380; }
 button, header a { touch-action: manipulation; }
 header a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -61,4 +67,47 @@ header a { display: inline-flex; align-items: center; min-height: 44px; }
   .lesson h1 { margin: 0; font-size: 20px; }
   .lesson .player { margin: 6px 0; padding: 3px 10px; }
   .keys { gap: 4px; }
+}
+header .account-link { font: 600 14px var(--font-text); color: #f7ecd7; padding: 0 12px; }
+dialog.account-box { width: min(400px,94vw); max-height: 92dvh; background: #172421; color: #faf1e4; border-radius: 20px; border: 1px solid #ffffff28; padding: 22px; font: 16px var(--font-text); }
+dialog.account-box::backdrop { background: #030908bb; }
+.record-coin {
+  display: block;
+  width: min(100%, 35dvh, 300px);
+  height: auto;
+  margin: 18px auto;
+  border-radius: 50%;
+  box-shadow: 0 4px #936933, 0 12px 20px #0005;
+}
+.coin-preview { position: relative; }
+.account-box .coin-save {
+  position: absolute; right: 0; bottom: 0; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  color: #edc380; background: #20332e;
+}
+.shared-coin a { background: #edc380; color: #14201d; font-weight: bold; }
+.shared-coin { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 32px 0; }
+.shared-coin .record-coin { width: min(100%, 48svh, 480px); }
+.shared-coin h2 { margin-bottom: 0; }
+.shared-coin a { padding: 14px 24px; border-radius: 12px; text-decoration: none; }
+.account-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.account-top h2 { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
+.account-top button { min-width: 44px; font-size: 24px; }
+dialog.account-box form { display: grid; gap: 14px; margin: 20px 0 0; }
+dialog.account-box :is(input,select) { display: block; background: #101a18; color: inherit; width: 100%; font: inherit; border: 1px solid #ffffff30; border-radius: 10px; padding: 12px; margin-top: 6px; }
+.account-box .account-main { width: 100%; background: #edc380; color: #121b19; font-weight: 700; margin-top: 8px; }
+.account-box [role=alert], .save-warning { color: #ffae96; }
+.save-warning { text-align: center; padding: 10px; }
+.coin-progress { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #edc380; }
+.coin-progress progress, .account-box progress { width: 100%; min-width: 0; accent-color: #edc380; height: 10px; }
+.coin-progress progress { flex: 1; }
+.keys .learned { box-shadow: inset 0 -3px #edc380; border-color: #edc380a0; }
+.keys .learned:not([aria-pressed=true]) { color: #edc380; }
+@media (max-width: 440px) {
+  header nav { gap: 10px; }
+  header .account-link { padding: 0 6px; font-size: 13px; }
+  header strong { font-size: 18px; }
+  header { flex-wrap: wrap; }
+  header nav a { font-size: 13px; }
+  .coin-progress { margin-top: 10px; }
 }

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { duel, localMode, subscribeRoom, type Action, type Match } from "@/lib/duel";
 import { alphabet, letters, playSignal } from "@/lib/morse";
 import "./duel.css";
+import { Account } from "../Account";
+import { useStudy } from "@/lib/study";
 
 const decode = (code: string) => alphabet.find(k => letters[k].code === code);
 const symbols = (code: string) => code.replaceAll(".", "•").replaceAll("-", "−");
@@ -22,7 +24,8 @@ export default function Duel() {
   const phase = match?.phase;
   const ready = !!match?.question;
   const active = phase === "live" || phase === "waiting";
-  const nickname = name ?? match?.nick ?? "";
+  const profile = useStudy(s=>s.profile);
+  const nickname = profile?.nick ?? name ?? match?.nick ?? "";
 
   const send = useCallback(async (action: Action, val = "") => {
     if (action !== "status") setBusy(true);
@@ -105,7 +108,7 @@ export default function Duel() {
     <main className="duel">
       <header><strong>Morse Coin</strong>
         {active ? <button disabled={busy} onClick={() => send("leave")}>나가기</button>
-          : <Link href="/">← 동전 학습</Link>}
+          : <nav><Link href="/">동전 학습</Link><Link href="/lesson">레슨</Link><Account /></nav>}
       </header>
       <div className="arena">
         <article className={phase === "live" ? "live" : undefined}>
@@ -148,11 +151,11 @@ export default function Duel() {
               먼저 정답을 제출하면 1점, 3점을 먼저 모으면 승리해요.</p>
             <form onSubmit={e => {e.preventDefault();void send("join",nickname.trim());}}>
               <label htmlFor="nick">닉네임</label>
-              <input id="nick" required minLength={2} maxLength={12} value={nickname}
+              <input id="nick" required readOnly={!!profile} minLength={2} maxLength={12} value={nickname}
                 placeholder="한글, 영문, 숫자, 밑줄 2~12자" onChange={e => setName(e.target.value)} />
               <button className="primary" disabled={busy || !match}>{phase==="done" ? "다시 대결하기" : "랜덤 대결 시작"}</button>
             </form>
-            <p>점수는 이 브라우저의 익명 세션에 저장돼요. 사이트 데이터를 삭제하면 복구할 수 없어요.</p>
+            <p>{profile ? "누적 점수는 회원 계정에 저장돼요." : "익명 점수는 이 브라우저에 연결돼요. 회원가입하면 점수를 이어갈 수 있어요."}</p>
           </>}
           <p role="status">{message}</p>
           {localMode && <small>로컬 연습 · 개발 서버 재시작 시 기록 초기화</small>}

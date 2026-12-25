@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { drawFace } from "./face";
+
+function renderCoin(canvas: HTMLCanvasElement, learned: string) {
+  const c = canvas.getContext("2d")!;
+  c.clearRect(0,0,1200,1200);
+  const rim = c.createLinearGradient(0,0,980,1100);
+  ["#9b672f","#fff5c7","#dfae63","#fff0b0","#946132"].forEach((color,i) =>
+    rim.addColorStop(i/4,color));
+  c.fillStyle = rim;
+  c.beginPath();
+  c.arc(600,600,600,0,2*Math.PI);
+  c.fill();
+  c.save();
+  c.beginPath();
+  c.arc(600,600,580,0,2*Math.PI);
+  c.clip();
+  c.drawImage(drawFace(null,learned),20,20,1160,1160);
+  c.restore();
+}
+
+export function RecordCoin({learned, downloadable=false}:{learned:string; downloadable?:boolean}) {
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const [failed,setFailed]=useState(false);
+
+  useEffect(()=>{
+    renderCoin(canvas.current!,learned);
+  },[learned]);
+
+  function save() {
+    canvas.current?.toBlob(blob=>{
+      setFailed(!blob);
+      if (!blob) return;
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download="morse-coin.png";
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    },"image/png");
+  }
+
+  const coin=<canvas ref={canvas} className="record-coin" width={1200} height={1200}
+    role="img" aria-label={learned ? "학습한 알파벳 "+[...learned].sort().join(", ") : "아직 학습한 알파벳이 없는 동전"}/>;
+
+  if (!downloadable) return coin;
+  return <>
+    <div className="coin-preview">
+      {coin}
+      <button type="button" className="coin-save" onClick={save} aria-label="동전 이미지 저장" title="동전 이미지 저장">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg>
+      </button>
+    </div>
+    {failed && <p role="alert">저장할 수 없습니다. 다시 시도해 주세요.</p>}
+  </>;
+}

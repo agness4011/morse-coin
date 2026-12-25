@@ -18,7 +18,7 @@
 .duel [role=log] div, .rank { gap: 10px; }
 .duel .player button { min-width: 44px; }
 .prompt { display: grid; place-content: center; text-align: center; min-height: 200px; color: #b6c5c1; }
-.prompt h1 { font: 90px Georgia; color: #ffe2a6; margin: 0; }
+.prompt h1 { font: 90px var(--font-text); color: #ffe2a6; margin: 0; }
 .mode, .pad { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
 .pad { grid-template-columns: repeat(3,1fr); }
 .duel .player { margin: 12px 0; }

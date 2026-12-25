@@ -1,6 +1,6 @@
 import { alphabet, letters } from "@/lib/morse";
 
-export function drawFace(selected: string) {
+export function drawFace(selected: string | null, learned: string) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1200;
   const c = canvas.getContext("2d")!;
@@ -52,7 +52,7 @@ export function drawFace(selected: string) {
   c.fillText("R E C E I V E   S I D E",0,-65);
   c.font = "bold 6px Arial";
   c.fillText("•   −   •",0,81);
-  const code = letters[selected].code;
+  const code = selected ? letters[selected].code : "";
   for (const key of alphabet) {
     const { node: [x,y], code: path } = letters[key];
     const [px,py] = Object.values(letters).find(l => l.code === path.slice(0,-1))!.node;
@@ -76,14 +76,20 @@ export function drawFace(selected: string) {
   c.fillStyle = gold;
   c.font = "bold 17px Arial";
   c.fillText("★",0,-34);
-  c.font = "bold 12px Arial";
+  c.font = 'bold 12px Georgia, "Times New Roman", serif';
   for (const key of alphabet) {
+    if (selected === null && !learned.includes(key)) continue;
     const [x,y] = letters[key].label;
-    c.fillStyle = gold;
-    if (key === selected) {
-      c.fillStyle = "#ffebac";
-      circle(x,y,8);
+    c.fillStyle = selected === null ? gold : "#c4b49b";
+    if (selected !== null && learned.includes(key)) {
+      c.fillStyle = gold;
+      circle(x,y,7.6);
       c.fillStyle = "#34200e";
+    }
+    if (key === selected) {
+      c.lineWidth = 0.85;
+      c.strokeStyle = "#fffbd4";
+      circle(x,y,8.5,false);
     }
     c.fillText(key,x,y+0.6);
   }

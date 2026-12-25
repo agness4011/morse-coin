@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
+import { configured, importGuest, loadStudy, logout, useStudy } from "@/lib/study";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { RecordCoin } from "./RecordCoin";
+
+export function StudySession() {
+  useEffect(()=>{
+    if (!configured) { void loadStudy(); return; }
+    const client=getSupabaseBrowserClient();
+    let previous: string | null = null;
+    const {data}=client.auth.onAuthStateChange((_,session)=>{
+      const id=session && !session.user.is_anonymous ? session.user.id : "";
+      if (id===previous) return;
+      previous=id;
+      void loadStudy(id);
+    });
+    return ()=>data.subscription.unsubscribe();
+  },[]);
+  const warning=useStudy(s=>s.warning);
+  return warning ? <div className="save-warning" role="alert">{warning}</div> : null;
+}
+
+export function Account() {
+  const {profile,learned,history,warning}=useStudy();
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [open,setOpen]=useState(false);
+  const [signup,setSignup]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields=new FormData(e.currentTarget);
+    const username=String(fields.get("username")).trim().toLowerCase();
+    const password=String(fields.get("password"));
+    const nick=String(fields.get("nick")).trim();
+    const country=String(fields.get("country"));
+    setError("");
+    if (!userPattern.test(username)) return setError("아이디는 영문, 숫자, 밑줄 3~20자로 입력하세요.");
+    if (signup && !nickPattern.test(nick)) return setError("닉네임은 한글, 영문, 숫자, 밑줄 2~12자로 입력하세요.");
+    if (signup && new TextEncoder().encode(password).length>72) return setError("비밀번호는 72바이트까지 입력할 수 있습니다.");
+    setBusy(true);
+    let created=false;
+    try {
+      const client=getSupabaseBrowserClient();
+      if (signup) {
+        let {data:{session}}=await client.auth.getSession();
+        if (!session) session=(await client.auth.signInAnonymously()).data.session;
+        if (!session?.user.is_anonymous) return setError("익명 세션을 시작할 수 없습니다. 잠시 후 다시 시도하세요.");
+        const response=await fetch("/api/register",{
+          method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+          body:JSON.stringify({username,password,nick,country}),
+        });
+        if (!response.ok) return setError((await response.json()).error);
+        created=true;
+      }
+      const {data,error}=await client.auth.signInWithPassword({email:emailFor(username),password});
+      if (error || !data.user) {
+        if (created) setSignup(false);
+        return setError(created ? "가입되었습니다. 다시 로그인하세요." : "아이디 또는 비밀번호를 확인하세요.");
+      }
+      if (created) await importGuest(data.user.id);
+      window.location.reload();
+    } catch {
+      setError(created ? "가입은 완료했지만 기록 동기화에 실패했습니다." : "연결할 수 없습니다. 잠시 후 다시 시도하세요.");
+    } finally { setBusy(false); }
+  }
+
+  return <>
+    <button className="account-link" onClick={()=>{setError("");setOpen(true);dialog.current?.showModal();}}>
+      {profile ? "내 기록" : "로그인"}
+    </button>
+    <dialog className="account-box" ref={dialog} aria-label="회원 계정" onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
+      <div className="account-top">
+        <h2>{profile ? profile.nick : signup ? "회원가입" : "로그인"}</h2>
+        <button disabled={busy} aria-label="닫기" onClick={()=>dialog.current?.close()}>×</button>
+      </div>
+      {profile ? <>
+        <p>@{profile.username} · {countries.find(c=>c.code===profile.country)?.name}</p>
+        {open && <RecordCoin key={learned} learned={learned} downloadable/>}
+        {!learned && <p>알파벳 신호음을 끝까지 들으면 여기에 한 글자씩 새겨져요.</p>}
+        <h3>학습한 알파벳 {learned.length} / 26</h3>
+        <progress value={learned.length} max={26} />
+        <p>최근 레슨 {history[0] ? history[0].level+" · "+history[0].score+"%" : "기록 없음"}</p>
+        <Link href="/lesson" onClick={()=>dialog.current?.close()}>레슨 기록 보기 →</Link>
+        <button className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>로그아웃</button>
+      </> : <form onSubmit={submit} key={String(signup)}>
+        <label>아이디<input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder="영문, 숫자, 밑줄 3~20자"/></label>
+        <label>비밀번호<input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder="8자 이상"/></label>
+        {signup && <>
+          <label>닉네임<input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder="대결에서 사용할 이름"/></label>
+          <label>나라<select name="country" required defaultValue="KR">{countries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+          <p>현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.</p>
+        </>}
+        {!configured && <p>Supabase 연결 후 이용할 수 있습니다.</p>}
+        <button className="account-main" disabled={busy || !configured}>{busy?"처리 중…":signup?"가입하기":"로그인"}</button>
+        <button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?"이미 계정이 있어요 · 로그인":"처음이에요 · 회원가입"}</button>
+      </form>}
+      {warning && <button onClick={()=>void logout()}>로그아웃</button>}
+      {error && <p role="alert">{error}</p>}
+    </dialog>
+  </>;
+}
