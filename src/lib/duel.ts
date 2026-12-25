@@ -22,14 +22,13 @@ export type Match = {
   question: string | null;
   won: boolean | null;
   result: string;
-  messages: { nick: string; code: string }[] | null;
   board: { nick: string; points: number; place: number }[];
 };
 
 export const localMode = !process.env.NEXT_PUBLIC_SUPABASE_URL &&
   process.env.NODE_ENV === "development";
 
-export type Action = "join" | "status" | "leave" | "answer" | "chat";
+export type Action = "join" | "status" | "leave" | "answer";
 
 // Broadcast only an invalidation. The RPC remains the sole source of scores and chat.
 export function subscribeRoom(room: string, refresh: () => void) {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 
-test("익명 매칭, 채팅, 중복 제출, 승리, 순위, 퇴장", async t => {
+test("익명 매칭, 대결 채팅 차단, 중복 제출, 승리, 순위, 퇴장", async t => {
   const { db, call } = await localDuel();
   t.after(() => db.close());
   const a = randomUUID(), b = randomUUID(), c = randomUUID();
@@ -14,8 +14,8 @@ test("익명 매칭, 채팅, 중복 제출, 승리, 순위, 퇴장", async t => 
   assert.ok((await join(b,"별빛")).error);
   assert.equal((await join(b,"Moon")).room,room);
   assert.equal((await status(c)).room,null);
-  assert.equal((await call(a,{action:"chat",room,val:"..."})).messages.length,1);
-  assert.equal((await status(b)).messages[0].nick,"별빛");
+  assert.ok((await call(a,{action:"chat",room,val:"..."})).error);
+  assert.equal("messages" in await status(b),false);
   const codes = ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..".split(" ");
   for (let turn=0;turn<3;turn++) {
     await db.exec("update duel.rooms set ready=now(); update duel.players set last_input=null");

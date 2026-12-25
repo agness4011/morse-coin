@@ -5,7 +5,7 @@ import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { duel, localMode, subscribeRoom, type Action, type Difficulty, type Match } from "@/lib/duel";
-import { MorsePad, decode, symbols } from "../MorsePad";
+import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
 import { SosSignal } from "../LoadingOverlay";
@@ -45,14 +45,13 @@ export default function Duel() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
-  const [chat, setChat] = useState(false);
   const channel = useRef<ReturnType<typeof subscribeRoom> | undefined>(undefined);
   const latest = useRef<Match | undefined>(undefined);
   const phase = match?.phase;
   const ready = !!match?.question;
   const active = phase === "live" || phase === "waiting";
   const mode=modes.find(m=>m.id===(active ? match?.difficulty : difficulty)) ?? modes[0];
-  const quiz=mode.id==="hard" && !chat;
+  const quiz=mode.id==="hard";
   const profile = useStudy(s=>s.profile);
   const nickname = profile?.nick ?? name ?? match?.nick ?? "";
   const player = (nick:string|null) => <PlayerName nick={nick}
@@ -71,11 +70,10 @@ export default function Duel() {
         setInput("");
         setDraft([]);
         if (data.difficulty && (data.phase==="live" || data.phase==="waiting")) setDifficulty(data.difficulty);
-        setChat(false);
         setMessage("");
       }
       if (action !== "status") {
-        if (action === "answer" || action === "chat" || action === "leave" || data.turn !== prev?.turn) {
+        if (action === "answer" || action === "leave" || data.turn !== prev?.turn) {
           channel.current?.notify();
         }
         setMessage(data.result);
@@ -127,14 +125,14 @@ export default function Duel() {
   }, [phase,ready,match?.delay,send]);
 
 
-  const locked = busy || (!chat && !ready);
+  const locked = busy || !ready;
   const codes=input?[...draft,input]:draft;
   const isLetter=(code:string)=>/^[A-Z]$/.test(decode(code) ?? "");
   const canSubmit=quiz ? codes.length===match?.length && codes.every(isLetter)
-    : !!input && (!chat || isLetter(input));
+    : !!input;
   function submit() {
     if (!canSubmit || locked) return;
-    void send(chat ? "chat" : "answer",quiz ? codes.join(" ") : input);
+    void send("answer",quiz ? codes.join(" ") : input);
   }
   function separate() {
     if (!isLetter(input)) return;
@@ -159,7 +157,7 @@ export default function Duel() {
               <span><b>{match.theirs}</b> {player(match.opponent)}</span>
             </div>
             <div className={`prompt ${mode.id}`} aria-live="polite">
-              <small>{t(mode.label)}　/　ROUND {match.turn+(ready || !match.solution ? 1:0)}</small>
+              <small>ROUND {match.turn+(ready || !match.solution ? 1:0)}</small>
               {match.question ? <>
                 {mode.id==="medium" ? <WordProgress match={match} word={match.question}/> :
                   <h1>{t(match.question)}</h1>}
@@ -174,13 +172,9 @@ export default function Duel() {
                 {match.solution && (mode.id==="medium" ? <WordProgress match={match} word={match.solution}/> : match.solution)}
               </>}
             </div>
-            <div className="mode">
-              <button aria-pressed={!chat} onClick={() => {setChat(false);setInput("");}}>{t("정답 입력")}</button>
-              <button aria-pressed={chat} onClick={() => {setChat(true);setInput("");}}>{t("모스 채팅")}</button>
-            </div>
             <MorsePad separate={quiz?separate:undefined} separateLabel={quiz?t("글자 확정"):undefined}
               erase={quiz?erase:undefined} limit={quiz && draft.length===match.length?0:4} input={input} change={value=>{setInput(value);setMessage("");}} submit={submit}
-              label={chat?t("보내기"):t("제출")} locked={locked} reveal={chat} canSubmit={canSubmit}/>
+              label={t("제출")} locked={locked} canSubmit={canSubmit}/>
           </> : phase === "waiting" ? <>
             <div className="match-search">
               <small>{t({easy:"난이도 하",medium:"난이도 중",hard:"난이도 상"}[mode.id])}</small>
@@ -218,12 +212,6 @@ export default function Duel() {
           {localMode && <small>{t("로컬 연습 · 개발 서버 재시작 시 기록 초기화")}</small>}
         </article>
         <aside>
-          {active && phase === "live" && <>
-            <h2>{t("모스 채팅")}</h2>
-            {!match?.messages?.length && <p>{t("모스 채팅에서 한 글자씩 보내 보세요.")}</p>}
-            <div role="log">{match?.messages?.slice(-6).map((m,i) =>
-              <div key={i}>{player(m.nick)}<b>{symbols(m.code)}　{decode(m.code)}</b></div>)}</div>
-          </>}
           <h2>{t("누적 순위")} <small>TOP 10</small></h2>
           <p>{t("내 점수")}　{match?.points ?? 0}{t("점")}</p>
           {!match?.board.length && <p>{t("첫 정답으로 순위에 올라보세요.")}</p>}
