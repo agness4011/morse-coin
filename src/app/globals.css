@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #243833, #101716 75%);
+  color: #fff7e3;
+  font-family: system-ui, sans-serif;
+}
+.coin {
+  margin: auto;
+  width: 132px;
+  line-height: 132px;
+  border: 6px double #745428;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ad7c37, #ffe5a5 45%, #b48b4e);
+  box-shadow: 0 5px #805f32, 0 16px 32px #0006;
+  color: #533917;
+  font: bold 54px/132px monospace;
+}
+h1 { font: 48px Georgia, serif; margin-bottom: 0; }
+p { color: #c1cdc6; margin: 14px 12px 32px; }
+button {
+  cursor: pointer;
+  background: #ffe0a2;
+  border: 0;
+  border-radius: 12px;
+  color: #282317;
+  font: bold 20px system-ui;
+  margin: 6px;
+  padding: 16px 36px;
+}
+button:hover { background: #fff0cd; }
+button:active { transform: translateY(3px); }
