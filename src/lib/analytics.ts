@@ -1,8 +1,15 @@
-import { sendGAEvent } from "@next/third-parties/google";
+import { useMembership } from "./study";
 import type { Difficulty } from "./duel";
 
 export const exclusionKey = "morse-coin.analytics-off";
 export const exclusionPath = "/analytics-off";
+
+// gtag.js expects an Arguments object for each command on the data layer.
+export function gtag(...args:unknown[]) {
+  const w=window as Window & {dataLayer?:unknown[]};
+  // eslint-disable-next-line prefer-rest-params
+  if (args.length) (w.dataLayer??=[]).push(arguments);
+}
 
 export function canMeasure() {
   if (typeof window === "undefined") return false;
@@ -47,6 +54,7 @@ type Events = {
   feedback_submit:{feedback_type:"issue"|"suggestion"};
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
+  |"page_view"
   |"signup_exposure_a"|"signup_exposure_b"
   |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
@@ -59,10 +67,13 @@ export function track(name:string,params:Record<string,string|number>={},onSent?
   if (process.env.NODE_ENV!=="production" || !canMeasure() || !("dataLayer" in window)) return onSent?.();
   const group=window.location.pathname.split("/")[1] || "home";
   const page_group=["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
-  sendGAEvent("event",name,{page_group,...params,...(onSent && {event_callback:onSent})});
+  const {member,group:variant}=useMembership.getState();
+  if (member===undefined) return onSent?.();
+  const context={page_group,content_group:member?"member":"guest",experiment_group:member?"none":variant??"none"};
+  gtag("event",name,{...context,...params,...(onSent && {event_callback:onSent})});
   // The Data API cannot filter unregistered custom parameters. Keep the original
   // funnel events and use separate, bounded event names for source breakdowns.
   if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {
-    sendGAEvent("event",name+"_"+params.prompt_source,{page_group});
+    gtag("event",name+"_"+params.prompt_source,context);
   }
 }

@@ -2,8 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { canMeasure, exclusionKey, track } from "@/lib/analytics";
+import Script from "next/script";
+import { usePathname } from "next/navigation";
+import { canMeasure, exclusionKey, gtag, track } from "@/lib/analytics";
 
 function subscribe(refresh:()=>void) {
   window.addEventListener("storage",refresh);
@@ -17,18 +18,22 @@ function subscribe(refresh:()=>void) {
 export function Analytics({gaId}:{gaId:string}) {
   const enabled=useSyncExternalStore(subscribe,canMeasure,()=>false);
   const {member,group}=useMembership();
+  const pathname=usePathname();
+  const initialized=useRef(false);
+  const lastPage=useRef<string|null>(null);
   const exposed=useRef(false);
   useLayoutEffect(()=>{
-    if(!enabled || member===undefined) return;
-    // Queue before the initial automatic page_view. Do not send another config event.
-    const w=window as Window & {dataLayer?:unknown[]};
-    w.dataLayer ??= [];
-    function queue(...args:unknown[]) {
-      // eslint-disable-next-line prefer-rest-params -- gtag reads Arguments objects from the data layer.
-      if(args.length) w.dataLayer?.push(arguments);
+    if(!enabled || member===undefined || !canMeasure()) return;
+    if (!initialized.current) {
+      gtag("js",new Date());
+      gtag("config",gaId,{send_page_view:false});
+      initialized.current=true;
     }
-    queue("set",{content_group:member?"member":"guest",experiment_group:group??"none"});
-  },[member,group,enabled]);
+    if (lastPage.current!==pathname) {
+      lastPage.current=pathname;
+      track("page_view");
+    }
+  },[member,pathname,gaId,enabled]);
   useEffect(()=>{
     if (!enabled || member!==false || !group || exposed.current) return;
     exposed.current=true;
@@ -47,5 +52,6 @@ export function Analytics({gaId}:{gaId:string}) {
       window.removeEventListener("pageshow",disable);
     };
   },[gaId]);
-  return enabled && member!==undefined ? <GoogleAnalytics gaId={gaId}/> : null;
+  return enabled && member!==undefined ?
+    <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive"/> : null;
 }
