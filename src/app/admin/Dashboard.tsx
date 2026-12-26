@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { exclusionKey } from "@/lib/analytics";
-import { visitorPages, type LiveCounts } from "@/lib/presence";
+import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
@@ -49,7 +49,9 @@ function Meter({label,value,detail}:{label:string;value?:number|null;detail?:str
   </div>;
 }
 
-function LiveVisitors({token}:{token:string}){
+type Segment = "all" | Audience;
+const segments={all:"전체",member:"가입 회원",guest:"비회원"};
+function LiveVisitors({token,segment}:{token:string;segment:Segment}){
   const [counts,setCounts]=useState<LiveCounts|null>();
   useEffect(()=>{
     const controller=new AbortController();
@@ -76,20 +78,22 @@ function LiveVisitors({token}:{token:string}){
       document.removeEventListener("visibilitychange",load);
     };
   },[token]);
+  const selected=segment==="all"?counts:counts?.[segment];
   return <section className="ops-live" aria-label="실시간 접속 현황">
     <div>
       <div className="ops-bar"><h2>Live visitors</h2><small>5초 갱신</small></div>
       <div className="ops-live-totals">
-        <div>현재 접속자<b>{n(counts?.total)}<small>명</small></b></div>
-        <div>오늘 최고<b>{n(counts?.peak)}<small>명</small></b></div>
+        <div>{segments[segment]} 접속자<b>{n(selected?.total)}<small>명</small></b></div>
+        <div>오늘 최고 · 전체<b>{n(counts?.peak)}<small>명</small></b></div>
       </div>
-      <small>{counts===null?"집계 연결 확인 필요 · 012 SQL": "브라우저당 1명 · 한국 시간 0시 기준"}</small>
+      <small>{counts===null?"집계 연결 확인 필요 · 012 SQL": counts && !counts.member?"회원 구분 · 015 SQL 적용 필요":
+        `가입 회원 ${n(counts?.member?.total)}명 · 비회원 ${n(counts?.guest?.total)}명`}</small>
     </div>
     <div className="ops-live-pages">
       {visitorPages.map(path=>{
-        const value=counts?.pages[path]??0;
-        return <Meter key={path} label={pages[path]} detail={counts?n(value)+"명":"—"}
-          value={counts?.total?100*value/counts.total:0}/>;
+        const value=selected?.pages[path]??0;
+        return <Meter key={path} label={pages[path]} detail={selected?n(value)+"명":"—"}
+          value={selected?.total?100*value/selected.total:0}/>;
       })}
     </div>
   </section>;
@@ -100,6 +104,7 @@ export default function Dashboard(){
   const [error,setError]=useState("");
   const [data,setData]=useState<Snapshot>();
   const [period,setPeriod]=useState<Range>("1h");
+  const [segment,setSegment]=useState<Segment>("all");
   const [chart,setChart]=useState<"API"|"Web"|"views"|"db">("API");
   const [offset,setOffset]=useState(0);
   const [refresh,setRefresh]=useState(0);
@@ -194,7 +199,24 @@ export default function Dashboard(){
         <span>{clock(data.time)} · 30초 갱신</span>
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
-      <LiveVisitors token={key}/>
+      <div className="ops-tabs" role="group" aria-label="실시간 접속자 및 GA4 기간별 통계 필터">
+        {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
+          onClick={()=>setSegment(id)}>{segments[id]}</button>)}
+      </div>
+      <LiveVisitors token={key} segment={segment}/>
+      <section className="ops-ga">
+        <div className="ops-bar"><h2>GA4 · {segments[segment]}</h2><small>오늘 포함 · 집계 지연 가능</small></div>
+        <table aria-label="GA4 기간별 조회수와 전체 사용자 수">
+          <thead><tr><th>기간</th><th>조회수</th><th>전체 사용자</th></tr></thead>
+          <tbody>{["오늘","최근 7일","최근 28일"].map((label,i)=>{
+            const item=ga?.totalsByPeriod?.[i]?.[segment];
+            return <tr key={label}><th scope="row">{label}</th>
+              <td>{item?n(item.views)+"회":"—"}</td><td>{item?n(item.users)+"명":"—"}</td></tr>;
+          })}</tbody>
+        </table>
+        {!ga?.totalsByPeriod && <small>GA4 기간별 보고서를 불러오지 못했습니다.</small>}
+        <small>로그인 상태 기준 · 구분 전 기록은 전체에만 포함됩니다. 로그인 전후로 방문한 사용자는 양쪽에 표시될 수 있습니다.</small>
+      </section>
       <div className="ops-stats">
         {([["활성 사용자",ga?.active,"GA4 · 최근 30분"],["대결 진행",rooms?.duels,"대기 "+n(rooms?.duelQueue)+"명"],
           ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)

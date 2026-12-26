@@ -13,6 +13,7 @@ type State = Progress & {ready:boolean;profile?:Profile;warning:string};
 const guestKey = "morse-coin.guest.v1";
 const empty: Progress = {activity:{},learned:"",history:[],lesson:1};
 export const useStudy = create<State>(()=>({...empty,ready:false,warning:""}));
+export const useMembership = create<{member?:boolean}>(()=>({}));
 
 export function guestProgress(): Progress {
   try {

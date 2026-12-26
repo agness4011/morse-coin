@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { canMeasure, exclusionKey } from "@/lib/analytics";
 import { browserCookie, visitorPages } from "@/lib/presence";
+import { useMembership } from "@/lib/study";
 
 function hasSession() {
   return document.cookie.split("; ").some(value=>value.startsWith(browserCookie+"="));
@@ -11,6 +12,7 @@ function hasSession() {
 
 export function Presence() {
   const path=usePathname();
+  const member=useMembership(s=>s.member);
   const navigate=useRef<(path:string)=>void>(()=>{});
   useEffect(()=>{
     if (!crypto.randomUUID) return;
@@ -22,7 +24,7 @@ export function Presence() {
       active=current!==null;
       void fetch("/api/presence",{
         method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({tab,revision:++revision,page:current,focus}),
+        body:JSON.stringify({tab,revision:++revision,page:current,focus,member:useMembership.getState().member}),
         signal:AbortSignal.timeout(8000),
       }).catch(()=>{ /* The next heartbeat retries. */ });
     }
@@ -64,6 +66,6 @@ export function Presence() {
       leave();
     };
   },[]);
-  useEffect(()=>navigate.current(path),[path]);
+  useEffect(()=>{if(member!==undefined) navigate.current(path);},[path,member]);
   return null;
 }

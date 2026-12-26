@@ -1,4 +1,6 @@
+import type { Audience } from "@/lib/presence";
 export type Range = "1h" | "24h" | "7d";
+type Report = {views:number;users:number};
 export type Point = { time:number; value:number };
 export type FeedbackItem = {
   id:string; created_at:string; category:string; page:string; message:string; reviewed:boolean;
@@ -8,7 +10,8 @@ export type Snapshot = {
   db: { cpu:number; idle:number; memory:number; connections:number; max:number; transactions:number } | null;
   rooms: {duels:number; chats:number; duelQueue:number; chatQueue:number; members:number} | null;
   uptime: {name:string; status:number; samples:Point[]; incidents:{time:number; duration:number}[]}[] | null;
-  analytics: {active:number; pages:PointPage[]; views:number; trend:Point[]} | null;
+  analytics: {active:number; pages:PointPage[]; views:number; trend:Point[];
+    totalsByPeriod:({all:Report}&Record<Audience,Report|null>)[] | null} | null;
   feedback:FeedbackItem[] | null;
   issues:{title:string; url:string; count:string}[] | null;
 };

@@ -19,14 +19,34 @@ export async function analytics(range:Range) {
     if (!res.ok) throw Error("GA4");
     return res.json();
   }
-  const [live,pages] = await Promise.all([
+  const dates = ["today","6daysAgo","27daysAgo"];
+  const summaryQuery={
+    dateRanges:dates.map(startDate=>({startDate,endDate:"today",name:startDate})),
+    metrics:[{name:"screenPageViews"},{name:"totalUsers"}],
+  };
+  const [live,pages,summary,segments] = await Promise.all([
     report("runRealtimeReport",{metrics:[{name:"activeUsers"}]}),
     report("runReport",{
       dateRanges:[{startDate:range==="7d"?"7daysAgo":"yesterday",endDate:"today"}],
       dimensions:[{name:range==="1h"?"dateHourMinute":"dateHour"},{name:"pagePath"}],
       metrics:[{name:"screenPageViews"}],limit:50000,
     }),
+    // Ask GA for each distinct user count. Daily counts overlap on return visits.
+    report("runReport",summaryQuery).catch(()=>null),
+    report("runReport",{...summaryQuery,dimensions:[{name:"contentGroup"}]}).catch(()=>null),
   ]);
+  const totalsByPeriod=summary ? dates.map(name=>{
+    const row=(summary.rows as Row[]|undefined)?.find(r=>r.dimensionValues[0]?.value===name);
+    function values(r?:Row){
+      return {views:Number(r?.metricValues[0].value??0),users:Number(r?.metricValues[1].value??0)};
+    }
+    const groups=(segments?.rows as Row[]|undefined)?.filter(r=>r.dimensionValues[1]?.value===name);
+    function group(type:string){
+      const entry=groups?.find(r=>r.dimensionValues[0].value===type);
+      return entry?values(entry):null;
+    }
+    return {all:values(row),member:group("member"),guest:group("guest")};
+  }) : null;
   const step = range==="1h"?60000:3600000;
   const size = range==="1h"?60:range==="24h"?24:168;
   const now = Math.floor(Date.now()/step)*step;
@@ -44,7 +64,7 @@ export async function analytics(range:Range) {
     p.value+=count;
     totals.set(name,(totals.get(name)??0)+count);
   }
-  return {active:Number(live.rows?.[0]?.metricValues[0].value??0),trend,
+  return {active:Number(live.rows?.[0]?.metricValues[0].value??0),trend,totalsByPeriod,
     views:trend.reduce((n,p)=>n+p.value,0),
     pages:Array.from(totals,([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,10)};
 }

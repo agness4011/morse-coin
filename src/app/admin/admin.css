@@ -13,6 +13,11 @@
 .ops-bar .ops-warn,.ops [role=alert] {color:#a03922}
 .ops-stats,.ops-grid {display:grid;border-block-start:1px solid var(--ink)}
 .ops-stats {grid-template-columns:repeat(4,1fr);padding:26px 0}
+.ops-ga {border-top:1px solid;padding-bottom:16px}
+.ops-ga table {border-collapse:collapse;width:100%;table-layout:fixed;text-align:right}
+.ops-ga th,.ops-ga td {padding:9px 0;border-top:1px solid var(--rule);font-weight:500}
+.ops-ga th:first-child {text-align:left}
+.ops-ga td {font:500 clamp(16px,2vw,24px) var(--mono)}
 .ops-stats>div {display:grid;gap:5px;padding:0 2vw;border-left:1px solid var(--rule)}
 .ops-stats>div:first-child {padding-left:0;border:none}
 .ops-stats b {font:500 clamp(32px,4vw,58px)/1.3 var(--mono);letter-spacing:-.06em}

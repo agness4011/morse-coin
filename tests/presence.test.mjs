@@ -41,4 +41,18 @@ test("접속자 탭 중복 제거, 페이지 이동, 종료 순서, 만료와 KS
   await db.exec("delete from duel.daily_peaks; update duel.live_tabs set seen_at=(date_trunc('day',now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul') - interval '10 seconds'");
   await ping(a,x,2,null);
   assert.deepEqual(await counts(),{total:0,peak:1,pages:{}});
+  await db.exec(await readFile("supabase/migrations/015_visitor_membership.sql","utf8"));
+  await db.exec("set role service_role");
+  const visit=(browser,tab,rev,page,member)=>db.query(
+    "select public.morse_presence($1,$2,$3,$4,true,$5)",[browser,tab,rev,page,member]);
+  await visit(a,x,3,"/",false);
+  await visit(b,z,3,"/lesson",true);
+  assert.deepEqual((await counts()).guest,{total:1,pages:{"/":1,"/lesson":0}});
+  await visit(a,y,1,"/lesson",true);
+  assert.equal((await counts()).total,2);
+  assert.deepEqual((await counts()).member,{total:2,pages:{"/lesson":2}});
+  await visit(a,y,2,"/lesson",false);
+  await visit(a,y,1,"/lesson",true);
+  assert.equal((await counts()).member.total,1);
+  assert.equal((await counts()).guest.total,1);
 });

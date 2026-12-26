@@ -7,19 +7,20 @@ import { useLanguage } from "@/app/Language";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
-import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy } from "@/lib/study";
+import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, useMembership } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
 
 export function StudySession() {
   const {t}=useLanguage();
   useEffect(()=>{
-    if (!configured) { void loadStudy(); return; }
+    if (!configured) { useMembership.setState({member:false}); void loadStudy(); return; }
     const client=getSupabaseBrowserClient();
     let previous: string | null = null;
     const {data}=client.auth.onAuthStateChange((_,session)=>{
       const id=session && !session.user.is_anonymous ? session.user.id : "";
       if (id===previous) return;
+      useMembership.setState({member:!!id});
       previous=id;
       void loadStudy(id);
     });

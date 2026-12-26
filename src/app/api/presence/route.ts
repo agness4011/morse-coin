@@ -18,7 +18,8 @@ export async function POST(req:NextRequest) {
   if (!url || !apikey) return new Response(null,{status:503});
   const res=await fetch(url+"/rest/v1/rpc/morse_presence",{
     method:"POST",headers:{apikey,"Content-Type":"application/json"},redirect:"error",cache:"no-store",
-    body:JSON.stringify({p_browser:browser,p_tab:body.tab,p_revision:body.revision,p_page:body.page,p_focus:body.focus}),
+    body:JSON.stringify({p_browser:browser,p_tab:body.tab,p_revision:body.revision,p_page:body.page,p_focus:body.focus,
+      p_member:typeof body.member==="boolean"?body.member:null}),
     signal:AbortSignal.timeout(6000),
   }).catch(()=>null);
   return new Response(null,{status:res?.ok?204:503});
