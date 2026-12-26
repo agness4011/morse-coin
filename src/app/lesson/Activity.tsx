@@ -11,10 +11,8 @@ function intensity(count:number) {
 }
 
 export function Activity() {
-  const {t,locale}=useLanguage();
   const activity=useStudy(s=>s.activity);
   const [today,setToday]=useState("");
-  const [selected,setSelected]=useState("");
 
   useEffect(()=>{
     const refresh=()=>setToday(localDay());
@@ -27,7 +25,12 @@ export function Activity() {
     };
   },[]);
 
-  if (!today) return null;
+  return today ? <ActivityGrid today={today} activity={activity}/> : null;
+}
+
+export function ActivityGrid({today,activity}:{today:string;activity:Record<string,number>}) {
+  const {t,locale}=useLanguage();
+  const [selected,setSelected]=useState("");
   // Local noon keeps the calendar aligned across daylight saving changes.
   const end=new Date(today+"T12:00:00");
   const offset=(weeks-1)*7+end.getDay();
