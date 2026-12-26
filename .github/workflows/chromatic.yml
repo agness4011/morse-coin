@@ -35,4 +35,8 @@ jobs:
             echo "::warning::Storybook built locally. Configure CHROMATIC_PROJECT_TOKEN to enable visual checks."
             exit 0
           fi
-          pnpm chromatic
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            pnpm chromatic --auto-accept-changes
+          else
+            pnpm chromatic
+          fi
