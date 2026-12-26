@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Analytics } from "./Analytics";
-import { Presence } from "./Presence";
+import { Measurement } from "./Measurement";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
@@ -22,16 +21,13 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const gaId = process.env.NODE_ENV==="production" && process.env.VERCEL_ENV==="production"
-    ? process.env.NEXT_PUBLIC_GA_ID?.trim() : undefined;
   return (
     <html lang="ko">
       <body>
         <InitialLoading/><LanguageSync/><StudySession />
         {children}
         <Feedback/>
-        {process.env.VERCEL_ENV==="production" && <Presence/>}
-        {gaId && /^G-[A-Z0-9]+$/.test(gaId) && <Analytics gaId={gaId}/>}
+        <Measurement/>
       </body>
     </html>
   );

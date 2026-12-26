@@ -4,6 +4,16 @@ import type { Difficulty } from "./duel";
 export const exclusionKey = "morse-coin.analytics-off";
 export const exclusionPath = "/analytics-off";
 
+export function requestAddress(headerList:Headers) {
+  const raw=headerList.get("x-vercel-forwarded-for") || headerList.get("x-forwarded-for") || headerList.get("x-real-ip") || "";
+  return raw.split(",")[0]?.trim().replace(/^\[|\]$/g,"") ?? "";
+}
+
+export function excludedAddress(address:string) {
+  if (!address) return false;
+  return (process.env.GA_EXCLUDED_IPS??"").split(",").some(item=>item.trim()===address);
+}
+
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
