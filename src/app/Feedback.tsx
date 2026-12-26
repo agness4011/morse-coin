@@ -61,9 +61,9 @@ export function Feedback() {
       <Updates contact={contact} />
     </div>
     <nav aria-label={t("서비스 안내")}>
-      <Link href="/privacy">{t("개인정보처리방침")}</Link>
-      <Link href="/terms">{t("이용약관")}</Link>
-      <Link href="/licenses">{t("라이선스")}</Link>
+      <Link href="/privacy" aria-current={path==="/privacy" ? "page" : undefined}>{t("개인정보처리방침")}</Link>
+      <Link href="/terms" aria-current={path==="/terms" ? "page" : undefined}>{t("이용약관")}</Link>
+      <Link href="/licenses" aria-current={path==="/licenses" ? "page" : undefined}>{t("라이선스")}</Link>
     </nav>
     <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
     <button onClick={()=>{
