@@ -1,9 +1,10 @@
 import { countries, emailFor, nickPattern, userPattern } from "@/lib/member";
-import { captureMessage } from "@sentry/nextjs";
+import { captureMessage, logger } from "@sentry/nextjs";
 
 export async function POST(request: Request) {
   const fail = (error: string, status = 400) => Response.json({error},{status});
   const unavailable = (step:string) => {
+    logger.error("Registration service unavailable", {step});
     captureMessage("Registration service unavailable", {level:"error", tags:{step}});
     return fail("연결할 수 없습니다. 잠시 후 다시 시도하세요.",503);
   };
@@ -50,5 +51,6 @@ export async function POST(request: Request) {
   if (!updated || updated.status>=500 || updated.status===401 || updated.status===403) return unavailable("update");
   if (updated.status===429) return limited();
   if (!updated.ok) return fail("가입할 수 없습니다. 아이디나 닉네임 중복 및 비밀번호 조건을 확인하세요.",409);
+  logger.info("Registration completed");
   return Response.json({ok:true});
 }

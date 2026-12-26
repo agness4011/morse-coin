@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from "./supabase";
+import { logger } from "@sentry/nextjs";
 
 export type Difficulty = "easy" | "medium" | "hard";
 type Progress = { count:number; wrong:boolean };
@@ -107,7 +108,11 @@ async function request<T>(mode:"chat"|"duel",args:Record<string,unknown>): Promi
     if (error) throw error;
   }
   const {data,error} = await client.rpc(mode==="chat"?"morse_chat":"morse_duel",args).abortSignal(AbortSignal.timeout(10000));
-  if (error) throw error;
+  if (error) {
+    if (args.action!=="status") logger.error("Match request failed",{mode,action:String(args.action)});
+    throw error;
+  }
+  if (args.action==="join") logger.info("Match queue joined",{mode});
   return data;
 }
 

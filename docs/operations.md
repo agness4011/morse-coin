@@ -49,6 +49,10 @@ Check the homepage and [health endpoint](https://morse-coin.vercel.app/api/healt
 | Sentry | Set `NEXT_PUBLIC_SENTRY_DSN` for reporting. Use `SENTRY_READ_TOKEN` for unresolved production issues and a separate build-only `SENTRY_AUTH_TOKEN` for source maps. |
 | GA4 | Set `NEXT_PUBLIC_GA_ID` to the measurement ID. For reports, enable the Google Analytics Data API, grant the service account Viewer access, and set `GA4_PROPERTY_ID` to the numeric property ID. Put the full single-line JSON in `GA4_SERVICE_ACCOUNT_JSON`. In local dotenv files, wrap it in single quotes. |
 
+Production builds with a DSN send structured registration, matchmaking and failed database health checks to Sentry Logs. Do not attach request bodies, chat content, account identifiers or raw exceptions to these logs.
+
+Session Replay samples 5% of browser sessions and buffers the rest for error-triggered capture (100% error sampling). Admin page loads skip Replay. Text and inputs are masked, media and sensitive panels are blocked, and replay breadcrumbs and network spans are discarded. Check Logs and Replays in the `morse-coin` project after deployment.
+
 ### Dashboard and live visitors
 
 The dashboard refreshes most metrics every 30 seconds while visible. CPU usage and transactions per second require two samples. Memory usage excludes available memory. The database and visitor charts keep up to one hour of samples in the current tab.

@@ -1,3 +1,5 @@
+import { logger } from "@sentry/nextjs";
+
 export async function GET() {
   const started = performance.now();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -21,10 +23,12 @@ export async function GET() {
     }
   }
 
+  const latency = Math.round(performance.now() - started);
+  if (!healthy) logger.error("Database health check failed", {latency_ms:latency});
   return Response.json({
     status: healthy ? "healthy" : "unhealthy",
     database: healthy ? "connected" : "unavailable",
-    latency: Math.round(performance.now() - started),
+    latency,
   }, {
     status: healthy ? 200 : 503,
     headers: { "Cache-Control": "no-store" },

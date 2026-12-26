@@ -3,6 +3,7 @@
 import { useLanguage } from "./Language";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { logger } from "@sentry/nextjs";
 import type { Difficulty } from "@/lib/duel";
 
 function subscribe(onLoad:()=>void) {
@@ -28,6 +29,7 @@ export function MatchWait({difficulty,busy,onLeave,children}:{difficulty?:Diffic
         return;
       }
       setDelayed(true);
+      logger.warn("Match wait exceeded 20 seconds",difficulty ? {mode:"duel",difficulty} : {mode:"chat"});
       track("match_wait_prompt",difficulty ? {difficulty} : {});
     }
     const timer=window.setTimeout(showPrompt,20_000);

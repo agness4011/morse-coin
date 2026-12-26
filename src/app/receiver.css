@@ -1,5 +1,4 @@
 .exhibit { width:min(96%,1640px); --header:64px; }
-.exhibit .site-header { text-transform:uppercase; }
 .wordmark { position:relative; aspect-ratio:884/104; margin:1.8vw 0 0; }
 .wordmark button {
   position:absolute; top:50%; translate:0 -50%; height:100%;
