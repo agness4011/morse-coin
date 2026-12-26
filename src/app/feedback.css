@@ -47,7 +47,19 @@
 .feedback label { @apply flex items-center min-h-11 cursor-pointer; gap:7px; }
 .feedback input { @apply m-0; accent-color:var(--ink); }
 .feedback textarea { @apply w-full bg-transparent p-3 text-inherit; resize:vertical; border:1px solid var(--rule); font: var(--text-base)/1.6 var(--font-text); }
+.feedback textarea:focus { outline:1px solid var(--ink); outline-offset:-1px; }
 .feedback-count { font:12px var(--mono); @apply text-muted text-right; }
+.feedback-mode { @apply flex gap-4; }
+.feedback-mode button { @apply text-muted text-sm p-0; border:0; }
+.feedback-mode button[aria-pressed=true] { @apply bg-transparent text-ink; }
+.feedback-mode button:active:enabled { transform:none; }
+.feedback-editor { display:flex; flex-direction:column; height:224px; min-height:210px; resize:vertical; overflow:auto; }
+.feedback-editor textarea { flex:1; min-height:0; resize:none; }
+.feedback-keys { @apply grid gap-1 mt-1; grid-template-columns:1fr 1fr 1.5fr 1.5fr 44px; }
+.feedback-keys button { @apply px-0 text-sm; overflow-wrap:anywhere; }
+.feedback-keys button:last-child { border:0; }
+.feedback-decoded { @apply block my-2 p-2 bg-ink text-paper text-sm; overflow-wrap:anywhere; flex:0 0 56px; overflow-y:auto; }
+.feedback textarea[spellcheck=false] { font:18px/1.4 var(--mono); }
 .feedback p { font-size:14px; }
 .creator-message { @apply flex items-center gap-2; }
 .creator-message button { @apply grid w-11 place-items-center p-0 bg-ink text-paper; border:0; }

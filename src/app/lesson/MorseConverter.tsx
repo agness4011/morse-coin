@@ -3,27 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useLanguage } from "@/app/Language";
 import { Button, Row } from "@/components/ui";
-import { codes } from "@/lib/cw";
-
-const alphabet = new Map<string, string>(Object.entries({
-  ...codes,
-  "!": "-.-.--", "'": ".----.", '"': ".-..-.", "-": "-....-", ":": "---...",
-  "(": "-.--.", ")": "-.--.-", "@": ".--.-.", "&": ".-...", "+": ".-.-.",
-}));
-const signals = new Map([...alphabet].map(([letter, code]) => [code, letter]));
-
-function encode(value: string) {
-  return value.trim().split(/\s+/).map(word =>
-    Array.from(word, letter => alphabet.get(letter.toUpperCase()) ?? "□").join(" ")
-  ).join(" / ");
-}
-
-function decode(value: string) {
-  return value.replace(/[·•∙]/g, ".").replace(/[−–—ㅡ]/g, "-")
-    .split(/\/|\s{3,}|[\r\n]/).map(word => word.trim()).filter(Boolean)
-    .map(word => word.split(/\s+/).map(code => signals.get(code) ?? "□").join(""))
-    .join(" ");
-}
+import { encode, decode } from "@/lib/morseText";
 
 function ConverterField({ label, value, example, onEdit }: {
   label: string;
