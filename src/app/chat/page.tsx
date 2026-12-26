@@ -12,6 +12,7 @@ import { MatchWait } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
 import { MorsePad, decode, symbols, useSignalAudio } from "../MorsePad";
+import { Button, Panel } from "@/components/ui";
 import "./chat.css";
 
 function read(code:string) {
@@ -183,14 +184,14 @@ export default function Chat() {
           {profile && <PlayerName nick={profile.nick} country={profile.country}/>}
           <p>{t("점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.")}</p>
           <p>{t("회원은 닉네임과 국기가 상대에게 표시됩니다. 비회원은 익명으로 참여합니다. 대화 종료 시 메시지가 삭제됩니다.")}</p>
-          <button className="wide primary" disabled={busy || !ready} onClick={()=>request("join",profile?"profile":"")}>{ended?t("새 상대 찾기"):t("대화 상대 찾기")}</button>
+          <Button variant="primary" size="wide" disabled={busy || !ready} onClick={()=>request("join",profile?"profile":"")}>{ended?t("새 상대 찾기"):t("대화 상대 찾기")}</Button>
         </>}
       </div>}
-      <div className="radio-panel chat-panel">
+      <Panel className="chat-panel" as="div">
         <ChatRoom key={state?.phase==="live" ? room : "preview"} state={state ?? standby} busy={busy} send={value=>request("send",value)}/>
       {error && <p role="alert">{t(error)}</p>}
       {localMode && <small>{t("로컬 연습 · 시크릿 창으로 접속해 함께 연습하세요.")}</small>}
-      </div>
+      </Panel>
     </article>
   </main>;
 }

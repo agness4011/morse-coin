@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { track } from "@/lib/analytics";
 import { logger } from "@sentry/nextjs";
 import type { Difficulty } from "@/lib/duel";
+import { Button } from "@/components/ui";
 
 function subscribe(onLoad:()=>void) {
   window.addEventListener("load",onLoad);
@@ -66,8 +67,8 @@ export function MatchWait({difficulty,busy,onLeave,children}:{difficulty?:Diffic
     {delayed ? <>
       <p>{t("계속 상대를 찾고 있어요. 연결 상태를 다시 확인하려면 새로고침해 주세요.")}</p>
       <div className="match-actions flex gap-2.5">
-        <button type="button" className="match-action primary" disabled={busy || refreshing} onClick={refresh}>{t("새로고침")}</button>
-        <button type="button" className="match-action" disabled={busy || refreshing} onClick={onLeave}>{t("나가기")}</button>
+        <Button type="button" variant="primary" size="match" disabled={busy || refreshing} onClick={refresh}>{t("새로고침")}</Button>
+        <Button type="button" size="match" disabled={busy || refreshing} onClick={onLeave}>{t("나가기")}</Button>
       </div>
       <MatchInvite/>
     </> : children}

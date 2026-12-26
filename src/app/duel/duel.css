@@ -60,8 +60,8 @@
 .word-progress b span { @apply block text-brass; line-height:1.25; font-size:16px; }
 .word-progress [data-current=true],.answer-slots [data-current=true] { @apply bg-ink text-paper; }
 .word-progress [data-current=true] span { @apply text-metal; }
-.word-progress [data-wrong=true] { background:#91351e; }
-.word-progress [data-wrong=true] span { color:white; }
+.word-progress [data-wrong=true] { background: var(--danger-duel); }
+.word-progress [data-wrong=true] span { color: var(--paper); }
 .duel .pad:has(:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .duel .pad:has(:nth-child(4)) button { @apply py-0 px-0.5; font-size:14px; }
 @media (max-height:540px) and (min-width:600px) {

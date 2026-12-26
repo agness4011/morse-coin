@@ -11,7 +11,7 @@
 .chat-panel .radio-row button[aria-pressed=true] { @apply text-metal; }
 .connected .conversation { height:clamp(168px,42svh,540px); }
 .conversation p { @apply text-paper; }
-.conversation > div { @apply flex flex-row-reverse items-center justify-between gap-3.5 py-4.5 px-0; border-top:1px solid #ffffff36; }
+.conversation > div { @apply flex flex-row-reverse items-center justify-between gap-3.5 py-4.5 px-0; border-top:1px solid var(--divider-invert); }
 .conversation > div > div { @apply min-w-0 wrap-anywhere; }
 .conversation .sample { @apply py-9 px-0; }
 .conversation button { @apply w-11.5 flex-none rounded-full; }
@@ -28,9 +28,9 @@
 .draft span:first-child { @apply whitespace-pre-wrap wrap-anywhere; }
 .draft span:last-child { @apply shrink-0; }
 .chat-panel .pad button { border-bottom-width:3px; }
-.chat-panel .pad button:first-child,.chat-panel .pad button:nth-child(2) { background:#eae6da; }
-.chat-panel .pad .primary { @apply bg-metal text-ink; border-color:#aa874c; }
-.chat-panel [role=alert] { color:#963820; }
+.chat-panel .pad button:first-child,.chat-panel .pad button:nth-child(2) { background: var(--paper-key); }
+.chat-panel .pad .primary { @apply bg-metal text-ink; border-color: var(--gold-send); }
+.chat-panel [role=alert] { color: var(--danger); }
 @media(max-width:820px) {
   .chat-layout { @apply block max-w-150 m-auto py-5.5 px-0; }
   .tuning { @apply mb-6; }

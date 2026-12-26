@@ -1,10 +1,10 @@
 @reference "./globals.css";
 
 .language button { @apply flex items-center gap-2 border-transparent py-0 px-2; font: 15px var(--font-text); }
-.language button svg:first-child { @apply rounded-xs; box-shadow: 0 0 0 1px #ffffff30; }
+.language button svg:first-child { @apply rounded-xs; box-shadow: 0 0 0 1px var(--hairline-strong); }
 .language-list { @apply absolute right-0 w-39 p-1.5 bg-paper rounded-xs; top: calc(100% + 6px); border: 1px solid var(--rule); }
 .language-list button { @apply w-full border-transparent bg-transparent; }
-.language-list button[aria-pressed=true] { color: #17201f; @apply bg-metal; }
+.language-list button[aria-pressed=true] { color: var(--on-metal-select); @apply bg-metal; }
 .language-list button:hover { @apply border-metal; }
 .site-header .language > button { @apply py-0 px-2; }
 .shared-coin > .language { align-self: flex-end; }

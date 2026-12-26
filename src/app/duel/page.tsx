@@ -13,6 +13,7 @@ import { Header } from "../Header";
 import { MatchWait } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
+import { Button } from "@/components/ui";
 
 
 const modes = [
@@ -177,7 +178,7 @@ export default function Duel() {
             <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}>
               <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
               {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
-              <button className="match-action" disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</button>
+              <Button size="match" disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</Button>
             </MatchWait>
           </> : <>
             <h1>{phase === "done" ? match?.won ? t("승리했어요!") : t("아쉽게 졌어요") :
@@ -197,7 +198,7 @@ export default function Duel() {
                 <input id="nick" required minLength={2} maxLength={12} value={nickname}
                   placeholder={t("한글, 영문, 숫자, 밑줄 2~12자")} onChange={e => setName(e.target.value)} />
               </>}
-              <button className="primary" disabled={busy || !match}>{phase==="done" ? t("다시 대결하기") : t("랜덤 대결 시작")}</button>
+              <Button variant="primary" disabled={busy || !match}>{phase==="done" ? t("다시 대결하기") : t("랜덤 대결 시작")}</Button>
             </form>
             <p>{profile ? t("누적 점수는 회원 계정에 저장돼요.") : t("익명 점수는 이 브라우저에 연결돼요. 회원가입하면 점수를 이어갈 수 있어요.")}</p>
           </>}

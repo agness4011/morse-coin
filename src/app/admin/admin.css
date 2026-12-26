@@ -10,8 +10,8 @@
 .ops-bar,.ops-bar>div,.ops-row,.ops-tabs {@apply flex items-center justify-between gap-2.5 flex-wrap;}
 .ops button {border:0;font-size:14px;@apply py-0 px-2.5 rounded-none;}
 .ops button:hover:enabled {@apply underline;}
-.ops-bar .ops-ok {color:#316344}
-.ops-bar .ops-warn,.ops [role=alert] {color:#a03922}
+.ops-bar .ops-ok {color: var(--ok)}
+.ops-bar .ops-warn,.ops [role=alert] {color: var(--danger-admin)}
 .ops-stats,.ops-grid {@apply grid;border-block-start:1px solid var(--ink);}
 .ops-stats {grid-template-columns:repeat(4,1fr);@apply py-6.5 px-0;}
 .ops-ga {border-top:1px solid;@apply pb-4;}
@@ -46,7 +46,7 @@
 .ops-members th {@apply font-medium text-muted;}
 .ops-members td:first-child {font-family:var(--mono)}
 .ops-meter {@apply mb-5.5;}
-.ops-meter>div+div {height:7px;@apply mt-2.5;background:#e4e0d5;}
+.ops-meter>div+div {height:7px;@apply mt-2.5;background: var(--track);}
 .ops-meter i {@apply block h-full;}
 .ops-grid small {@apply block mt-3;}
 .ops-note {@apply grid items-center gap-4 py-4 px-0;grid-template-columns:160px 1fr 105px;border-top:1px solid var(--rule);}
