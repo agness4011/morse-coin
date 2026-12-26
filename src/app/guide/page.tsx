@@ -44,6 +44,11 @@ function Glossary() {
       [code,...text].some(item=>normalize(item).includes(query))));
   return <>
     <div className="guide-search pb-2">
+      <svg aria-hidden="true" className="pointer-events-none absolute left-2 text-muted" width="18" height="18"
+        viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+        <circle cx="10" cy="10" r="7"/>
+        <path d="m15 15 6 6"/>
+      </svg>
       <input ref={searchInput} type="search" value={search} onChange={e=>{if(!search.trim() && e.target.value.trim()) track("guide_search");setSearch(e.target.value);}}
         aria-label={t("용어 검색")} placeholder={t("약어, 뜻 또는 모스부호 검색")} />
       {search && <button type="button" className="guide-clear" aria-label={t("검색어 지우기")}

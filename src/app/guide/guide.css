@@ -23,11 +23,12 @@
 .guide-menu span,.guide-search span,.term span,.guide time { font:500 13px var(--mono); @apply text-brass; }
 .guide-menu button[aria-pressed=true] { @apply text-ink border-ink font-semibold; }
 .guide-search,.region-select { @apply flex gap-3 items-center; }
+.guide-search { @apply relative; }
 .guide-search input::-webkit-search-cancel-button { @apply appearance-none hidden; }
 .guide-clear { @apply grid place-items-center h-11 p-0; flex:0 0 44px; border:0; }
 .guide-search input,.region-select select { @apply bg-paper py-3 px-0 text-inherit flex-1 min-w-0; font:500 20px var(--font-text); border:0; }
 .guide-search input {
-  @apply appearance-none py-2 px-3 min-h-11 font-normal rounded-none;
+  @apply appearance-none py-2 pl-9 pr-2 min-h-11 font-normal rounded-none;
   line-height:1.5;
   letter-spacing:.02em;
 }
