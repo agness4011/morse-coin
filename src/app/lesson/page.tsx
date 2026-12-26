@@ -136,13 +136,13 @@ export default function Lesson() {
   return (
     <main className="course">
       <Header/>
-      <div className="workbench">
+      <div className="workbench grid grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)] gap-[6%] py-[6vh]">
         <article>
           <div className="line">
             <h1>{t("모스부호 받아쓰기")}</h1>
             <button disabled={!loaded || running} onClick={() => {stop(); track("cw_settings_open"); dialog.current?.showModal();}}>{t("CW 설정")}</button>
           </div>
-          <div className="steps">
+          <div className="steps mt-4 grid grid-cols-[48px_1fr_48px] gap-2">
             <button aria-label={t("이전 레슨")} disabled={running || level===1} onClick={() => changeLevel(level-1)} />
             <select aria-label={t("레슨 선택")} disabled={!loaded || running} value={level} onChange={e => changeLevel(+e.target.value)}>
               {levels.map(n => <option key={n} value={n}>{t("레슨")} {n}　{n===1 ? "K M" : "+ "+order[n]}</option>)}
@@ -172,7 +172,7 @@ export default function Lesson() {
             {result && <div className="report" role="status">
               <h2>{t("정확도")} {result.score}{t("% · 오류")} {result.errors}{t("개")}</h2>
               <p>{t("위는 정답, 아래는 내 입력입니다. 빈칸은 ∅로 표시해요.")}</p>
-              <div className="pairs">{result.pairs.map(([a,b],i) =>
+              <div className="pairs flex flex-wrap gap-1">{result.pairs.map(([a,b],i) =>
                 <span key={i} className={a!==b ? "miss" : ""}>{a || "∅"}<br/>{b || "∅"}</span>)}</div>
               <p>{result.score<90 ? t("같은 레슨에서 90%에 도전해 보세요.") : level===40 ? t("마지막 레슨을 통과했어요!") : t("다음 레슨을 시작할 준비가 됐어요.")}</p>
               {result.score>=90 && level<40 && <button className="gold" onClick={() => changeLevel(level+1)}>{t("다음 레슨 →")}</button>}
@@ -183,7 +183,7 @@ export default function Lesson() {
         <aside>
           <h2>{t("이번 레슨의 문자")}</h2>
           <p>{t("금색은 새 문자예요. 눌러서 미리 들어보세요.")}</p>
-          <div className="pool">{Array.from(pool).map(char =>
+          <div className="pool mb-7 grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-1.5">{Array.from(pool).map(char =>
             <button disabled={running} className={current.includes(char) ? "new" : ""} key={char} onClick={() => play(char,true)}>
               {char}<span>{codes[char].replaceAll(".","•").replaceAll("-","−")}</span>
             </button>)}</div>

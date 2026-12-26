@@ -1,51 +1,47 @@
+@reference "./globals.css";
+
 .site-footer {
   width:min(96%,1640px);
-  margin:auto;
+  @apply m-auto flex items-center justify-between text-muted;
   padding:12px 0 calc(12px + env(safe-area-inset-bottom));
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
   gap:0 clamp(16px,2vw,40px);
   font-size:13px;
-  color:var(--muted);
 }
-.site-footer > small { font:13px var(--mono); white-space:nowrap; }
-.site-footer nav { justify-content:flex-start; flex-wrap:wrap; gap:0 clamp(14px,2vw,32px); }
-.site-footer a { color:inherit; }
-.site-footer nav a,.site-footer > a { display:flex;align-items:center;min-height:44px;text-decoration:none; }
-.site-footer nav a:first-child { font-weight:600; }
-.site-footer > a { gap:10px; }
+.site-footer > small { font:13px var(--mono); @apply whitespace-nowrap; }
+.site-footer nav { @apply justify-start flex-wrap; gap:0 clamp(14px,2vw,32px); }
+.site-footer a { @apply text-inherit; }
+.site-footer nav a,.site-footer > a { @apply flex items-center min-h-11 no-underline; }
+.site-footer nav a:first-child { @apply font-semibold; }
+.site-footer > a { @apply gap-2.5; }
 .site-footer > a span { font:12px var(--mono); }
 .site-footer > button { font:inherit; }
-.site-footer > button, .feedback-title button { padding:0; border:0; white-space:nowrap; }
-.site-footer > button:hover,.site-footer a:hover { color:var(--ink); }
+.site-footer > button, .feedback-title button { @apply p-0 whitespace-nowrap; border:0; }
+.site-footer > button:hover,.site-footer a:hover { @apply text-ink; }
 .feedback {
   width:min(480px,94vw);
   max-height:92dvh;
   padding:18px clamp(16px,4vw,28px) 26px;
-  background:var(--paper);
-  color:var(--ink);
+  @apply bg-paper text-ink;
   border:1px solid;
   overscroll-behavior:contain;
 }
 .feedback::backdrop { background:#18191580; }
-.feedback-title { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid; }
 .feedback-title h2 { margin:8px 0 16px; }
-.feedback-title button { width:44px; font-size:25px; }
-.feedback fieldset { display:flex; flex-wrap:wrap; gap:4px 20px; padding:0; margin:10px 0; border:0; min-width:0; }
-.feedback label { display:flex; align-items:center; gap:7px; min-height:44px; cursor:pointer; }
-.feedback input { margin:0; accent-color:var(--ink); }
-.feedback textarea { width:100%; resize:vertical; background:transparent; padding:12px; color:inherit; border:1px solid var(--rule); font:16px/1.6 var(--font-text); }
-.feedback-count { font:12px var(--mono); color:var(--muted); text-align:right; }
+.feedback-title button { @apply w-11; font-size:25px; }
+.feedback fieldset { @apply flex flex-wrap p-0 my-2.5 mx-0 min-w-0; gap:4px 20px; border:0; }
+.feedback label { @apply flex items-center min-h-11 cursor-pointer; gap:7px; }
+.feedback input { @apply m-0; accent-color:var(--ink); }
+.feedback textarea { @apply w-full bg-transparent p-3 text-inherit; resize:vertical; border:1px solid var(--rule); font:16px/1.6 var(--font-text); }
+.feedback-count { font:12px var(--mono); @apply text-muted text-right; }
 .feedback p { font-size:14px; }
 .feedback [role=alert] { color:#973723; }
-.feedback .primary { width:100%; }
+.feedback .primary { @apply w-full; }
 @media (max-width:1100px) {
-  .site-footer > a span { display:none; }
+  .site-footer > a span { @apply hidden; }
 }
 @media (max-width:850px) {
-  .site-footer { width:calc(100% - 32px);font-size:12px;display:grid;grid-template-columns:1fr auto; }
+  .site-footer { width:calc(100% - 32px);font-size:12px;@apply grid;grid-template-columns:1fr auto; }
   .site-footer > small,.site-footer nav { grid-column:1/-1; }
-  .site-footer nav { justify-content:space-between; }
-  .site-footer > small { padding-bottom:6px; }
+  .site-footer nav { @apply justify-between; }
+  .site-footer > small { @apply pb-1.5; }
 }

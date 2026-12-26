@@ -23,7 +23,7 @@ export function Legal({title,sections}:{title:string;sections:Section[]}) {
           </Link>}
         </div>
       </section>)}
-      <div className="legal-links">
+      <div className="legal-links flex flex-wrap justify-end gap-x-8">
         {title==="라이선스" && <a href="/third-party-notices.txt" target="_blank" rel="noreferrer">
           {["저작권 및 라이선스 고지 보기","View copyright and license notices","著作権・ライセンス表記を見る","查看版权及许可声明"][lang]} ↗
         </a>}

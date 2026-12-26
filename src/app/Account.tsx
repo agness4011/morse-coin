@@ -98,7 +98,7 @@ export function Account() {
       {profile ? t("내 기록") : t("로그인")}
     </button>
     <dialog className="account-box" ref={dialog} aria-label={t("회원 계정")} onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
-      <div className="account-top">
+      <div className="account-top flex items-center justify-between gap-2">
         <h2>{profile ? profile.nick : signup ? t("회원가입") : t("로그인")}</h2>
         <button disabled={busy} aria-label={t("닫기")} onClick={()=>dialog.current?.close()}>×</button>
       </div>

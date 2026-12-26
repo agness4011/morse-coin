@@ -1,72 +1,70 @@
+@reference "../globals.css";
+
 @media (max-width:480px) {
   .duel .match-search h1 { font-size:clamp(22px,6.8vw,31px); }
 }
-.arena { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 7%; padding: 7vh 0; align-items: start; overflow-wrap: anywhere; }
-.duel article { padding: 24px 0; }
-.duel aside { padding: 16px 0; }
-.duel h2 { margin: 10px 0; font-size: 21px; }
-.duel button { padding: 0 16px; }
+.duel article { @apply py-6 px-0; }
+.duel aside { @apply py-4 px-0; }
+.duel h2 { @apply my-2.5 mx-0; font-size: 21px; }
+.duel button { @apply py-0 px-4; }
 .duel header > button { border: 0; }
-.duel button:disabled { cursor: default; opacity: .5; }
-.duel form { display: grid; gap: 12px; margin: 36px 0 24px; }
-.duel input { padding: 16px; border-radius: 2px; background: transparent; border: 1px solid var(--rule); color: inherit; font: inherit; min-width: 0; }
-.duel .primary {  min-height: 54px; }
-.rank, .scores { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; overflow-wrap: anywhere; }
-.scores { margin-top: 16px; gap: 12px; }
+.duel button:disabled { @apply cursor-default; opacity: .5; }
+.duel form { @apply grid gap-3; margin: 36px 0 24px; }
+.duel input { @apply p-4 rounded-xs bg-transparent text-inherit min-w-0; border: 1px solid var(--rule); font: inherit; }
+.duel .primary {  @apply min-h-13.5; }
+.rank, .scores { @apply flex items-center justify-between py-3 px-0 wrap-anywhere; }
+.scores { @apply mt-4 gap-3; }
 .scores b { font-size: 24px; }
-.scores > span { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.scores > span { @apply flex items-center gap-2 flex-1 min-w-0; }
 .scores > span:last-child { justify-content: end; }
-.scores span span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.duel aside b { flex-shrink: 0; font-size: 18px; }
-.rank { gap: 10px; border-top: 1px solid var(--rule); }
-.prompt { display: grid; place-content: center; text-align: center; min-height: 200px; color: var(--muted); }
-.prompt h1 { font: 600 90px var(--display); color: var(--ink); margin: 0; }
-.duel .pad { display:grid; gap:8px; grid-template-columns: repeat(3,1fr); }
-.duel .player { margin: 12px 0; }
+.scores span span { @apply overflow-hidden text-ellipsis whitespace-nowrap; }
+.duel aside b { @apply shrink-0; font-size: 18px; }
+.rank { @apply gap-2.5; border-top: 1px solid var(--rule); }
+.prompt { @apply grid place-content-center text-center min-h-50 text-muted; }
+.prompt h1 { font: 600 90px var(--display); @apply text-ink m-0; }
+.duel .pad { @apply grid gap-2; grid-template-columns: repeat(3,1fr); }
+.duel .player { @apply my-3 mx-0; }
 .duel .player b { font-size: 26px; }
 @media (max-width: 820px), (max-height: 540px) {
-  .arena { grid-template-columns: 100%; gap: 16px; padding: 10px 0 calc(32px + env(safe-area-inset-bottom)); max-width: 540px; margin: auto; }
-  .duel button { padding: 0 8px; }
-  .duel article { padding: 12px 0; }
-  .duel form { margin: 20px 0 16px; gap: 8px; }
+  .arena { grid-template-columns: 100%; @apply gap-4 max-w-135 m-auto; padding: 10px 0 calc(32px + env(safe-area-inset-bottom)); }
+  .duel button { @apply py-0 px-2; }
+  .duel article { @apply py-3 px-0; }
+  .duel form { margin: 20px 0 16px; @apply gap-2; }
   .duel p { font-size: 14px; line-height: 1.55; word-break: keep-all; }
-  .duel article.live { padding: 0; }
-  .live > small { display: none; }
-  .scores { margin: 0; gap: 8px; padding: 4px 0; }
+  .duel article.live { @apply p-0; }
+  .live > small { @apply hidden; }
+  .scores { @apply m-0 gap-2 py-1 px-0; }
   .prompt { min-height: clamp(140px, 26svh, 200px); font-size: 14px; }
   .prompt h1 { font-size: clamp(64px, 11svh, 88px); }
-  .duel .player { margin: 8px 0; padding: 6px 10px; }
-  .duel .pad button { min-height: 58px; font-size: 18px; }
-  .duel .pad .primary { min-height: 58px; }
-  .live [role=status] { margin: 8px 0 0; min-height: 22px; }
+  .duel .player { @apply my-2 mx-0 py-1.5 px-2.5; }
+  .duel .pad button { @apply min-h-14.5; font-size: 18px; }
+  .duel .pad .primary { @apply min-h-14.5; }
+  .live [role=status] { margin: 8px 0 0; @apply min-h-5.5; }
 }
 @media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
-  .arena { max-width: 880px; }
-  .live { display: grid; grid-template-columns: 40% minmax(0, 1fr); column-gap: 20px; align-items: center; }
+  .arena { @apply max-w-220; }
+  .live { @apply grid items-center; grid-template-columns: 40% minmax(0, 1fr); column-gap: 20px; }
   .scores { grid-column: 1 / -1; }
   .prompt { grid-row: 2 / 4; }
   .live [role=status] { grid-column: 2; }
 }
-
-.difficulty { display:grid; grid-template-columns:repeat(3,1fr); margin-top:26px; }
-.duel .difficulty button { padding:6px 3px; border-radius:0; font-size:clamp(13px,1.3vw,16px); }
+.duel .difficulty button { padding:6px 3px; @apply rounded-none; font-size:clamp(13px,1.3vw,16px); }
 .difficulty button + button { border-left:0; }
-.prompt.hard h1 { margin:14px auto; max-width:28em; font-size:clamp(18px,2vw,28px); line-height:1.45; word-break:keep-all; }
-.prompt.medium,.prompt.hard { padding:14px 0; gap:6px; }
-.word-progress > div,.answer-slots { display:flex; justify-content:center; align-items:center; gap:5px; margin:8px 0; }
-.word-progress > div > span { width:4em; text-align:left; font-size:13px; }
+.prompt.hard h1 { @apply my-3.5 mx-auto; max-width:28em; font-size:clamp(18px,2vw,28px); line-height:1.45; word-break:keep-all; }
+.prompt.medium,.prompt.hard { @apply py-3.5 px-0 gap-1.5; }
+.word-progress > div,.answer-slots { @apply flex justify-center items-center my-2 mx-0; gap:5px; }
+.word-progress > div > span { width:4em; @apply text-left; font-size:13px; }
 .word-progress b,.answer-slots b {
-  width:clamp(24px,7vw,44px); text-align:center; font-size:clamp(18px,4vw,26px);
-  color:var(--ink); border-bottom:1px solid var(--rule);
+  width:clamp(24px,7vw,44px); @apply text-center text-ink; font-size:clamp(18px,4vw,26px); border-bottom:1px solid var(--rule);
 }
-.word-progress b span { display:block; color:var(--brass); line-height:1.25; font-size:16px; }
-.word-progress [data-current=true],.answer-slots [data-current=true] { background:var(--ink); color:var(--paper); }
-.word-progress [data-current=true] span { color:var(--metal); }
+.word-progress b span { @apply block text-brass; line-height:1.25; font-size:16px; }
+.word-progress [data-current=true],.answer-slots [data-current=true] { @apply bg-ink text-paper; }
+.word-progress [data-current=true] span { @apply text-metal; }
 .word-progress [data-wrong=true] { background:#91351e; }
 .word-progress [data-wrong=true] span { color:white; }
 .duel .pad:has(:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.duel .pad:has(:nth-child(4)) button { padding:0 2px; font-size:14px; }
+.duel .pad:has(:nth-child(4)) button { @apply py-0 px-0.5; font-size:14px; }
 @media (max-height:540px) and (min-width:600px) {
-  .prompt .word-progress b,.answer-slots b { width:22px; }
+  .prompt .word-progress b,.answer-slots b { @apply w-5.5; }
   .prompt .word-progress > div > span { width:3em; }
 }

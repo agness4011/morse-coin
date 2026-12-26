@@ -81,7 +81,7 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
       {!preview && (partner ? <PlayerName {...partner}/> : <small>{t("1:1 연결됨")}</small>)}
       <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>{t("해독")} {translate?t("켜짐"):t("꺼짐")}</button>
     </div>
-    <div className="conversation" ref={log} role="log" aria-label={t("모스 대화")}>
+    <div className="conversation overflow-y-auto px-5.5 font-mono text-[18px] font-medium" ref={log} role="log" aria-label={t("모스 대화")}>
       {preview && <div className="sample" data-active={playing==="sample"}>
         <button onClick={()=>monitor("CQ","sample")} aria-label={t("메시지 신호음 듣기")}>▶</button>
         <div><small>RX　/　{t("미리 듣기")}</small><Signal code="-.-. --.-"/>{translate && "CQ"}</div>
@@ -172,7 +172,9 @@ export default function Chat() {
     {room ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={()=>request("leave")}>
       {state?.phase==="waiting"?t("매칭 취소"):t("대화 종료")}
     </button></header> : <Header/>}
-    <article className={state?.phase==="live"?"chat-layout connected":"chat-layout"}>
+    <article className={state?.phase==="live"
+      ? "chat-layout connected block py-[4vh]"
+      : "chat-layout grid grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] items-start gap-[9%] px-[3%] py-[clamp(36px,11svh,144px)]"}>
       {state?.phase!=="live" && <div className="tuning">
         {state?.phase==="waiting" ? <MatchWait key={room} busy={busy} onLeave={()=>request("leave")}>
           <p>{t("다른 사람이 참여하면 바로 대화가 시작됩니다.")}</p>

@@ -26,6 +26,7 @@ export const translations: Record<string, [string, string, string]> = {
   "국가별 개설 안내": ["Licensing by country","国別の開局手続き","各国设台指南"],
   "무선통신의 역사": ["Radio history","無線通信の歴史","无线电历史"],
   "용어 검색": ["Search terms","用語検索","搜索术语"],
+  "검색어 지우기": ["Clear search","検索語を消去","清空搜索内容"],
   "약어, 뜻 또는 모스부호 검색": ["Search terms or Morse","略語・意味・符号で検索","搜索缩写、含义或电码"],
   "전체": ["All","すべて","全部"],
   "교신 약어": ["On air","交信略語","通信缩写"],

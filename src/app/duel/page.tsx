@@ -146,7 +146,7 @@ export default function Duel() {
   return (
     <main className="duel">
       {active ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={() => send("leave")}>{t("나가기")}</button></header> : <Header/>}
-      <div className="arena">
+      <div className="arena grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-[7%] py-[7vh] wrap-anywhere">
         <article className={phase === "live" ? "live" : undefined}>
           {match && phase === "live" ? <>
             <div className="scores">
@@ -185,7 +185,7 @@ export default function Duel() {
             {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent)}　{match.solution}</h2>}
             {match?.phase==="done" && match.difficulty==="medium" && match.solution &&
               <WordProgress match={match} word={match.solution}/>}
-            <div className="difficulty" role="group" aria-label={t("난이도")}>
+            <div className="difficulty mt-[26px] grid grid-cols-3" role="group" aria-label={t("난이도")}>
               {modes.map(m=><button key={m.id} disabled={busy} aria-pressed={difficulty===m.id}
                 onClick={()=>{setDifficulty(m.id);setMessage("");}}>{t(m.label)}</button>)}
             </div>

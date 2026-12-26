@@ -67,7 +67,7 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
     window.addEventListener("keydown",handle);
     return ()=>window.removeEventListener("keydown",handle);
   });
-  return <div className="signal-pad">
+  return <div className="signal-pad contents">
     <div className="player">
       <b aria-live="polite">{symbols(input) || "· · · ·"}</b>
       {reveal && input && <span>{decode(input) ?? "?"}</span>}

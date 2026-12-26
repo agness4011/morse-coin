@@ -67,7 +67,7 @@ export function Feedback() {
     }}>{t("의견 남기기")} ↗</button>
     <dialog ref={dialog} className="feedback" aria-labelledby="feedback-title"
       onCancel={e=>{if(busy) e.preventDefault();}}>
-      <div className="feedback-title">
+      <div className="feedback-title flex items-center justify-between border-b border-solid border-x-0 border-t-0">
         <h2 id="feedback-title">{t("의견 남기기")}</h2>
         <button disabled={busy} aria-label={t("닫기")} onClick={()=>dialog.current?.close()}>×</button>
       </div>

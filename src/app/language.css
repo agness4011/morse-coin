@@ -1,28 +1,28 @@
-.language { position: relative; z-index: 5; }
-.language button { display: flex; align-items: center; gap: 8px; border-color: transparent; padding: 0 8px; font: 15px var(--font-text); }
-.language button svg:first-child { border-radius: 2px; box-shadow: 0 0 0 1px #ffffff30; }
-.language-list { position: absolute; top: calc(100% + 6px); right: 0; width: 156px; padding: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; }
-.language-list button { width: 100%; border-color: transparent; background: transparent; }
-.language-list button[aria-pressed=true] { color: #17201f; background: var(--metal); }
-.language-list button:hover { border-color: var(--metal); }
-.site-header .header-tools { display: flex; align-items: center; gap: 8px; }
-.site-header .language > button { padding:0 8px; }
+@reference "./globals.css";
+
+.language button { @apply flex items-center gap-2 border-transparent py-0 px-2; font: 15px var(--font-text); }
+.language button svg:first-child { @apply rounded-xs; box-shadow: 0 0 0 1px #ffffff30; }
+.language-list { @apply absolute right-0 w-39 p-1.5 bg-paper rounded-xs; top: calc(100% + 6px); border: 1px solid var(--rule); }
+.language-list button { @apply w-full border-transparent bg-transparent; }
+.language-list button[aria-pressed=true] { color: #17201f; @apply bg-metal; }
+.language-list button:hover { @apply border-metal; }
+.site-header .language > button { @apply py-0 px-2; }
 .shared-coin > .language { align-self: flex-end; }
 @media (max-width: 1100px) {
-  .site-header { flex-wrap: wrap; }
-  .site-header nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; }
+  .site-header { @apply flex-wrap; }
+  .site-header nav { order: 3; @apply w-full justify-between gap-1; }
 }
 @media (max-width: 580px) {
-  .site-header nav { overflow-x:auto; }
-  .site-header nav a { flex:none; white-space:nowrap; }
+  .site-header nav { @apply overflow-x-auto; }
+  .site-header nav a { @apply flex-none whitespace-nowrap; }
 }
 @media (max-width: 480px) {
-  .site-header .header-tools { gap: 4px; }
-  .site-header .language > button { padding: 0 4px; gap: 4px; }
+  .site-header .header-tools { @apply gap-1; }
+  .site-header .language > button { @apply py-0 px-1 gap-1; }
   .site-header nav a { font-size: clamp(12px, 3.25vw, 14px); }
   .site-header { row-gap: 4px; }
-  .course .line > button { flex-shrink: 0; }
-  .course .listen > .line:first-child button { flex-shrink: 1; }
+  .course .line > button { @apply shrink-0; }
+  .course .listen > .line:first-child button { @apply shrink; }
   .language-list { right: -40px; }
-  .shared-coin .language-list { right: 0; }
+  .shared-coin .language-list { @apply right-0; }
 }

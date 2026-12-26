@@ -84,7 +84,7 @@ function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onS
     };
   },[token,onSample]);
   const selected=segment==="all"?counts:counts?.[segment];
-  return <section className="ops-live" aria-label="실시간 접속 현황">
+  return <section className="ops-live grid grid-cols-[2fr_3fr] items-center gap-[4vw] border-t border-solid border-b-0 border-x-0 pt-[22px] pb-7" aria-label="실시간 접속 현황">
     <div>
       <div className="ops-bar"><h2>Live visitors</h2><small>5초 갱신</small></div>
       <div className="ops-live-totals">
@@ -252,7 +252,7 @@ export default function Dashboard(){
   const incidents=monitors?.flatMap(m=>m.incidents.map(i=>({...i,name:m.name}))).sort((a,b)=>b.time-a.time);
   return <main className="ops">
     <header><Link href="/">Morse Coin</Link><span>Operations / 01</span>{key && <button onClick={logout}>잠금</button>}</header>
-    {!key ? <form className="ops-login" onSubmit={e=>{
+    {!key ? <form className="ops-login mx-auto my-[12vh] grid max-w-[430px] gap-4" onSubmit={e=>{
       e.preventDefault();setError("");setKey(String(new FormData(e.currentTarget).get("key")).trim());e.currentTarget.reset();
     }}>
       <h1>Operations</h1><label htmlFor="admin-key">관리자 키</label>

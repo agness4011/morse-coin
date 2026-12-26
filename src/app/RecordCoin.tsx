@@ -53,7 +53,7 @@ export function RecordCoin({learned, downloadable=false}:{learned:string; downlo
 
   if (!downloadable) return coin;
   return <>
-    <div className="coin-preview">
+    <div className="coin-preview relative">
       {coin}
       <button type="button" className="coin-save" onClick={save} aria-label={t("동전 이미지 저장")} title={t("동전 이미지 저장")}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

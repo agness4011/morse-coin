@@ -34,7 +34,7 @@ const glyphs = [
 ] as const;
 
 function Wordmark({play,active}:{play:(key:string,index:number)=>void;active:number|null}) {
-  return <div className="wordmark" role="group" aria-label="Morse Coin">
+  return <div className="wordmark relative aspect-[884/104] mt-[1.8vw]" role="group" aria-label="Morse Coin">
     {glyphs.map(([letter,left,right,draw],index)=>
       <button key={left} aria-label={letter+" "+letters[letter].code} data-playing={active===index}
         style={{left:left/884*100+"%",width:(right-left)/884*100+"%",animationDelay:`${120+index*75}ms`}}
@@ -77,7 +77,7 @@ export default function Home() {
       <Wordmark play={play} active={playing ? activeGlyph : null}/>
       <section className="receiver">
         <figure>
-          <div className="stage" data-colored={colored}>
+          <div className="stage relative mx-auto aspect-square w-[min(100%,max(480px,100svh_-_22vw_-_48px))]" data-colored={colored}>
             <Coin selected={selected} learned={learned} play={key=>play(key,null,"coin")} activate={()=>setColored(true)}/>
         </div>
         <figcaption>⟷　{t("드래그하여 회전")}</figcaption>

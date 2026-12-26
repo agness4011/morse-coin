@@ -24,6 +24,7 @@ const normalize=(value:string)=>value.toUpperCase().replace(/[·•]/g,".").repl
 function Glossary() {
   const {t,read}=useGuide();
   const [search,setSearch]=useState("");
+  const searchInput=useRef<HTMLInputElement>(null);
   const [filter,setFilter]=useState("all");
   const [playing,setPlaying]=useState("");
   const sound=useSignalAudio();
@@ -42,12 +43,18 @@ function Glossary() {
     (/^[.-]+$/.test(query) ? normalize(morse)===query :
       [code,...text].some(item=>normalize(item).includes(query))));
   return <>
-    <div className="guide-search">
-      <input type="search" value={search} onChange={e=>{if(!search.trim() && e.target.value.trim()) track("guide_search");setSearch(e.target.value);}}
+    <div className="guide-search pb-2">
+      <input ref={searchInput} type="search" value={search} onChange={e=>{if(!search.trim() && e.target.value.trim()) track("guide_search");setSearch(e.target.value);}}
         aria-label={t("용어 검색")} placeholder={t("약어, 뜻 또는 모스부호 검색")} />
+      {search && <button type="button" className="guide-clear" aria-label={t("검색어 지우기")}
+        onClick={()=>{setSearch("");searchInput.current?.focus();}}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M5 5l14 14M19 5L5 19"/>
+        </svg>
+      </button>}
       <span role="status">{results.length} / {terms.length}</span>
     </div>
-    <div className="guide-filter">
+    <div className="guide-filter mt-1.5 mb-4">
       {filters.map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{t(label)}</button>)}
     </div>
     {!results.length && <p>{t("검색 결과가 없습니다.")}</p>}
@@ -57,7 +64,7 @@ function Glossary() {
       <button onClick={()=>listen(code)} aria-label={code+" "+t(playing===code?"정지":"미리 듣기")}
         aria-pressed={playing===code}>{playing===code?"■":"▶"}</button>
     </div>)}
-    <div className="guide-links">
+    <div className="guide-links mt-3.5 mb-8">
       <a href="https://www.itu.int/rec/R-REC-M.1677/en">ITU · Morse ↗</a>
       <a href="https://www2.arrl.org/files/file/Get%20on%20the%20Air/Comm%20w%20Other%20Hams-Q%20Signals.pdf">ARRL · Q Signals ↗</a>
       <a href="https://www.itu.int/rec/R-REC-V.431/en">ITU · Bands ↗</a>
@@ -85,11 +92,11 @@ function StationGuide() {
     <div className="guide-step">
       <small>02</small><div><h2>{t("무선국 개설")}</h2><p>{read(station.open)}</p></div>
     </div>
-    <div className="guide-links">
+    <div className="guide-links mt-3.5 mb-8">
       {station.links.map(([name,url])=><a key={url} href={url}>{name} ↗</a>)}
     </div>
     <h2>{t("다른 국가 찾기")}</h2>
-    <div className="guide-links">
+    <div className="guide-links mt-3.5 mb-8">
       <a href="https://www.itu.int/hub/membership/our-members/directory/?myitu-members-states=true&request=countries">{t("ITU 회원국")} ↗</a>
       <a href="https://www.iaru.org/reference/member-societies/">{t("IARU 각국 연맹")} ↗</a>
     </div>
@@ -112,7 +119,7 @@ export default function Guide() {
   const [section,setSection]=useState(0);
   return <main>
     <Header/>
-    <div className="guide">
+    <div className="guide grid grid-cols-[minmax(230px,1fr)_minmax(0,2fr)] gap-[8%] py-[6vh]">
       <div>
         <h1>{t("무선통신 가이드")}</h1>
         <div className="guide-menu">

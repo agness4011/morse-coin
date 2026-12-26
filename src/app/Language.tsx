@@ -86,7 +86,7 @@ export function LanguageMenu() {
     return ()=>document.removeEventListener("pointerdown",close);
   },[open]);
 
-  return <div className="language" ref={root} onBlur={e=>{
+  return <div className="language relative z-5" ref={root} onBlur={e=>{
     if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
   }} onKeyDown={e=>{
     if (e.key==="Escape") { setOpen(false); toggle.current?.focus(); }

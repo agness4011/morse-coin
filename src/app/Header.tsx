@@ -25,6 +25,6 @@ export function Header() {
     <nav aria-label={t("주 메뉴")}>{pages.map(([href,title])=>
       <Link key={href} href={href} aria-current={href===path?"page":undefined}>{t(title)}</Link>
     )}</nav>
-    <div className="header-tools"><LanguageMenu/><Account/></div>
+    <div className="header-tools flex items-center gap-2"><LanguageMenu/><Account/></div>
   </header>;
 }

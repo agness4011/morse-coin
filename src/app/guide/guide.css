@@ -1,47 +1,55 @@
-.guide { display:grid; grid-template-columns: minmax(230px,1fr) minmax(0,2fr); gap:8%; padding:6vh 0; }
-.guide > div { align-self:start; position:sticky; top:30px; }
+@reference "../globals.css";
+
+.guide > div { align-self:start; @apply sticky top-7.5; }
 .guide h1 { margin:0 0 36px; font-size:clamp(30px,3vw,48px); word-break:keep-all; }
-.guide h2 { margin:0; font-size:22px; }
-.guide a { color:var(--brass); text-underline-offset:4px; font-size:14px; }
-.guide p { margin:10px 0; }
+.guide h2 { @apply m-0; font-size:22px; }
+.guide a { @apply text-brass; text-underline-offset:4px; font-size:14px; }
+.guide p { @apply my-2.5 mx-0; }
 .guide-menu button,.guide-filter button {
-  color:var(--muted); background:transparent; border:0; padding:0; border-radius:0;
+  @apply text-muted bg-transparent p-0 rounded-none; border:0;
 }
-.guide-menu button { display:flex; gap:20px; width:100%; align-items:center; text-align:left; border-top:1px solid var(--rule); min-height:60px; font-size:17px; }
-.guide-menu span,.guide-search span,.term span,.guide time { font:500 13px var(--mono); color:var(--brass); }
-.guide-menu button[aria-pressed=true],.guide-filter button[aria-pressed=true] { color:var(--ink); border-color:var(--ink); font-weight:600; }
-.guide-search,.region-select { display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--ink); }
-.guide-search input,.region-select select { background:var(--paper); font:500 20px var(--font-text); padding:12px 0; border:0; color:inherit; flex:1; min-width:0; }
-.guide-filter,.guide-links { display:flex; flex-wrap:wrap; gap:0 22px; }
-.guide-filter { margin:6px 0 16px; }
+.guide-menu button { @apply flex gap-5 w-full items-center text-left min-h-15; border-top:1px solid var(--rule); font-size:17px; }
+.guide-menu span,.guide-search span,.term span,.guide time { font:500 13px var(--mono); @apply text-brass; }
+.guide-menu button[aria-pressed=true],.guide-filter button[aria-pressed=true] { @apply text-ink border-ink font-semibold; }
+.guide-search,.region-select { @apply flex gap-3 items-center; }
+.guide-search input::-webkit-search-cancel-button { @apply appearance-none hidden; }
+.guide-clear { @apply grid place-items-center h-11 p-0; flex:0 0 44px; border:0; }
+.guide-search input,.region-select select { @apply bg-paper py-3 px-0 text-inherit flex-1 min-w-0; font:500 20px var(--font-text); border:0; }
+.guide-search input {
+  @apply appearance-none py-2 px-3 min-h-11 font-normal rounded-none;
+  line-height:1.5;
+  letter-spacing:.02em;
+}
+.guide-search input:focus, .guide-clear:focus-visible { outline:1px solid var(--brass); outline-offset:-1px; }
+.guide-search span { @apply whitespace-nowrap; }
+.guide-filter,.guide-links { @apply flex flex-wrap; gap:0 22px; }
 .guide-filter button[aria-pressed=true] { box-shadow:inset 0 -2px; }
-.term,.guide-step { display:grid; border-top:1px solid var(--rule); gap:18px; }
-.term { grid-template-columns:minmax(150px,28%) 1fr 44px; padding:18px 0; align-items:center; }
+.term,.guide-step { @apply grid gap-4.5; border-top:1px solid var(--rule); }
+.term { grid-template-columns:minmax(150px,28%) 1fr 44px; @apply py-4.5 px-0 items-center; }
 .term h2 { font:600 26px var(--display); }
-.term span { font-size:16px; white-space:pre; }
-.term button { border-radius:50%; }
-.term p { color:var(--ink); }
-.guide-step { grid-template-columns: 15% 1fr; padding:24px 0; }
+.term span { font-size:16px; @apply whitespace-pre; }
+.term button { @apply rounded-full; }
+.term p { @apply text-ink; }
+.guide-step { grid-template-columns: 15% 1fr; @apply py-6 px-0; }
 .guide-step small,.guide time { font-size:clamp(17px,2vw,26px); }
-.guide-step strong { display:block; margin-top:18px; font-weight:500; }
-.guide-links { margin:14px 0 32px; }
+.guide-step strong { @apply block mt-4.5 font-medium; }
 .guide-links a { line-height:40px; }
-.region-select { font-size:22px; margin-bottom:20px; }
-.region-select + p { margin-bottom:24px; font-size:14px; }
+.region-select { font-size:22px; @apply mb-5; border-bottom:1px solid var(--ink); }
+.region-select + p { @apply mb-6; font-size:14px; }
 @media (max-width:900px) {
-  .guide { display:block; max-width:680px; margin:auto; padding:26px 0; }
-  .guide > div { position:static; }
+  .guide { @apply block max-w-170 m-auto py-6.5 px-0; }
+  .guide > div { @apply static; }
   .guide h1 { margin:0 0 18px; }
-  .guide-menu { display:flex; gap:14px; margin-bottom:18px; }
-  .guide-menu button { flex:1; flex-direction:column; align-items:flex-start; padding:10px 0; gap:5px; font-size:14px; word-break:keep-all; }
+  .guide-menu { @apply flex gap-3.5 mb-4.5; }
+  .guide-menu button { @apply flex-1 flex-col items-start py-2.5 px-0; gap:5px; font-size:14px; word-break:keep-all; }
   .guide-search input { font-size:16px; }
 }
 @media (max-width:580px) {
-  .term { grid-template-columns:1fr 44px; gap:8px; padding:14px 0; }
-  .term p { grid-row:2; grid-column:1/-1; margin:0; }
+  .term { grid-template-columns:1fr 44px; @apply gap-2 py-3.5 px-0; }
+  .term p { grid-row:2; grid-column:1/-1; @apply m-0; }
   .term button { grid-column:2; grid-row:1; }
   .guide-filter { gap:0 14px; }
   .guide-filter button { font-size:13px; }
-  .guide-step { padding:18px 0; gap:14px; }
+  .guide-step { @apply py-4.5 px-0 gap-3.5; }
   .guide h2 { font-size:19px; }
 }
