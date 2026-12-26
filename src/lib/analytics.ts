@@ -19,7 +19,7 @@ type Events = {
   coin_click:{letter:string;control:"wordmark"|"coin"|"alphabet"|"next"|"previous"|"replay"};
   lesson_start:{lesson_level:number;wpm:number};
   lesson_submit:{lesson_level:number;wpm:number;accuracy:number};
-  practice_start:{practice_mode:"random"|"review"|"retry"};
+  practice_start:{practice_mode:"random"|"review"|"retry"|"abbreviation"};
   practice_complete:{accuracy:number};
   duel_start:Mode;
   duel_match:Mode;

@@ -1,0 +1,61 @@
+.code {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font: 500 min(24vw, 24svh, 220px)/1 var(--display);
+  letter-spacing: 0;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 1.12em;
+}
+
+.slot > span {
+  grid-area: 1 / 1;
+}
+
+.signal {
+  font: 500 .32em/1 var(--mono);
+  transform: translateY(-.15em);
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal, .digit, .slot::after {
+    animation: type 0s backwards;
+    animation-delay: inherit;
+  }
+
+  .signal {
+    animation-name: transmit;
+  }
+
+  .slot::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: .018em;
+    height: .74em;
+    background: var(--brass);
+    animation-name: cursor;
+    animation-duration: 360ms;
+    animation-fill-mode: none;
+    opacity: 0;
+  }
+}
+
+@keyframes type {
+  from, to { visibility: hidden; }
+}
+
+@keyframes transmit {
+  from, to { visibility: visible; }
+}
+
+@keyframes cursor {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

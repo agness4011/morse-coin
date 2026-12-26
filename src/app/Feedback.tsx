@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
 import { Button, Dialog } from "@/components/ui";
+import { Updates } from "./Updates";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
@@ -55,7 +56,10 @@ export function Feedback() {
 
   if (path==="/admin") return null;
   return <footer className="site-footer">
-    <small>© {year} Morse Coin</small>
+    <div className="footer-brand">
+      <small>© {year} Morse Coin</small>
+      <Updates contact={contact} />
+    </div>
     <nav aria-label={t("서비스 안내")}>
       <Link href="/privacy">{t("개인정보처리방침")}</Link>
       <Link href="/terms">{t("이용약관")}</Link>
