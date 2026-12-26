@@ -2,6 +2,20 @@
 
 [Back to the README](../README.md)
 
+## Storybook and pull requests
+
+Use Node.js 22.12 or newer within the 22.x line and pnpm 10.34.3. Run `pnpm install --frozen-lockfile`, then `pnpm storybook` to open [Storybook](http://localhost:6006). Run `pnpm build-storybook` for a static build. Keep fixtures in `src/stories` independent of real accounts, network requests and wall-clock dates.
+
+Pull requests into `main` and pushes to `main` run two workflows. CI runs lint, TypeScript, database tests and the Next.js build. Storybook builds separately, including on fork PRs.
+
+1. Connect `agness4011/morse-coin` to [Chromatic](https://www.chromatic.com/start). Save the project token as `CHROMATIC_PROJECT_TOKEN` in [GitHub Actions secrets](https://github.com/agness4011/morse-coin/settings/secrets/actions). Never put it in client variables. Fork PRs and runs without a token build locally without uploading.
+2. Run **Storybook and Chromatic** on `main` to establish the baseline. Review desktop and mobile changes in Chromatic. For local publication, set the token in your shell and run `pnpm build-storybook` followed by `pnpm chromatic`.
+3. Grant the [CodeRabbit GitHub App](https://github.com/apps/coderabbitai) access to this repository. Open a non-draft PR targeting `main` to verify Korean reviews. Rules live in [the review configuration](../.coderabbit.yaml).
+
+## Deployment checks
+
+Keep the Vercel Git integration enabled for previews and production. On a push to `main`, the deployment workflow waits for the Vercel bot's commit status and checks the production health endpoint, including database connectivity. It does not trigger a second build or roll back a failed deployment. CI runs in parallel. To require passing checks before merge, configure a GitHub ruleset for `main` after the first run.
+
 ## Connect Supabase
 
 1. Enable anonymous sign-ins and the email provider in Supabase Auth.

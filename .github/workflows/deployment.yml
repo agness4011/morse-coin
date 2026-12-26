@@ -1,0 +1,41 @@
+name: Vercel production check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: production-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  health:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for the existing Vercel Git deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..60}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses" \
+              --jq '[.[] | select(.context == "Vercel" and .creator.login == "vercel[bot]")][0].state')
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) echo "::error::Vercel deployment failed"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::No successful Vercel deployment for $GITHUB_SHA"
+          exit 1
+      - name: Check production and database readiness
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 10 \
+            https://morse-coin.vercel.app/api/health |
+            jq -e '.status == "healthy" and .database == "connected"'
+        shell: bash
