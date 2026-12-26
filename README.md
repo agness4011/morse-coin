@@ -13,9 +13,15 @@
   <a href="docs/operations.md">Deployment and operations</a>
 </p>
 
+[![Morse Coin home screen with the 3D Morse code coin and alphabet controls](docs/home.png)](https://morse-coin.vercel.app/)
+
 ## Start with two sounds
 
 Select **E** on the coin to hear a single dot. Select **T** to hear a dash. Drag to tilt the coin, double-click to reset it, or use the alphabet below it to replay a letter.
+
+<p align="center">
+  <img src="docs/coin-demo.gif" width="760" alt="The coin tilts as it is dragged, turns gold when E is selected, then highlights T. The signal changes from a dot to a dash.">
+</p>
 
 | Mode | What you can do |
 | --- | --- |
