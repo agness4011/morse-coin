@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
 import Script from "next/script";
-import { audienceContext, canMeasure, exclusionKey, gtag, track } from "@/lib/analytics";
+import { usePathname } from "next/navigation";
+import { audienceContext, canMeasure, exclusionKey, gtag, pageGroup, track } from "@/lib/analytics";
 
 function subscribe(refresh:()=>void) {
   window.addEventListener("storage",refresh);
@@ -17,20 +18,25 @@ function subscribe(refresh:()=>void) {
 export function Analytics({gaId}:{gaId:string}) {
   const enabled=useSyncExternalStore(subscribe,canMeasure,()=>false);
   const {member,group}=useMembership();
-  const initialized=useRef(false);
+  const pathname=usePathname();
+  const lastPage=useRef<string|null>(null);
   const exposed=useRef(false);
   const context=audienceContext();
   useLayoutEffect(()=>{
     if(!enabled || member===undefined || !canMeasure()) return;
     const next=audienceContext();
     if (!next) return;
-    // The inline tag snippet sends the first config. Later membership changes only update groups.
-    if (!initialized.current) {
-      initialized.current=true;
+    // ga-init sends the first page_view after send_page_view is turned off.
+    if (lastPage.current===null) {
+      lastPage.current=pathname;
       return;
     }
     gtag("set",next);
-  },[member,group,enabled]);
+    if (lastPage.current!==pathname) {
+      lastPage.current=pathname;
+      track("page_view");
+    }
+  },[member,group,pathname,enabled]);
   useEffect(()=>{
     if (!enabled || member!==false || !group || exposed.current) return;
     exposed.current=true;
@@ -49,14 +55,24 @@ export function Analytics({gaId}:{gaId:string}) {
       window.removeEventListener("pageshow",disable);
     };
   },[gaId]);
-  return enabled && context ?
-    <>
-      <Script id="ga-init" strategy="afterInteractive">{`
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
-        gtag("js", new Date());
-        gtag("config", ${JSON.stringify(gaId)}, ${JSON.stringify(context)});
-      `}</Script>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive"/>
-    </> : null;
+  const firstView=context?{...context,page_group:pageGroup(pathname)}:null;
+  return enabled && context && firstView ?
+    <Script id="ga-init" strategy="afterInteractive">{`
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+      gtag("set", "send_page_view", false);
+      gtag("set", ${JSON.stringify(context)});
+      gtag("js", new Date());
+      gtag("config", ${JSON.stringify(gaId)}, ${JSON.stringify({send_page_view:false,...context})});
+      var view = ${JSON.stringify(firstView)};
+      view.page_title = document.title;
+      view.page_location = location.href;
+      gtag("event", "page_view", view);
+      if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+        var tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + ${JSON.stringify(gaId)};
+        document.head.appendChild(tag);
+      }
+    `}</Script> : null;
 }

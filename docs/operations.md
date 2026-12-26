@@ -91,7 +91,7 @@ Duels draw randomly from the stored bank. Questions and translations stay togeth
 
 ## Analytics
 
-The Google tag loads only in Vercel Production. Enable page views and browser history changes in enhanced measurement. Avoid sending duplicate page views through a second tag.
+The Google tag loads only in Vercel Production. The app turns off the automatic first page view and sends `page_view` itself so each hit includes `content_group` and `experiment_group`. In enhanced measurement, keep page views on, and turn off **Page changes based on browser history events**. Leaving history changes on records a second `page_view` without those groups. Avoid sending duplicate page views through a second tag.
 
 GA4 active users cover the last 30 minutes on the dashboard. Page views include repeat visits and may arrive late. The `content_group` parameter distinguishes signed-in members (`member`) from guests (`guest`). Earlier unclassified visits appear only in overall totals. Visitors who sign in can appear in both groups. The dashboard requests distinct overall users separately.
 

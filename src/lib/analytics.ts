@@ -26,6 +26,11 @@ export function audienceContext() {
   return {content_group:member?"member":"guest",experiment_group:member?"none":group??"none"};
 }
 
+export function pageGroup(pathname=typeof window==="undefined"?"":window.location.pathname) {
+  const group=pathname.split("/")[1] || "home";
+  return ["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
+}
+
 export function canMeasure() {
   if (typeof window === "undefined") return false;
   const {hostname,pathname}=window.location;
@@ -69,7 +74,7 @@ type Events = {
   feedback_submit:{feedback_type:"issue"|"suggestion"};
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
-  |"signup_exposure_a"|"signup_exposure_b"
+  |"page_view"|"signup_exposure_a"|"signup_exposure_b"
   |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
 
@@ -79,12 +84,12 @@ export function track<K extends keyof Events>(name:K,params:Events[K]):void;
 export function track(name:"match_wait_refresh",params:Partial<Mode>,onSent:()=>void):void;
 export function track(name:string,params:Record<string,string|number>={},onSent?:()=>void) {
   if (process.env.NODE_ENV!=="production" || !canMeasure()) return onSent?.();
-  const group=window.location.pathname.split("/")[1] || "home";
-  const page_group=["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
   const audience=audienceContext();
   if (!audience) return onSent?.();
-  const context={page_group,...audience};
-  gtag("event",name,{...context,...params,...(onSent && {event_callback:onSent})});
+  const context={page_group:pageGroup(),...audience};
+  // Automatic page_view hits ignore config/set groups, so the app sends page_view itself.
+  const page=name==="page_view"?{page_title:document.title,page_location:window.location.href}:{};
+  gtag("event",name,{...context,...page,...params,...(onSent && {event_callback:onSent})});
   // The Data API cannot filter unregistered custom parameters. Keep the original
   // funnel events and use separate, bounded event names for source breakdowns.
   if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {
