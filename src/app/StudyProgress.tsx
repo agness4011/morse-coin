@@ -81,6 +81,9 @@ export function StudyProgress({source,account}:{source:"home_progress"|"lesson_r
   if (!ready) return null;
   if (profile) return source==="home_progress" ? <Streak location="home"/> : null;
   if (group!=="B") return null;
-  return <GuestPrompt source={source} onJoin={()=>account.current?.join(source)}
-    onPreview={()=>account.current?.preview(source)}/>;
+  return <>
+    {source==="home_progress" && <Streak location="home"/>}
+    <GuestPrompt source={source} onJoin={()=>account.current?.join(source)}
+      onPreview={()=>account.current?.preview(source)}/>
+  </>;
 }

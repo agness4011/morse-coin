@@ -47,12 +47,19 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
   const {profile,learned,history,warning}=useStudy();
   const variant=useMembership(s=>s.group);
   const dialog=useRef<HTMLDialogElement>(null);
+  const title=useRef<HTMLHeadingElement>(null);
   const [open,setOpen]=useState(false);
   const [signup,setSignup]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [preview,setPreview]=useState(false);
   const origin=useRef<PromptSource|null>(null);
+
+  useEffect(()=>{
+    if (!open || !dialog.current?.open) return;
+    const firstInput=dialog.current.querySelector<HTMLInputElement>('input[name="username"]');
+    (firstInput ?? title.current)?.focus();
+  },[open,preview,signup,profile]);
 
   function show(view:"login"|"signup"|"preview") {
     setError("");
@@ -133,7 +140,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
       {profile ? t("내 기록") : t("로그인")}
     </button>
     <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : preview ? t("내 기록 미리보기") : signup ? t("회원가입") : t("로그인")}
-      aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
+      titleRef={title} aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
       onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
       {profile || preview ? <>
         {profile && <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>}
