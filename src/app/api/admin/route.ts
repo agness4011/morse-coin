@@ -72,6 +72,13 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("members")==="1") {
+    const start=Number(params.get("offset"));
+    if (!Number.isInteger(start) || start<0 || start>2147483647) return reply(null,400);
+    const rows=await rest("rpc/morse_admin_members",{method:"POST",body:JSON.stringify({start_at:start})}).catch(()=>null);
+    if (!Array.isArray(rows)) return reply(null,503);
+    return reply({members:rows.slice(0,10).map(({username,country})=>({username,country})),more:rows.length>10});
+  }
   if (params.get("live")==="1") {
     const counts=await rest("rpc/morse_live_counts",{method:"POST",body:"{}"}).catch(()=>null);
     return reply(counts,counts?200:503);

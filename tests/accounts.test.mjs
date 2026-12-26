@@ -4,6 +4,33 @@ import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 
+test("관리자만 가입 아이디와 선택 국가를 페이지별로 조회", async t => {
+  const {db}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec("create role service_role");
+  await db.exec(await readFile("supabase/migrations/017_admin_members.sql","utf8"));
+  for(const role of ["anon","authenticated"]) {
+    await db.exec("set role "+role);
+    await assert.rejects(db.query("select * from public.morse_admin_members(0)"),{code:"42501"});
+    await db.exec("reset role");
+  }
+  await db.exec(`
+    insert into auth.users(id) values (gen_random_uuid());
+    with users as (
+      insert into auth.users(id,is_anonymous)
+      select gen_random_uuid(),false from generate_series(1,12) returning id
+    )
+    insert into duel.accounts(id,username,country)
+    select id,'member'||(100+row_number() over ()),'KR' from users;
+    set role service_role;
+  `);
+  const page=async offset=>(await db.query("select * from public.morse_admin_members($1)",[offset])).rows;
+  const first=await page(0);
+  assert.equal(first.length,11);
+  assert.deepEqual(first[0],{username:"member101",country:"KR"});
+  assert.deepEqual(await page(10),[first[10],{username:"member112",country:"KR"}]);
+});
+
 test("가입, 기존 점수 유지, 중복 및 타인 기록 접근 차단, 진도 합산", async t => {
   const {db,call}=await localDuel();
   t.after(()=>db.close());

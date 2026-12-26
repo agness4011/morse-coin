@@ -39,6 +39,11 @@
 .ops-chart svg {width:100%;height:180px;cursor:crosshair;touch-action:pan-y}
 .ops-empty {display:grid;place-items:center;height:245px;color:var(--muted)}
 .ops-row b {font:500 15px var(--mono)}
+.ops .ops-members-toggle {padding:0;color:var(--brass)}
+.ops-members {width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+.ops-members :is(th,td) {padding:9px 6px;border-bottom:1px solid var(--rule)}
+.ops-members th {font-weight:500;color:var(--muted)}
+.ops-members td:first-child {font-family:var(--mono)}
 .ops-meter {margin-bottom:22px}
 .ops-meter>div+div {height:7px;margin-top:10px;background:#e4e0d5}
 .ops-meter i {display:block;height:100%}

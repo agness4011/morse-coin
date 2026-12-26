@@ -22,6 +22,7 @@
 | 010–012 | Request limits, dashboard counts, live visitors, and daily peaks |
 | 013–015 | Localized quiz bank, generation jobs, and member segmentation |
 | [016](../supabase/migrations/016_legal_feedback.sql) | Feedback from the privacy, terms, and license pages |
+| [017](../supabase/migrations/017_admin_members.sql) | Admin-only lookup of registered usernames and selected countries |
 
 Registration returns HTTP 503 if the request-limit function from migration 010 is missing.
 

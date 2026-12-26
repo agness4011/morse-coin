@@ -104,6 +104,59 @@ function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onS
   </section>;
 }
 
+const countryNames=new Intl.DisplayNames(["ko"],{type:"region"});
+type MemberPage={members:{username:string;country:string}[];more:boolean};
+
+function MemberList({token,total}:{token:string;total?:number|null}) {
+  const [page,setPage]=useState<number|null>(null);
+  const [data,setData]=useState<MemberPage|null>();
+  function show(next:number|null) {
+    setData(undefined);
+    setPage(next);
+  }
+  useEffect(()=>{
+    if(page===null) return;
+    const controller=new AbortController();
+    async function load() {
+      try {
+        const response=await fetch("/api/admin?members=1&offset="+Number(page)*10,{
+          headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal
+        });
+        const result=response.ok?await response.json():null;
+        if(!controller.signal.aborted) setData(result);
+      } catch {
+        if(!controller.signal.aborted) setData(null);
+      }
+    }
+    void load();
+    return ()=>controller.abort();
+  },[page,token]);
+  return <>
+    <div className="ops-row">
+      <button className="ops-members-toggle" aria-expanded={page!==null} onClick={()=>show(page===null?0:null)}>
+        가입 회원 {page===null?"보기 ↓":"접기 ↑"}
+      </button>
+      <b>{n(total)}</b>
+    </div>
+    {page!==null && <div aria-live="polite">
+      {data===undefined ? <small>회원 목록을 불러오는 중…</small> :
+        data===null ? <p role="alert">회원 목록을 불러오지 못했어요. 017 SQL 적용 여부를 확인해 주세요.</p> :
+        !data.members.length ? <p>{page?"이 페이지에 회원이 없습니다.":"가입한 회원이 없습니다."}</p> :
+        <table className="ops-members" aria-label="가입 회원">
+          <thead><tr><th>아이디</th><th>선택 국가</th></tr></thead>
+          <tbody>{data.members.map(({username,country})=><tr key={username}>
+            <td>{username}</td><td>{countryNames.of(country)??country}</td>
+          </tr>)}</tbody>
+        </table>}
+      {(page>0 || data?.more) && <div className="ops-row">
+        <button disabled={!page || data===undefined} onClick={()=>show(page-1)}>← 이전</button>
+        <span>{page+1}</span>
+        <button disabled={!data?.more} onClick={()=>show(page+1)}>다음 →</button>
+      </div>}
+    </div>}
+  </>;
+}
+
 export default function Dashboard(){
   const [key,setKey]=useState("");
   const [error,setError]=useState("");
@@ -251,7 +304,7 @@ export default function Dashboard(){
           <Meter label="CPU" value={cpu} detail={db && cpu==null?"측정 중":undefined}/>
           <Meter label="메모리" value={db?.memory}/>
           <Meter label="DB 연결" value={db?.max?db.connections/db.max*100:null} detail={n(db?.connections)+" / "+n(db?.max)}/>
-          <div className="ops-row"><span>가입 회원</span><b>{n(rooms?.members)}</b></div>
+          <MemberList token={key} total={rooms?.members}/>
           {!db && <small>Supabase Metrics · {missing}</small>}
           {!rooms && <small>방 집계 · 011 SQL 적용 확인</small>}
         </div>
