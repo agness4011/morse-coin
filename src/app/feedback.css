@@ -1,7 +1,7 @@
 @reference "./globals.css";
 
 .site-footer {
-  width:min(96%,1640px);
+  width:min(96%, var(--exhibit-max));
   @apply m-auto flex items-center justify-between text-muted;
   padding:12px 0 calc(12px + env(safe-area-inset-bottom));
   gap:0 clamp(16px,2vw,40px);
@@ -18,23 +18,23 @@
 .site-footer > button, .feedback-title button { @apply p-0 whitespace-nowrap; border:0; }
 .site-footer > button:hover,.site-footer a:hover { @apply text-ink; }
 .feedback {
-  width:min(480px,94vw);
+  width:min(var(--dialog-feedback),94vw);
   max-height:92dvh;
   padding:18px clamp(16px,4vw,28px) 26px;
   @apply bg-paper text-ink;
   border:1px solid;
   overscroll-behavior:contain;
 }
-.feedback::backdrop { background:#18191580; }
+.feedback::backdrop { background: var(--overlay-soft); }
 .feedback-title h2 { margin:8px 0 16px; }
 .feedback-title button { @apply w-11; font-size:25px; }
 .feedback fieldset { @apply flex flex-wrap p-0 my-2.5 mx-0 min-w-0; gap:4px 20px; border:0; }
 .feedback label { @apply flex items-center min-h-11 cursor-pointer; gap:7px; }
 .feedback input { @apply m-0; accent-color:var(--ink); }
-.feedback textarea { @apply w-full bg-transparent p-3 text-inherit; resize:vertical; border:1px solid var(--rule); font:16px/1.6 var(--font-text); }
+.feedback textarea { @apply w-full bg-transparent p-3 text-inherit; resize:vertical; border:1px solid var(--rule); font: var(--text-base)/1.6 var(--font-text); }
 .feedback-count { font:12px var(--mono); @apply text-muted text-right; }
 .feedback p { font-size:14px; }
-.feedback [role=alert] { color:#973723; }
+.feedback [role=alert] { color: var(--danger-feedback); }
 .feedback .primary { @apply w-full; }
 @media (max-width:1100px) {
   .site-footer > a span { @apply hidden; }

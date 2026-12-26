@@ -10,6 +10,7 @@ import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
 import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, useMembership } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
+import { Button, Dialog, Field, Meter } from "@/components/ui";
 
 export function StudySession() {
   const {t}=useLanguage();
@@ -97,34 +98,32 @@ export function Account() {
     <button className="account-link" onClick={()=>{setError("");setOpen(true);dialog.current?.showModal();}}>
       {profile ? t("내 기록") : t("로그인")}
     </button>
-    <dialog className="account-box" ref={dialog} aria-label={t("회원 계정")} onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
-      <div className="account-top flex items-center justify-between gap-2">
-        <h2>{profile ? profile.nick : signup ? t("회원가입") : t("로그인")}</h2>
-        <button disabled={busy} aria-label={t("닫기")} onClick={()=>dialog.current?.close()}>×</button>
-      </div>
+    <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : signup ? t("회원가입") : t("로그인")}
+      aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
+      onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
       {profile ? <>
         <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>
         {open && <RecordCoin key={learned} learned={learned} downloadable/>}
         <h3>{t("학습한 알파벳")} {learned.length} / 26</h3>
-        <progress value={learned.length} max={26} />
+        <Meter value={learned.length} max={26} />
         <p className="coin-rule">{t("레슨 정답률이 {score}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.").replace("{score}",String(coinThreshold))}</p>
         <p>{t("최근 레슨")} {history[0] ? history[0].level+" · "+history[0].score+"%" : t("기록 없음")}</p>
         <Link href="/lesson" onClick={()=>dialog.current?.close()}>{t("레슨 기록 보기 →")}</Link>
-        <button className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</button>
+        <Button variant="metal" className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</Button>
       </> : <form onSubmit={submit} key={String(signup)}>
-        <label>{t("아이디")}<input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></label>
-        <label>{t("비밀번호")}<input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/></label>
+        <Field label={t("아이디")}><input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></Field>
+        <Field label={t("비밀번호")}><input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/></Field>
         {signup && <>
-          <label>{t("닉네임")}<input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("대결에서 사용할 이름")}/></label>
-          <label>{t("나라")}<select name="country" required defaultValue="KR">{regions.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+          <Field label={t("닉네임")}><input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("대결에서 사용할 이름")}/></Field>
+          <Field label={t("나라")}><select name="country" required defaultValue="KR">{regions.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></Field>
           <p>{t("현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.")}</p>
         </>}
         {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
-        <button className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</button>
-        <button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</button>
+        <Button variant="metal" className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
+        <Button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
       </form>}
-      {warning && <button onClick={()=>void logout()}>{t("로그아웃")}</button>}
+      {warning && <Button onClick={()=>void logout()}>{t("로그아웃")}</Button>}
       {error && <p role="alert">{t(error)}</p>}
-    </dialog>
+    </Dialog>
   </>;
 }

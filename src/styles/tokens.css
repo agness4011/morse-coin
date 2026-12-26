@@ -1,0 +1,113 @@
+/* Morse Coin design tokens. Keep existing :root names so route CSS can keep using var(--paper) etc. */
+:root {
+  /* Color · brand */
+  --paper: #f5f3eb;
+  --ink: #222320;
+  --muted: #615f58;
+  --metal: #dbba7e;
+  --brass: #805924;
+  --rule: #c5c2b7;
+
+  /* Color · surfaces */
+  --field: #fffdf6;
+  --paper-hover: #ebe8dc;
+  --paper-chip: #e8e6dc;
+  --paper-key: #eae6da;
+  --track: #e4e0d5;
+  --track-empty: #d6d3c9;
+  --activity-0: #e3e0d6;
+  --activity-1: #ead49d;
+  --activity-2: #d6ad55;
+  --activity-3: #ae7926;
+  --activity-4: #704714;
+
+  /* Color · text on metal / dark fields */
+  --on-metal: #14201d;
+  --on-metal-strong: #121b19;
+  --on-metal-select: #17201f;
+  --placeholder-dark: #a7b4af;
+
+  /* Color · gold accents */
+  --gold: #c89b3c;
+  --gold-play: #bd8c2e;
+  --gold-dot: #bd9149;
+  --gold-today: #b88423;
+  --gold-highlight: #f0d8a5;
+  --gold-send: #aa874c;
+  --coin-edge: #936933;
+
+  /* Color · status */
+  --danger: #963820;
+  --danger-feedback: #973723;
+  --danger-admin: #a03922;
+  --danger-duel: #91351e;
+  --danger-meter: #ac3929;
+  --miss: #ffb6a0;
+  --miss-bg: #622f23;
+  --ok: #316344;
+  --warn: #ac7624;
+
+  /* Color · overlay / hairline */
+  --overlay: #030908bb;
+  --overlay-soft: #18191580;
+  --hairline: #ffffff21;
+  --hairline-strong: #ffffff30;
+  --divider-invert: #ffffff36;
+  --shadow-scene: #20180a33;
+  --shadow-coin: 0 4px var(--coin-edge), 0 12px 20px #0005;
+
+  /* Type */
+  --korean: "Paperlogy";
+  --font-text: var(--korean), "Space Grotesk Variable", sans-serif;
+  --display: "Space Grotesk Variable", var(--korean), sans-serif;
+  --mono: "IBM Plex Mono", var(--korean), monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-ui: 14px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --leading-body: 1.7;
+  --leading-tight: 1.2;
+  --tracking-logo: -0.055em;
+  --tracking-title: -0.056em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Space · 4px base, matching Tailwind --spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radius / control */
+  --radius-xs: 0.125rem;
+  --radius-sm: 6px;
+  --radius-mark: 1px;
+  --radius-full: 999px;
+  --control: 44px;
+  --control-wide: 54px;
+  --disabled: 0.52;
+
+  /* Layout */
+  --header: 84px;
+  --header-compact: 64px;
+  --header-mobile: 104px;
+  --page-max: 1440px;
+  --exhibit-max: 1640px;
+  --panel-max: 560px;
+  --dialog-account: 400px;
+  --dialog-feedback: 480px;
+  --dialog-cw: 460px;
+
+  /* Motion */
+  --ease-draw: cubic-bezier(0.25, 0.7, 0.25, 1);
+  --duration-fast: 150ms;
+  --duration-scene: 850ms;
+}

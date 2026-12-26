@@ -1,12 +1,12 @@
 @reference "./globals.css";
 
-.exhibit { width:min(96%,1640px); --header:64px; }
+.exhibit { width:min(96%, var(--exhibit-max)); --header: var(--header-compact); }
 .wordmark button {
   @apply absolute h-full min-h-11 p-0 text-inherit; top:50%; translate:0 -50%; border:0;
 }
 .wordmark svg { @apply block w-full h-full; }
 .wordmark button:is(:hover,:focus-visible,[data-playing=true]) { @apply text-brass; }
-.wordmark button[data-playing=true] { color:#bd8c2e; }
+.wordmark button[data-playing=true] { color: var(--gold-play); }
 .wordmark button:nth-child(8)::after {
   content:""; @apply absolute inset-0 min-w-6; left:50%; translate:-50% 0;
 }
@@ -18,9 +18,9 @@
 }
 .receiver figure { @apply m-0; grid-column:2; grid-row:1; }
 .scene { @apply absolute inset-0 cursor-grab; touch-action:pan-y pinch-zoom;
-  filter:grayscale(1) contrast(1.1) drop-shadow(2px 10px 9px #20180a33);
-  transition:filter 850ms ease; }
-.stage[data-colored=true] .scene { filter:grayscale(0) contrast(1) drop-shadow(2px 10px 9px #20180a33); }
+  filter:grayscale(1) contrast(1.1) drop-shadow(2px 10px 9px var(--shadow-scene));
+  transition:filter var(--duration-scene) ease; }
+.stage[data-colored=true] .scene { filter:grayscale(0) contrast(1) drop-shadow(2px 10px 9px var(--shadow-scene)); }
 .scene:active { @apply cursor-grabbing; }
 .stage p { @apply absolute text-center; inset:38% 15% auto; }
 .receiver figcaption { @apply flex items-center justify-center gap-2.5 text-muted mt-4.5; font-size:13px; }
@@ -45,15 +45,15 @@
 .keys button {
   @apply relative grid place-items-center p-0; font: 500 19px var(--mono); height:clamp(44px,3.35vw,54px); border:0; border-bottom:1px solid var(--rule);
 }
-.keys button:hover:not([aria-pressed=true]) { background:#ebe8dc; }
+.keys button:hover:not([aria-pressed=true]) { background: var(--paper-hover); }
 .keys button[aria-pressed=true] { @apply text-paper bg-ink border-ink; }
-.keys button.learned::after { content:""; width:5px; height:5px; @apply absolute rounded-full; right:5px; top:5px; background:#bd9149; }
+.keys button.learned::after { content:""; width:5px; height:5px; @apply absolute rounded-full; right:5px; top:5px; background: var(--gold-dot); }
 .keys .step-key { @apply bg-transparent; }
 .coin-progress { @apply mt-6.5 grid items-center gap-2.5 font-medium; grid-template-columns:1fr auto; font-size:14px; }
 .coin-progress span + span { font: 13px var(--mono); }
 .coin-progress [role=progressbar] { grid-column:1/-1; @apply flex; gap:3px; }
-.coin-progress i { @apply flex-1; height:5px; background:#d6d3c9; }
-.coin-progress i[data-filled=true] { background:#C89B3C; }
+.coin-progress i { @apply flex-1; height:5px; background: var(--track-empty); }
+.coin-progress i[data-filled=true] { background: var(--gold); }
 @media (max-width:1100px) {
   .receiver { gap:4vw; padding-inline:0; }
   .lesson p { font-size:15px; }
@@ -140,7 +140,7 @@
     mask-size:220% 100%;
     mask-repeat:no-repeat;
     color:transparent;
-    background:linear-gradient(105deg,var(--ink) 35%,#c89b3c 54%,#f0d8a5 65%) text;
+    background:linear-gradient(105deg,var(--ink) 35%, var(--gold) 54%, var(--gold-highlight) 65%) text;
     background-size:240% 100%;
   }
   0% { mask-position:100% 0; background-position:100% 0; }

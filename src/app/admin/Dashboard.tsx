@@ -5,6 +5,7 @@ import Link from "next/link";
 import { exclusionKey } from "@/lib/analytics";
 import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
+import { Button } from "@/components/ui";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
 const date=(t:number)=>new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+clock(t);
@@ -46,7 +47,7 @@ function Meter({label,value,detail}:{label:string;value?:number|null;detail?:str
   const level=value??0;
   return <div className="ops-meter">
     <div className="ops-row"><span>{label}</span><b>{detail??(value==null?"—":n(value)+"%")}</b></div>
-    <div><i style={{width:Math.max(0,Math.min(100,level))+"%",background:level>=90?"#ac3929":level>=70?"#ac7624":"var(--ink)"}}/></div>
+    <div><i style={{width:Math.max(0,Math.min(100,level))+"%",background:level>=90?"var(--danger-meter)":level>=70?"var(--warn)":"var(--ink)"}}/></div>
   </div>;
 }
 
@@ -257,7 +258,7 @@ export default function Dashboard(){
     }}>
       <h1>Operations</h1><label htmlFor="admin-key">관리자 키</label>
       <input type="password" id="admin-key" name="key" autoComplete="current-password" required/>
-      <button className="primary">대시보드 열기 →</button>
+      <Button variant="primary">대시보드 열기 →</Button>
     </form> : null}
     {error && <p role="alert">{error}</p>}
     {key && !data && <p>{pending?"운영 지표를 확인하고 있습니다…":""}</p>}

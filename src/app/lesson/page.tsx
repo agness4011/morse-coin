@@ -8,9 +8,11 @@ import { useLanguage } from "@/app/Language";
 import { useEffect, useRef, useState } from "react";
 import { codes, defaults, grade, limits, order, practice, schedule, type Settings } from "@/lib/cw";
 import "./lesson.css";
+import MorseConverter from "./MorseConverter";
 import { Activity } from "./Activity";
 import { Header } from "../Header";
 import { useStudy, recordStudy } from "@/lib/study";
+import { Button, Meter, Row } from "@/components/ui";
 
 const storageKey = "morse-coin.cw.v1";
 const levels = Array.from(order.slice(1),(_,i) => i+1);
@@ -138,10 +140,10 @@ export default function Lesson() {
       <Header/>
       <div className="workbench grid grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)] gap-[6%] py-[6vh]">
         <article>
-          <div className="line">
+          <Row className="line">
             <h1>{t("모스부호 받아쓰기")}</h1>
-            <button disabled={!loaded || running} onClick={() => {stop(); track("cw_settings_open"); dialog.current?.showModal();}}>{t("CW 설정")}</button>
-          </div>
+            <Button disabled={!loaded || running} onClick={() => {stop(); track("cw_settings_open"); dialog.current?.showModal();}}>{t("CW 설정")}</Button>
+          </Row>
           <div className="steps mt-4 grid grid-cols-[48px_1fr_48px] gap-2">
             <button aria-label={t("이전 레슨")} disabled={running || level===1} onClick={() => changeLevel(level-1)} />
             <select aria-label={t("레슨 선택")} disabled={!loaded || running} value={level} onChange={e => changeLevel(+e.target.value)}>
@@ -151,34 +153,35 @@ export default function Lesson() {
           </div>
           <div className="summary">{settings.speed} / {settings.effective} WPM　·　{settings.frequency} Hz　·　{settings.length}{t("자 ×")} {settings.groups}{t("그룹")}</div>
           <div className="listen">
-            <div className="line">
-            <button className="gold" disabled={!loaded || !ready} onClick={() => {
+            <Row className="line">
+            <Button variant="primary" disabled={!loaded || !ready} onClick={() => {
                 if (playing === "lesson") { void ctx.current?.suspend(); setPlaying("paused"); }
                 else if (playing === "paused") { void ctx.current?.resume(); setPlaying("lesson"); }
                 else start();
-              }}>{playing==="lesson" ? t("일시정지") : playing==="paused" ? t("이어 듣기") : target ? t("새 문제") : t("▶ 연습 시작")}</button>
-              <button disabled={!target} onClick={() => {track("lesson_replay");play(target);}}>{t("다시 듣기")}</button>
-              <button disabled={playing==="idle"} onClick={stop}>{t("정지")}</button>
-            </div>
-            <div className="line meter"><progress aria-label={t("재생 진행률")} value={elapsed} max={duration || 1}/>{format(elapsed)} / {format(duration)}</div>
+              }}>{playing==="lesson" ? t("일시정지") : playing==="paused" ? t("이어 듣기") : target ? t("새 문제") : t("▶ 연습 시작")}</Button>
+              <Button disabled={!target} onClick={() => {track("lesson_replay");play(target);}}>{t("다시 듣기")}</Button>
+              <Button disabled={playing==="idle"} onClick={stop}>{t("정지")}</Button>
+            </Row>
+            <Row className="line meter"><Meter label={t("재생 진행률")} value={elapsed} max={duration || 1}/>{format(elapsed)} / {format(duration)}</Row>
             <label htmlFor="copy">{t("들리는 문자를 순서대로 입력하세요.")}</label>
             <textarea id="copy" ref={answer} spellCheck={false} autoComplete="off" autoCorrect="off"
               placeholder={t("띄어쓰기는 채점에서 제외됩니다.")} disabled={!target || !!result}
               value={input} maxLength={500} onChange={e => setInput(e.target.value)} />
-            {!result && <div className="line">
+            {!result && <Row className="line">
               <span>{input.replace(/\s/g,"").length}{t("자 입력")}</span>
-              <button className="gold" disabled={!target || !input.trim()} onClick={submit}>{t("채점하기")}</button>
-            </div>}
+              <Button variant="primary" disabled={!target || !input.trim()} onClick={submit}>{t("채점하기")}</Button>
+            </Row>}
             {result && <div className="report" role="status">
               <h2>{t("정확도")} {result.score}{t("% · 오류")} {result.errors}{t("개")}</h2>
               <p>{t("위는 정답, 아래는 내 입력입니다. 빈칸은 ∅로 표시해요.")}</p>
               <div className="pairs flex flex-wrap gap-1">{result.pairs.map(([a,b],i) =>
                 <span key={i} className={a!==b ? "miss" : ""}>{a || "∅"}<br/>{b || "∅"}</span>)}</div>
               <p>{result.score<90 ? t("같은 레슨에서 90%에 도전해 보세요.") : level===40 ? t("마지막 레슨을 통과했어요!") : t("다음 레슨을 시작할 준비가 됐어요.")}</p>
-              {result.score>=90 && level<40 && <button className="gold" onClick={() => changeLevel(level+1)}>{t("다음 레슨 →")}</button>}
+              {result.score>=90 && level<40 && <Button variant="primary" onClick={() => changeLevel(level+1)}>{t("다음 레슨 →")}</Button>}
             </div>}
           </div>
           {notice && <p role="alert">{t(notice)}</p>}
+          <MorseConverter />
         </article>
         <aside>
           <h2>{t("이번 레슨의 문자")}</h2>
@@ -189,29 +192,29 @@ export default function Lesson() {
             </button>)}</div>
           <h2>{t("최근 기록")}</h2>
           {!history.length && <p>{profile ? t("채점하면 계정에 기록이 남아요.") : t("채점하면 이 브라우저에 기록이 남아요.")}</p>}
-          {history.slice(0,5).map((entry,i) => <div className="line attempt" key={i}>
+          {history.slice(0,5).map((entry,i) => <Row className="line attempt" key={i}>
             {t("레슨")} {entry.level}<span>{entry.speed}/{entry.effective} WPM</span><strong>{entry.score}%</strong>
-          </div>)}
+          </Row>)}
           {ready && <Activity/>}
         </aside>
       </div>
       <dialog ref={dialog} aria-labelledby="cw-title" onClose={stop}>
-        <div className="line"><h2 id="cw-title">{t("CW 설정")}</h2><button onClick={() => dialog.current?.close()}>{t("완료")}</button></div>
+        <Row className="line"><h2 id="cw-title">{t("CW 설정")}</h2><Button onClick={() => dialog.current?.close()}>{t("완료")}</Button></Row>
         <p>{t("문자 속도는 점과 선의 길이를 정해요. 실효 속도를 낮추면 문자와 그룹 사이가 길어집니다.")}</p>
         <p>{t("설정은 레슨에만 적용돼요. 그룹 수와 길이는 새 문제부터 바뀝니다.")}</p>
         {(Object.keys(limits) as (keyof Settings)[]).map(key => {
           const [min,max,step,label,unit] = limits[key];
-          return <label key={key}><span className="line">{t(label)}<strong>{settings[key]} {t(unit)}</strong></span>
+          return <label key={key}><Row className="line">{t(label)}<strong>{settings[key]} {t(unit)}</strong></Row>
             <input type="range" min={min} max={key==="effective" ? settings.speed : max} step={step}
               value={settings[key]} onChange={e => adjust(key,+e.target.value)}/>
           </label>;
         })}
-        <div className="line">
-          <button onClick={() => {stop();setSettings(defaults);}}>{t("기본값 복원")}</button>
-          <button className="gold" onClick={() => playing==="sample" ? stop() : play("KM MK",true)}>
+        <Row className="line">
+          <Button onClick={() => {stop();setSettings(defaults);}}>{t("기본값 복원")}</Button>
+          <Button variant="primary" onClick={() => playing==="sample" ? stop() : play("KM MK",true)}>
             {playing==="sample" ? t("정지") : t("미리 듣기")}
-          </button>
-        </div>
+          </Button>
+        </Row>
       </dialog>
     </main>
   );

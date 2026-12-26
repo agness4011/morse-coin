@@ -1,4 +1,5 @@
 /* Keep native form, dialog and heading defaults used by the instrument controls. */
+@import "../styles/tokens.css";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source("../");
 
@@ -6,9 +7,11 @@
 @theme static {
   --spacing: 0.25rem;
   --radius-xs: 0.125rem;
+  --radius-sm: 6px;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 }
 
 @theme inline {
@@ -18,6 +21,12 @@
   --color-metal: var(--metal);
   --color-brass: var(--brass);
   --color-rule: var(--rule);
+  --color-field: var(--field);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-gold: var(--gold);
+  --color-on-metal: var(--on-metal);
   --font-sans: var(--font-text);
   --font-display: var(--display);
   --font-mono: var(--mono);
@@ -51,26 +60,18 @@
   font-display: swap;
   unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
 }
-:root {
-  --paper:#f5f3eb; --ink:#222320; --muted:#615f58; --metal:#dbba7e; --brass:#805924;
-  --rule:#c5c2b7; --header:84px;
-  --korean:"Paperlogy";
-  --font-text:var(--korean),"Space Grotesk Variable",sans-serif;
-  --display:"Space Grotesk Variable",var(--korean),sans-serif;
-  --mono:"IBM Plex Mono",var(--korean),monospace;
-}
 * { @apply box-border; }
 html { scrollbar-gutter:stable; }
-body { @apply m-0 bg-paper text-ink; font:16px var(--font-text); }
-main { width:min(90%,1440px); @apply m-auto; min-height:100svh; }
-header,nav,header strong,.radio-row,.player { @apply flex items-center justify-between gap-3; }
+body { @apply m-0 bg-paper text-ink; font: var(--text-base) var(--font-text); }
+main { width:min(90%, var(--page-max)); @apply m-auto; min-height:100svh; }
+header,nav,header strong,.radio-row,.player,.ui-row { @apply flex items-center justify-between gap-3; }
 header { min-height:var(--header); border-bottom:1px solid; }
-header strong { font:700 26px var(--display); letter-spacing:-.055em; }
+header strong { font: var(--weight-bold) 26px var(--display); letter-spacing: var(--tracking-logo); }
 header nav { gap:clamp(16px,3.3vw,58px); }
-header a { @apply flex items-center min-h-11 no-underline text-muted; font-size:15px; }
+header a { @apply flex items-center min-h-11 no-underline text-muted; font-size: var(--text-md); }
 header a:hover,header a[aria-current] { @apply text-ink; }
 .site-header {
-  width:min(96vw,1640px);
+  width:min(96vw, var(--exhibit-max));
   margin-inline:calc(50% - min(48vw,820px));
   @apply min-h-16;
 }
@@ -84,40 +85,41 @@ header a:hover,header a[aria-current] { @apply text-ink; }
 }
 .site-header .account-link { border:0; padding:0 0 0 18px; @apply ml-2; font-size:14px; }
 .site-header button:active:enabled { transform:none; }
-button { @apply min-h-11 py-0 px-3 text-inherit bg-transparent rounded-xs cursor-pointer touch-manipulation; border:1px solid var(--rule); font:500 15px var(--font-text); }
+button { @apply min-h-11 py-0 px-3 text-inherit bg-transparent rounded-xs cursor-pointer touch-manipulation; border:1px solid var(--rule); font: var(--weight-medium) var(--text-md) var(--font-text); }
 button:hover:enabled { @apply border-current; }
 button:active:enabled { transform:translateY(1px); }
-button:disabled { opacity:.52; @apply cursor-default; }
-button[aria-pressed=true],.primary { @apply bg-ink text-paper; }
-h1,h2 { font:600 clamp(36px,3.45vw,62px)/1.2 var(--display); letter-spacing:-.056em; @apply my-4 mx-0; }
+button:disabled { opacity: var(--disabled); @apply cursor-default; }
+button[aria-pressed=true],.primary,.gold { @apply bg-ink text-paper; }
+button.metal,.account-box .account-main,.shared-coin a { @apply bg-metal font-medium; color: var(--on-metal); }
+h1,h2 { font: var(--weight-semibold) clamp(36px,3.45vw,62px)/var(--leading-tight) var(--display); letter-spacing: var(--tracking-title); @apply my-4 mx-0; }
 h2 { font-size:24px; }
-p { @apply text-muted wrap-anywhere; line-height:1.7; font-size:15px; word-break:keep-all; }
-small { font:500 12px var(--mono); letter-spacing:.06em; @apply text-brass; }
+p { @apply text-muted wrap-anywhere; line-height: var(--leading-body); font-size: var(--text-md); word-break:keep-all; }
+small { font: var(--weight-medium) var(--text-xs) var(--mono); letter-spacing:.06em; @apply text-brass; }
 article > small::before { content:""; @apply inline-block w-7 align-middle mr-3; border-top:2px solid; }
-b,.radio-row,.rank,.scores,.meter { font:500 15px var(--mono); }
+b,.radio-row,.rank,.scores,.meter { font: var(--weight-medium) var(--text-md) var(--mono); }
 .player-name > span { @apply whitespace-nowrap overflow-hidden text-ellipsis; }
-.player-name .fi { @apply flex-none rounded-xs; font-size: 15px; box-shadow: 0 0 0 1px #ffffff21; }
+.player-name .fi { @apply flex-none rounded-xs; font-size: var(--text-md); box-shadow: 0 0 0 1px var(--hairline); }
 .rank .player-name { @apply mr-auto; }
 
-.radio-panel { width:min(100%,560px); margin:8svh auto 0; @apply pb-8; }
-.radio-panel .wide,.review { @apply w-full mt-3 min-h-13.5; }
+.radio-panel { width:min(100%, var(--panel-max)); margin:8svh auto 0; @apply pb-8; }
+.radio-panel .wide,.review,.wide { @apply w-full mt-3 min-h-13.5; }
 .practice-letter { font:600 clamp(72px,14svh,120px) var(--display); @apply text-center; }
 .player { @apply py-2.5 px-3.5 my-3 mx-0 bg-ink text-paper; font:500 26px var(--mono); }
 .player b { @apply text-metal mr-auto; font-size:26px; letter-spacing:.12em; }
 .player button { @apply min-w-11; border:0; }
 .radio-panel .pad { @apply grid gap-1.5; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
 .radio-panel .pad button { @apply min-h-15.5 py-0 px-0.5; }
-dialog.account-box { width: min(400px,94vw); max-height: 92dvh; @apply bg-paper text-ink rounded-xs p-5.5; border: 1px solid var(--rule); font: 16px var(--font-text); }
-dialog.account-box::backdrop { background: #030908bb; }
+dialog.account-box { width: min(var(--dialog-account),94vw); max-height: 92dvh; @apply bg-paper text-ink rounded-xs p-5.5; border: 1px solid var(--rule); font: var(--text-base) var(--font-text); }
+dialog.account-box::backdrop { background: var(--overlay); }
+.dialog-bar,.account-top,.feedback-title { @apply flex items-center justify-between gap-2; }
 .record-coin {
   @apply block h-auto my-4.5 mx-auto rounded-full;
   width: min(100%, 35dvh, 300px);
-  box-shadow: 0 4px #936933, 0 12px 20px #0005;
+  box-shadow: var(--shadow-coin);
 }
 .account-box .coin-save {
   @apply absolute right-0 bottom-0 grid place-items-center w-11 h-11 p-0 rounded-full text-metal bg-ink;
 }
-.shared-coin a { @apply bg-metal font-medium; color: #14201d; }
 .shared-coin { @apply flex flex-col justify-center items-center text-center py-8 px-0; }
 .shared-coin .record-coin { width: min(100%, 48svh, 480px); }
 .shared-coin h2 { @apply mb-0; }
@@ -125,9 +127,10 @@ dialog.account-box::backdrop { background: #030908bb; }
 .account-top h2 { font-size: 22px; @apply m-0 wrap-anywhere; }
 .account-top button { @apply min-w-11; font-size: 24px; }
 dialog.account-box form { @apply grid gap-3.5; margin: 20px 0 0; }
-dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-xs p-3 mt-1.5; background: #fffdf6; font: inherit; border: 1px solid var(--rule); }
-.account-box .account-main { @apply w-full bg-metal font-medium mt-2; color: #121b19; }
-.account-box [role=alert], .save-warning { color: #963820; }
+dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-xs p-3 mt-1.5; background: var(--field); font: inherit; border: 1px solid var(--rule); }
+.ui-field { @apply block; }
+.account-box .account-main { @apply w-full mt-2; color: var(--on-metal-strong); }
+.account-box [role=alert], .save-warning, [role=alert].danger { color: var(--danger); }
 .account-box .coin-rule { margin: 6px 0 0; font-size: 13px; line-height: 1.5; word-break: keep-all; }
 .save-warning { @apply text-center p-2.5; }
 
@@ -139,7 +142,7 @@ dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-
   header nav a { font-size:14px; }
 }
 @media(max-width:960px) {
-  :root { --header:104px; }
+  :root { --header: var(--header-mobile); }
   .site-header { padding:8px 0 0; @apply gap-0.5; }
   header:not(.site-header) { @apply min-h-15.5; }
   header strong { font-size:20px; }

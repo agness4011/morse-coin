@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { localDay, useStudy } from "@/lib/study";
 import { useLanguage } from "../Language";
+import { Row } from "@/components/ui";
 
 const weeks=18;
 const ranges=["1–10","11–30","31–50","51+"];
@@ -44,10 +45,10 @@ export function ActivityGrid({today,activity}:{today:string;activity:Record<stri
   const shown=selected || today;
   const summary=(day:string)=>day+" · "+t("채점 횟수")+" "+(activity[day]??0);
   return <section className="activity" aria-labelledby="activity-title">
-    <div className="line">
+    <Row className="line">
       <h2 id="activity-title">{t("레슨 활동")}</h2>
       <span aria-live="polite">{t("오늘")} · {activity[today]??0}</span>
-    </div>
+    </Row>
     <div className="activity-grid">
       {days.map((date,i)=>{
         const day=localDay(date);

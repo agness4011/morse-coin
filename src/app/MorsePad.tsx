@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/app/Language";
+import { Button } from "@/components/ui";
 
 import { useEffect, useRef } from "react";
 import { codes, defaults, schedule } from "@/lib/cw";
@@ -77,7 +78,7 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
       <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>{t("• 점")}</button>
       <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>{t("− 선")}</button>
       {separate && <button disabled={locked || (!!separateLabel && !decode(input))} onClick={separate}>{separateLabel ?? (input?t("글자 확정"):t("띄어쓰기"))}</button>}
-      <button className="primary" disabled={locked || !canSubmit} onClick={submit}>{label}</button>
+      <Button variant="primary" disabled={locked || !canSubmit} onClick={submit}>{label}</Button>
     </div>
   </div>;
 }

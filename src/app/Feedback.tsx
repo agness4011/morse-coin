@@ -7,6 +7,7 @@ import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
+import { Button, Dialog } from "@/components/ui";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
@@ -65,12 +66,10 @@ export function Feedback() {
       if (status==="sent") setStatus("idle");
       dialog.current?.showModal();
     }}>{t("의견 남기기")} ↗</button>
-    <dialog ref={dialog} className="feedback" aria-labelledby="feedback-title"
+    <Dialog ref={dialog} className="feedback" barClassName="feedback-title border-b border-solid border-x-0 border-t-0"
+      title={t("의견 남기기")} titleId="feedback-title" closeLabel={t("닫기")} closeDisabled={busy}
+      onCloseClick={()=>dialog.current?.close()} aria-labelledby="feedback-title"
       onCancel={e=>{if(busy) e.preventDefault();}}>
-      <div className="feedback-title flex items-center justify-between border-b border-solid border-x-0 border-t-0">
-        <h2 id="feedback-title">{t("의견 남기기")}</h2>
-        <button disabled={busy} aria-label={t("닫기")} onClick={()=>dialog.current?.close()}>×</button>
-      </div>
       {status==="sent" ? <p role="status">{t("의견을 접수했습니다. 감사합니다!")}</p> :
         <form onSubmit={submit}>
           <fieldset disabled={busy}>
@@ -88,8 +87,8 @@ export function Feedback() {
           <p>{t("개인정보는 적지 마세요. 답변이 필요하면 문의 메일을 이용해 주세요.")}</p>
           {status==="limited" && <p role="alert">{t("이전 접수 후 30초가 지나면 다시 보낼 수 있어요.")}</p>}
           {status==="error" && <p role="alert">{t("접수하지 못했습니다. 다시 시도하거나 메일로 보내주세요.")} <a href={`mailto:${contact}`}>{contact}</a></p>}
-          <button className="primary" disabled={busy || !message.trim()}>{busy?t("보내는 중…"):t("보내기")}</button>
+          <Button variant="primary" disabled={busy || !message.trim()}>{busy?t("보내는 중…"):t("보내기")}</Button>
         </form>}
-    </dialog>
+    </Dialog>
   </footer>;
 }
