@@ -87,6 +87,8 @@ header a:hover,header a[aria-current] { @apply text-ink; }
 .site-header button:active:enabled { transform:none; }
 button { @apply min-h-11 py-0 px-3 text-inherit bg-transparent rounded-xs cursor-pointer touch-manipulation; border:1px solid var(--rule); font: var(--weight-medium) var(--text-md) var(--font-text); }
 button:hover:enabled { @apply border-current; }
+.language > button:hover:enabled,
+.account-top > button:hover:enabled { @apply border-transparent; }
 button:active:enabled { transform:translateY(1px); }
 button:disabled { opacity: var(--disabled); @apply cursor-default; }
 button[aria-pressed=true],.primary,.gold { @apply bg-ink text-paper; }
@@ -127,9 +129,13 @@ dialog.account-box::backdrop { background: var(--overlay); }
 .shared-coin h2 { @apply mb-0; }
 .shared-coin a { @apply py-3.5 px-6 rounded-xs no-underline; }
 .account-top h2 { font-size: 22px; @apply m-0 wrap-anywhere; }
-.account-top button { @apply min-w-11; font-size: 24px; }
+.account-top button { @apply min-w-11 border-transparent; font-size: 24px; }
 dialog.account-box form { @apply grid gap-3.5; margin: 20px 0 0; }
 dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-xs p-3 mt-1.5; background: var(--field); font: inherit; border: 1px solid var(--rule); }
+dialog.account-box input:is([name="username"], [name="password"]):focus {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
 .ui-field { @apply block; }
 .account-box .account-main { @apply w-full mt-2; color: var(--on-metal-strong); }
 .account-box [role=alert], .save-warning, [role=alert].danger { color: var(--danger); }
