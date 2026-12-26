@@ -14,6 +14,8 @@ export const translations: Record<string, [string, string, string]> = {
   "의견 남기기": ["Feedback","ご意見を送る","意见反馈"],
   "불편 사항": ["Report an issue","不具合の報告","使用问题"],
   "개선 제안": ["Suggest an improvement","改善の提案","改进建议"],
+  "제작자의 한 마디입니다.": ["A message from the creator.","制作者からのひとことです。","来自开发者的一句话。"],
+  "제작자의 모스부호 메시지 재생": ["Play the creator’s Morse message","制作者のモールス信号を再生","播放开发者的摩尔斯电码留言"],
   "의견을 접수했습니다. 감사합니다!": ["Feedback received. Thank you!","ご意見を受け付けました。ありがとうございます！","已收到您的反馈，感谢！"],
   "어떤 점이 불편했거나 어떻게 개선되면 좋을지 알려주세요.": ["What went wrong or what could we improve?","使いにくい点や改善案をお聞かせください。","请告诉我们您遇到的问题或改进建议。"],
   "개인정보는 적지 마세요. 답변이 필요하면 문의 메일을 이용해 주세요.": ["Please omit personal information. For a reply, contact us by email.","個人情報は入力しないでください。返信をご希望の場合はメールでお問い合わせください。","请勿填写个人信息。如需回复，请通过邮件联系我们。"],

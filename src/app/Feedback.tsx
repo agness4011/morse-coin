@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
+import { useSignalAudio } from "./MorsePad";
 import Link from "next/link";
 
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -12,6 +13,7 @@ import { Updates } from "./Updates";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
+const creatorMessage = "WHEN PLANNING WHAT TO BUILD NEXT, WE REVIEW FEATURE REQUESTS SENT IN MORSE CODE FIRST. TO ALL OMS AROUND THE WORLD, MAY YOUR SIGNALS NEVER FADE.";
 function subscribeYear(refresh:()=>void) {
   window.addEventListener("focus",refresh);
   return ()=>window.removeEventListener("focus",refresh);
@@ -24,6 +26,19 @@ export function Feedback() {
   const {t}=useLanguage();
   const path=usePathname();
   const dialog=useRef<HTMLDialogElement>(null);
+  const play=useSignalAudio();
+  const [tone,setTone]=useState<OscillatorNode|null>(null);
+  function stopMessage() {
+    if (!tone) return;
+    tone.stop();
+    setTone(null);
+  }
+  function toggleMessage() {
+    if (tone) return stopMessage();
+    const next=play(creatorMessage);
+    next.onended=()=>setTone(current=>current===next ? null : current);
+    setTone(next);
+  }
   const [message,setMessage]=useState("");
   const [category,setCategory]=useState<keyof typeof categories>("issue");
   const [status,setStatus]=useState<"idle"|"sending"|"sent"|"limited"|"error">("idle");
@@ -32,6 +47,7 @@ export function Feedback() {
   async function submit(event:FormEvent) {
     event.preventDefault();
     if (busy || !message.trim()) return;
+    stopMessage();
     setStatus("sending");
     try {
       const client=getSupabaseBrowserClient();
@@ -72,7 +88,7 @@ export function Feedback() {
     }}>{t("의견 남기기")} ↗</button>
     <Dialog ref={dialog} className="feedback" barClassName="feedback-title border-b border-solid border-x-0 border-t-0"
       title={t("의견 남기기")} titleId="feedback-title" closeLabel={t("닫기")} closeDisabled={busy}
-      onCloseClick={()=>dialog.current?.close()} aria-labelledby="feedback-title"
+      onCloseClick={()=>dialog.current?.close()} onClose={stopMessage} aria-labelledby="feedback-title"
       onCancel={e=>{if(busy) e.preventDefault();}}>
       {status==="sent" ? <p role="status">{t("의견을 접수했습니다. 감사합니다!")}</p> :
         <form onSubmit={submit}>
@@ -89,6 +105,15 @@ export function Feedback() {
             onChange={e=>setMessage(e.target.value)}/>
           <div className="feedback-count">{message.length} / 1000</div>
           <p>{t("개인정보는 적지 마세요. 답변이 필요하면 문의 메일을 이용해 주세요.")}</p>
+          <p className="creator-message">
+            <button type="button" onClick={toggleMessage} disabled={busy}
+              aria-label={tone ? t("정지") : t("제작자의 모스부호 메시지 재생")}>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+                <path d={tone ? "M2 2h12v12H2z" : "M3 1v14l12-7z"}/>
+              </svg>
+            </button>
+            {t("제작자의 한 마디입니다.")}
+          </p>
           {status==="limited" && <p role="alert">{t("이전 접수 후 30초가 지나면 다시 보낼 수 있어요.")}</p>}
           {status==="error" && <p role="alert">{t("접수하지 못했습니다. 다시 시도하거나 메일로 보내주세요.")} <a href={`mailto:${contact}`}>{contact}</a></p>}
           <Button variant="primary" disabled={busy || !message.trim()}>{busy?t("보내는 중…"):t("보내기")}</Button>

@@ -49,6 +49,9 @@
 .feedback textarea { @apply w-full bg-transparent p-3 text-inherit; resize:vertical; border:1px solid var(--rule); font: var(--text-base)/1.6 var(--font-text); }
 .feedback-count { font:12px var(--mono); @apply text-muted text-right; }
 .feedback p { font-size:14px; }
+.creator-message { @apply flex items-center gap-2; }
+.creator-message button { @apply grid w-11 place-items-center p-0 bg-ink text-paper; border:0; }
+.creator-message button:hover { @apply text-metal; }
 .feedback [role=alert] { color: var(--danger-feedback); }
 .feedback .primary { @apply w-full; }
 @media (max-width:1260px) {
