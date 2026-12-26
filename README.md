@@ -87,11 +87,25 @@ Use the on-screen keys or a keyboard.
 
 ### Duels
 
-The duel and chat demos show two simulated users side by side.
+Watch Mina and Theo play side by side in three simulated matches. The first correct answer wins the round. Three points win the match.
+
+#### Easy · Single letters
+
+Both players see the same letter. Key its Morse code and press **Submit**.
 
 ![Mina and Theo race to key five letters. Both screens update after each round, and Mina wins 3–2.](docs/duel-demo.gif)
 
-In **easy** duels, send one letter. In **medium**, submit an English word letter by letter. Both players see each result, and a mistake lets you retry that letter. In **hard**, answer a localized trivia question with one English word in Morse. The first player to submit the full correct answer earns a point.
+#### Medium · Words
+
+Submit one letter at a time. Both players see each correct letter and each mistake. Retry a missed letter without losing your progress.
+
+![Mina and Theo race to spell words in Morse. Theo misses the first letter of SEA, retries it and continues.](docs/duel-medium-demo.gif)
+
+#### Hard · Trivia
+
+Read the question in your selected language and answer with one English word. Confirm each letter, then submit the complete answer.
+
+![Two players answer trivia questions in Morse, starting with ICE for the solid form of water.](docs/duel-hard-demo.gif)
 
 ### Random chat
 
@@ -105,4 +119,4 @@ Chat has its own queue. Messages can contain up to 40 characters. You can send t
 
 Search for **QTH** to find out how operators ask about station location. Select the play button to hear the code.
 
-![Typing QTH filters the glossary to the station location entry. The play button switches to stop during playback.](docs/guide-demo.gif)
+![Typing QTH finds the station location entry. The learner plays the signal, then clears the search with the X button.](docs/guide-demo.gif)
