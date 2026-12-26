@@ -67,12 +67,48 @@ export function MatchWait({difficulty,busy,onLeave,children}:{difficulty?:Diffic
         <button type="button" className="match-action primary" disabled={busy || refreshing} onClick={refresh}>{t("새로고침")}</button>
         <button type="button" className="match-action" disabled={busy || refreshing} onClick={onLeave}>{t("나가기")}</button>
       </div>
-      <p className="match-invite">
-        {t("모스부호 덕후들에게 모스 코인을 추천해 주세요!")}<br/>
-        {t("함께하는 사람이 많을수록 더 빨리 상대를 만날 수 있어요.")}
-      </p>
+      <MatchInvite/>
     </> : children}
   </>;
+}
+
+function MatchInvite() {
+  const {t}=useLanguage();
+  const [status,setStatus]=useState<"idle"|"copied"|"manual">("idle");
+  const url="https://morse-coin.vercel.app/";
+  useEffect(()=>{
+    if (status!=="copied") return;
+    const timer=window.setTimeout(()=>setStatus("idle"),2000);
+    return ()=>window.clearTimeout(timer);
+  },[status]);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+
+  return <div className="match-invite">
+    <p>
+      {t("모스부호 덕후들에게 모스 코인을 추천해 주세요!")}<br/>
+      {t("함께하는 사람이 많을수록 더 빨리 상대를 만날 수 있어요.")}
+    </p>
+    <div aria-live="polite">
+      {status==="manual" ? <label>{t("주소를 직접 복사해 주세요.")}
+        <input readOnly value={url} onFocus={e=>e.currentTarget.select()}/>
+      </label> : <button type="button" onClick={copyLink} title={t("링크 복사")}
+        aria-label={status==="copied"?t("복사 완료"):t("링크 복사")}>
+        {status==="copied"?t("복사 완료"):"morse-coin.vercel.app"}
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+          <rect x="8" y="8" width="13" height="13" rx="2"/>
+          <path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/>
+        </svg>
+      </button>}
+    </div>
+  </div>;
 }
 
 export function SosSignal() {
