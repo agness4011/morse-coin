@@ -1,5 +1,16 @@
 @reference "../globals.css";
 
+.glossary-page { @apply flex flex-col; }
+.glossary-page > .guide { @apply flex-1; }
+.glossary-page article { @apply flex flex-col min-w-0; }
+.guide-results {
+  @apply flex-1 overflow-y-auto pr-2;
+  min-height: min(240px, 55dvh);
+  contain: size;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.guide-results:focus-visible { outline:1px solid var(--brass); outline-offset:-1px; }
 .guide > div { align-self:start; @apply sticky top-7.5; }
 .guide h1 { margin:0 0 36px; font-size:clamp(30px,3vw,48px); word-break:keep-all; }
 .guide h2 { @apply m-0; font-size:22px; }
@@ -10,7 +21,7 @@
 }
 .guide-menu button { @apply flex gap-5 w-full items-center text-left min-h-15; border-top:1px solid var(--rule); font-size:17px; }
 .guide-menu span,.guide-search span,.term span,.guide time { font:500 13px var(--mono); @apply text-brass; }
-.guide-menu button[aria-pressed=true],.guide-filter button[aria-pressed=true] { @apply text-ink border-ink font-semibold; }
+.guide-menu button[aria-pressed=true] { @apply text-ink border-ink font-semibold; }
 .guide-search,.region-select { @apply flex gap-3 items-center; }
 .guide-search input::-webkit-search-cancel-button { @apply appearance-none hidden; }
 .guide-clear { @apply grid place-items-center h-11 p-0; flex:0 0 44px; border:0; }
@@ -23,7 +34,8 @@
 .guide-search input:focus, .guide-clear:focus-visible { outline:1px solid var(--brass); outline-offset:-1px; }
 .guide-search span { @apply whitespace-nowrap; }
 .guide-filter,.guide-links { @apply flex flex-wrap; gap:0 22px; }
-.guide-filter button[aria-pressed=true] { box-shadow:inset 0 -2px; }
+.guide-filter button[aria-pressed=true] { @apply text-ink bg-transparent; }
+.guide-filter button:active:enabled { transform:none; }
 .term,.guide-step { @apply grid gap-4.5; border-top:1px solid var(--rule); }
 .term { grid-template-columns:minmax(150px,28%) 1fr 44px; @apply py-4.5 px-0 items-center; }
 .term h2 { font:600 26px var(--display); }
@@ -37,6 +49,9 @@
 .region-select { font-size:22px; @apply mb-5; border-bottom:1px solid var(--ink); }
 .region-select + p { @apply mb-6; font-size:14px; }
 @media (max-width:900px) {
+  .glossary-page > .guide { @apply flex flex-col w-full gap-0; }
+  .glossary-page .guide > div { @apply w-full; }
+  .glossary-page article { @apply flex-1; }
   .guide { @apply block max-w-170 m-auto py-6.5 px-0; }
   .guide > div { @apply static; }
   .guide h1 { margin:0 0 18px; }

@@ -57,6 +57,7 @@ function Glossary() {
     <div className="guide-filter mt-1.5 mb-4">
       {filters.map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}>{t(label)}</button>)}
     </div>
+    <div key={filter+":"+query} className="guide-results" role="region" aria-label={t("용어집")} tabIndex={0}>
     {!results.length && <p>{t("검색 결과가 없습니다.")}</p>}
     {results.map(({code,text,morse})=><div className="term" key={code}>
       <div><h2>{code}</h2><span>{symbols(morse)}</span></div>
@@ -68,6 +69,7 @@ function Glossary() {
       <a href="https://www.itu.int/rec/R-REC-M.1677/en">ITU · Morse ↗</a>
       <a href="https://www2.arrl.org/files/file/Get%20on%20the%20Air/Comm%20w%20Other%20Hams-Q%20Signals.pdf">ARRL · Q Signals ↗</a>
       <a href="https://www.itu.int/rec/R-REC-V.431/en">ITU · Bands ↗</a>
+    </div>
     </div>
   </>;
 }
@@ -117,7 +119,7 @@ const sections=["용어집","국가별 개설 안내","무선통신의 역사"];
 export default function Guide() {
   const {t}=useLanguage();
   const [section,setSection]=useState(0);
-  return <main>
+  return <main className={section===0 ? "glossary-page" : undefined}>
     <Header/>
     <div className="guide grid grid-cols-[minmax(230px,1fr)_minmax(0,2fr)] gap-[8%] py-[6vh]">
       <div>
