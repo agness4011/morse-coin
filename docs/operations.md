@@ -83,6 +83,7 @@ GA4 active users cover the last 30 minutes on the dashboard. Page views include 
 | Practice | `practice_start`, `practice_hint`, `practice_complete` |
 | Duels | `duel_start`, `duel_match`, `duel_cancel`, `duel_complete` |
 | Chat | `chat_start`, `chat_match`, `chat_cancel`, `chat_preview`, `chat_send`, `chat_play` |
+| Matchmaking | `match_wait_prompt` (first visible prompt after 20 seconds per waiting screen), `match_wait_refresh` (refresh button click). Split by `page_group` (chat or duel) and duel `difficulty`. Reloading restarts the timer. |
 | Guide | `guide_section`, `guide_country`, `guide_search`, `guide_listen` |
 | Accounts and contact | `sign_up`, `login`, `contact_click`, `feedback_submit` |
 

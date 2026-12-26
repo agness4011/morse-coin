@@ -14,6 +14,8 @@ export function canMeasure() {
 
 type Mode = {difficulty:Difficulty};
 type Events = {
+  match_wait_prompt:Partial<Mode>;
+  match_wait_refresh:Partial<Mode>;
   coin_click:{letter:string;control:"wordmark"|"coin"|"alphabet"|"next"|"previous"|"replay"};
   lesson_start:{lesson_level:number;wpm:number};
   lesson_submit:{lesson_level:number;wpm:number;accuracy:number};
@@ -34,9 +36,10 @@ type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_
 // Only predefined, non-content parameters. Never forward form or chat values.
 export function track(name:SimpleEvent):void;
 export function track<K extends keyof Events>(name:K,params:Events[K]):void;
-export function track(name:string,params:Record<string,string|number>={}) {
-  if (process.env.NODE_ENV!=="production" || !canMeasure() || !("dataLayer" in window)) return;
+export function track(name:"match_wait_refresh",params:Partial<Mode>,onSent:()=>void):void;
+export function track(name:string,params:Record<string,string|number>={},onSent?:()=>void) {
+  if (process.env.NODE_ENV!=="production" || !canMeasure() || !("dataLayer" in window)) return onSent?.();
   const group=window.location.pathname.split("/")[1] || "home";
   const page_group=["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
-  sendGAEvent("event",name,{page_group,...params});
+  sendGAEvent("event",name,{page_group,...params,...(onSent && {event_callback:onSent})});
 }

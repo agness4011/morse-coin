@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, roomUpdates, type Conversation } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
-import { MatchSearchTitle } from "../LoadingOverlay";
+import { MatchWait } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
 import { MorsePad, decode, symbols, useSignalAudio } from "../MorsePad";
@@ -169,15 +169,14 @@ export default function Chat() {
   },[room,request]);
 
   return <main>
-    {room ? <header><strong>Morse Coin</strong><LanguageMenu/><button disabled={busy} onClick={()=>request("leave")}>
+    {room ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={()=>request("leave")}>
       {state?.phase==="waiting"?t("매칭 취소"):t("대화 종료")}
     </button></header> : <Header/>}
     <article className={state?.phase==="live"?"chat-layout connected":"chat-layout"}>
       {state?.phase!=="live" && <div className="tuning">
-        {state?.phase==="waiting" ? <>
-          <MatchSearchTitle/>
+        {state?.phase==="waiting" ? <MatchWait key={room} busy={busy} onLeave={()=>request("leave")}>
           <p>{t("다른 사람이 참여하면 바로 대화가 시작됩니다.")}</p>
-        </> : <>
+        </MatchWait> : <>
           <h1>{ended?t("대화가 끝났어요"):t("랜덤 채팅")}</h1>
           {profile && <PlayerName nick={profile.nick} country={profile.country}/>}
           <p>{t("점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.")}</p>

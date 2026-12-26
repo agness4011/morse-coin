@@ -10,7 +10,7 @@ import { duel, localMode, roomUpdates, type Action, type Difficulty, type Match 
 import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
-import { MatchSearchTitle } from "../LoadingOverlay";
+import { MatchWait } from "../LoadingOverlay";
 import { PlayerName } from "../PlayerName";
 import { useStudy } from "@/lib/study";
 
@@ -145,7 +145,7 @@ export default function Duel() {
 
   return (
     <main className="duel">
-      {active ? <header><strong>Morse Coin</strong><LanguageMenu/><button disabled={busy} onClick={() => send("leave")}>{t("나가기")}</button></header> : <Header/>}
+      {active ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={() => send("leave")}>{t("나가기")}</button></header> : <Header/>}
       <div className="arena">
         <article className={phase === "live" ? "live" : undefined}>
           {match && phase === "live" ? <>
@@ -174,13 +174,11 @@ export default function Duel() {
               erase={quiz?erase:undefined} limit={quiz && draft.length===match.length?0:4} input={input} change={value=>{setInput(value);setMessage("");}} submit={submit}
               label={t("제출")} locked={locked} canSubmit={canSubmit}/>
           </> : phase === "waiting" ? <>
-            <div className="match-search">
-              <small>{t({easy:"난이도 하",medium:"난이도 중",hard:"난이도 상"}[mode.id])}</small>
-              <MatchSearchTitle/>
-            </div>
-            <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
-            {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
-            <button disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</button>
+            <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}>
+              <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
+              {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
+              <button className="match-action" disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</button>
+            </MatchWait>
           </> : <>
             <h1>{phase === "done" ? match?.won ? t("승리했어요!") : t("아쉽게 졌어요") :
               phase === "left" ? t("대결이 종료됐어요") : t("1:1 모스부호 대결")}</h1>
