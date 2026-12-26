@@ -3,8 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
 import Script from "next/script";
-import { usePathname } from "next/navigation";
-import { canMeasure, exclusionKey, gtag, track } from "@/lib/analytics";
+import { audienceContext, canMeasure, exclusionKey, gtag, track } from "@/lib/analytics";
 
 function subscribe(refresh:()=>void) {
   window.addEventListener("storage",refresh);
@@ -18,22 +17,20 @@ function subscribe(refresh:()=>void) {
 export function Analytics({gaId}:{gaId:string}) {
   const enabled=useSyncExternalStore(subscribe,canMeasure,()=>false);
   const {member,group}=useMembership();
-  const pathname=usePathname();
   const initialized=useRef(false);
-  const lastPage=useRef<string|null>(null);
   const exposed=useRef(false);
+  const context=audienceContext();
   useLayoutEffect(()=>{
     if(!enabled || member===undefined || !canMeasure()) return;
+    const next=audienceContext();
+    if (!next) return;
+    // The inline tag snippet sends the first config. Later membership changes only update groups.
     if (!initialized.current) {
-      gtag("js",new Date());
-      gtag("config",gaId,{send_page_view:false});
       initialized.current=true;
+      return;
     }
-    if (lastPage.current!==pathname) {
-      lastPage.current=pathname;
-      track("page_view");
-    }
-  },[member,pathname,gaId,enabled]);
+    gtag("set",next);
+  },[member,group,enabled]);
   useEffect(()=>{
     if (!enabled || member!==false || !group || exposed.current) return;
     exposed.current=true;
@@ -52,6 +49,14 @@ export function Analytics({gaId}:{gaId:string}) {
       window.removeEventListener("pageshow",disable);
     };
   },[gaId]);
-  return enabled && member!==undefined ?
-    <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive"/> : null;
+  return enabled && context ?
+    <>
+      <Script id="ga-init" strategy="afterInteractive">{`
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+        gtag("js", new Date());
+        gtag("config", ${JSON.stringify(gaId)}, ${JSON.stringify(context)});
+      `}</Script>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive"/>
+    </> : null;
 }

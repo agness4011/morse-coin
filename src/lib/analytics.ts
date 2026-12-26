@@ -4,11 +4,26 @@ import type { Difficulty } from "./duel";
 export const exclusionKey = "morse-coin.analytics-off";
 export const exclusionPath = "/analytics-off";
 
-// gtag.js expects an Arguments object for each command on the data layer.
+type AnalyticsWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+// gtag.js expects an Arguments object and a global gtag() stub before the tag loads.
 export function gtag(...args:unknown[]) {
-  const w=window as Window & {dataLayer?:unknown[]};
-  // eslint-disable-next-line prefer-rest-params
-  if (args.length) (w.dataLayer??=[]).push(arguments);
+  const w=window as AnalyticsWindow;
+  w.dataLayer??=[];
+  w.gtag??=function(){
+    // eslint-disable-next-line prefer-rest-params
+    w.dataLayer?.push(arguments);
+  };
+  if (args.length) w.gtag(...args);
+}
+
+export function audienceContext() {
+  const {member,group}=useMembership.getState();
+  if (member===undefined) return;
+  return {content_group:member?"member":"guest",experiment_group:member?"none":group??"none"};
 }
 
 export function canMeasure() {
@@ -54,7 +69,6 @@ type Events = {
   feedback_submit:{feedback_type:"issue"|"suggestion"};
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
-  |"page_view"
   |"signup_exposure_a"|"signup_exposure_b"
   |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
@@ -64,12 +78,12 @@ export function track(name:SimpleEvent):void;
 export function track<K extends keyof Events>(name:K,params:Events[K]):void;
 export function track(name:"match_wait_refresh",params:Partial<Mode>,onSent:()=>void):void;
 export function track(name:string,params:Record<string,string|number>={},onSent?:()=>void) {
-  if (process.env.NODE_ENV!=="production" || !canMeasure() || !("dataLayer" in window)) return onSent?.();
+  if (process.env.NODE_ENV!=="production" || !canMeasure()) return onSent?.();
   const group=window.location.pathname.split("/")[1] || "home";
   const page_group=["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
-  const {member,group:variant}=useMembership.getState();
-  if (member===undefined) return onSent?.();
-  const context={page_group,content_group:member?"member":"guest",experiment_group:member?"none":variant??"none"};
+  const audience=audienceContext();
+  if (!audience) return onSent?.();
+  const context={page_group,...audience};
   gtag("event",name,{...context,...params,...(onSent && {event_callback:onSent})});
   // The Data API cannot filter unregistered custom parameters. Keep the original
   // funnel events and use separate, bounded event names for source breakdowns.
