@@ -26,7 +26,8 @@ export function useLanguage() {
 export function LanguageSync() {
   const {locale,t}=useLanguage();
   const path=usePathname();
-  const title=t(path.startsWith("/coin/")?"친구의 모스 동전":"모스 부호 연습");
+  const legal:Record<string,string>={"/privacy":"개인정보처리방침","/terms":"이용약관","/licenses":"라이선스"};
+  const title=t(legal[path] ?? (path.startsWith("/coin/")?"친구의 모스 동전":"모스 부호 연습"));
   useEffect(()=>{
     try {
       const saved=localStorage.getItem(key);

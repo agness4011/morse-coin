@@ -1,5 +1,9 @@
 // Korean source text → English, Japanese, Simplified Chinese
 export const translations: Record<string, [string, string, string]> = {
+  "서비스 안내": ["Service information","サービス案内","服务信息"],
+  "개인정보처리방침": ["Privacy Policy","プライバシーポリシー","隐私政策"],
+  "이용약관": ["Terms of Use","利用規約","使用条款"],
+  "라이선스": ["Licenses","ライセンス","许可协议"],
   "모스부호 받아쓰기": ["Morse Code Dictation","モールス信号の書き取り","摩尔斯电码听写"],
   "드래그하여 회전": ["Drag to rotate","ドラッグして回転","拖动旋转"],
   "이전 문자": ["Previous letter","前の文字","上一个字母"],

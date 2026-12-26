@@ -1,0 +1,14 @@
+.legal article {max-width:1080px;margin:clamp(36px,7vw,104px) auto 72px}
+.legal h1 {font-size:clamp(30px,5.3vw,76px);margin:0 0 clamp(28px,5vw,64px);overflow-wrap:anywhere}
+.legal section {border-top:1px solid var(--rule);padding:26px 0;display:grid;grid-template-columns:34% 1fr;gap:4%}
+.legal h2 {display:flex;gap:16px;margin:0;font-size:19px;line-height:1.5;letter-spacing:-.025em}
+.legal h2 span {font:13px/2.2 var(--mono);color:var(--brass)}
+.legal p {font-size:16px;line-height:1.85;margin:0;overflow-wrap:anywhere}
+.legal:lang(ko) p {word-break:keep-all}
+.legal article a {display:inline-block;margin-top:14px;color:var(--brass);font-size:14px;text-underline-offset:4px;overflow-wrap:anywhere}
+.legal-links {display:flex;flex-wrap:wrap;gap:0 32px;justify-content:flex-end}
+@media(max-width:760px){
+  .legal section {grid-template-columns:1fr;gap:10px;padding:20px 0}
+  .legal p {font-size:15px}
+  .legal-links {justify-content:flex-start}
+}

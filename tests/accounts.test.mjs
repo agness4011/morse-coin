@@ -60,6 +60,11 @@ test("사용자 의견 접수, 입력 검증, 연속 제출 제한과 목록 비
   t.after(()=>db.close());
   await db.exec(await readFile("supabase/migrations/006_feedback.sql","utf8"));
   await db.exec(await readFile("supabase/migrations/009_guide_feedback.sql","utf8"));
+  await db.exec(await readFile("supabase/migrations/016_legal_feedback.sql","utf8"));
+  for (const page of ["/privacy","/terms","/licenses"]) {
+    await db.query("insert into public.feedback(category,message,page) values ('issue','test',$1)",[page]);
+  }
+  await db.exec("delete from public.feedback where message='test'");
   const a=randomUUID(), b=randomUUID();
   await db.query("insert into auth.users(id) values ($1),($2)",[a,b]);
   const selectUser=id=>db.query("select set_config('app.player',$1,false)",[id]);

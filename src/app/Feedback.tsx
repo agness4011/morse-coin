@@ -1,17 +1,24 @@
 "use client";
 
 import { track } from "@/lib/analytics";
+import Link from "next/link";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
+function subscribeYear(refresh:()=>void) {
+  window.addEventListener("focus",refresh);
+  return ()=>window.removeEventListener("focus",refresh);
+}
+const currentYear = () => new Date().getFullYear();
 const categories = {issue:"불편 사항", suggestion:"개선 제안"};
 
 export function Feedback() {
+  const year=useSyncExternalStore(subscribeYear,currentYear,()=>null);
   const {t}=useLanguage();
   const path=usePathname();
   const dialog=useRef<HTMLDialogElement>(null);
@@ -47,6 +54,12 @@ export function Feedback() {
 
   if (path==="/admin") return null;
   return <footer className="site-footer">
+    <small>© {year} Morse Coin</small>
+    <nav aria-label={t("서비스 안내")}>
+      <Link href="/privacy">{t("개인정보처리방침")}</Link>
+      <Link href="/terms">{t("이용약관")}</Link>
+      <Link href="/licenses">{t("라이선스")}</Link>
+    </nav>
     <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
     <button onClick={()=>{
       if (status==="sent") setStatus("idle");
