@@ -73,9 +73,25 @@ export default function Practice() {
     setHint(false);
   }
   const prev=round[answers.length-1];
+  function handleShortcut(heading: HTMLHeadingElement | null) {
+    if (!heading) return;
+    function switchMode(event: Event) {
+      if (!abbreviation) {
+        if (!window.confirm(t("진행 중인 연습을 종료하고 약어 연습을 시작할까요? 현재 라운드의 답안은 사라집니다."))) {
+          event.preventDefault();
+          return;
+        }
+        start([...glossary.keys()],"abbreviation");
+      }
+      heading?.focus();
+    }
+    heading.addEventListener("practice:abbreviations", switchMode);
+    return () => heading.removeEventListener("practice:abbreviations", switchMode);
+  }
   return <main><Header/>
     <Panel className="practice">
-      <h1>{t("모스 부호 입력 연습")}</h1>
+      <h1 id={key ? "abbreviations" : undefined} ref={key ? handleShortcut : undefined}
+        tabIndex={key ? -1 : undefined}>{t("모스 부호 입력 연습")}</h1>
       {!key ? <>
         {round.length ? <>
           <h2>{t("정답")} {correct.length} / {round.length}</h2>

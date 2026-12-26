@@ -242,6 +242,7 @@ export const translations: Record<string, [string, string, string]> = {
   "오답 다시 연습": ["Retry missed letters","間違えた文字を復習","重练错题"],
   "모두 맞혔어요!": ["Perfect!","全問正解！","全部正确！"],
   "화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.": ["Enter each letter using dots and dashes. Retry missed letters at the end.","表示された文字を短点と長点で入力します。間違えた文字は後で復習できます。","用点和划输入所示字母。完成后可重练错题。"],
+  "진행 중인 연습을 종료하고 약어 연습을 시작할까요? 현재 라운드의 답안은 사라집니다.": ["End this round and start abbreviation practice? Your answers for this round will be lost.","現在の練習を終了して略語練習を始めますか？今回の回答は失われます。","结束当前练习并开始缩写练习吗？本轮答案将会丢失。"],
   "약어 연습 · 랜덤 10문제": ["Abbreviations · 10 random questions","略語練習 · ランダム10問","缩写练习 · 随机10题"],
   "틀린 약어를 눌러 정답 신호를 들어보세요.": ["Select a missed abbreviation to hear the correct signal.","間違えた略語を押して正しい符号を聞きましょう。","点击答错的缩写，收听正确的信号。"],
   "강조된 글자를 입력하고 Enter로 넘기세요. 마지막 글자에서 약어 전체를 채점합니다.": ["Key the highlighted character and press Enter. The last character submits the whole abbreviation.","強調された文字を入力し、Enterで進みます。最後の文字で略語全体を採点します。","输入突出显示的字符，按 Enter 继续。输入最后一个字符后对整个缩写评分。"],

@@ -20,9 +20,15 @@ export function Updates({ contact }: { contact: string }) {
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
-  function follow(href: string) {
+  function follow(href: string, event: { preventDefault(): void }) {
     close();
     // Same-page Next.js navigation can update the hash without a hashchange event.
+    if (href === "/practice#abbreviations") {
+      const target = document.getElementById("abbreviations");
+      if (target && !target.dispatchEvent(new Event("practice:abbreviations", { cancelable: true }))) {
+        event.preventDefault();
+      }
+    }
     if (href === "/lesson#converter") {
       const converter = document.getElementById("converter");
       if (converter instanceof HTMLDetailsElement) converter.open = true;
@@ -41,7 +47,7 @@ export function Updates({ contact }: { contact: string }) {
         <section key={version}>
           <h3>{version}</h3>
           {changes.map(({ href, title, detail }) => (
-            <Link key={href} href={href} onNavigate={() => follow(href)} prefetch={false}>
+            <Link key={href} href={href} onNavigate={event => follow(href, event)} prefetch={false}>
               <span>
                 <strong>{t(title)}</strong>
                 <span>{t(detail)}</span>
