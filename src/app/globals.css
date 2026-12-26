@@ -104,6 +104,8 @@ b,.radio-row,.rank,.scores,.meter { font: var(--weight-medium) var(--text-md) va
 .radio-panel { width:min(100%, var(--panel-max)); margin:8svh auto 0; @apply pb-8; }
 .radio-panel .wide,.review,.wide { @apply w-full mt-3 min-h-13.5; }
 .practice-letter { font:600 clamp(72px,14svh,120px) var(--display); @apply text-center; }
+.practice-term { font-size: min(19vw, 12svh, 96px); }
+.practice-term span[aria-current] { color: var(--brass); text-decoration: underline; text-underline-offset: .08em; }
 .player { @apply py-2.5 px-3.5 my-3 mx-0 bg-ink text-paper; font:500 26px var(--mono); }
 .player b { @apply text-metal mr-auto; font-size:26px; letter-spacing:.12em; }
 .player button { @apply min-w-11; border:0; }
