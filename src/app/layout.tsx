@@ -10,7 +10,16 @@ import { LanguageSync } from "./Language";
 import { Feedback } from "./Feedback";
 import { InitialLoading } from "./LoadingOverlay";
 
-export const metadata = { title: "Morse Coin | 모스 부호 연습" };
+const title = "Morse Coin | 모스 부호 연습";
+const description = "모스부호 동전으로 신호를 익히고 레슨, 1:1 대결, 랜덤 채팅으로 연습하세요.";
+const image = { url: "/morse-share.png", width: 1200, height: 630, alt: "Morse Coin" };
+
+export const metadata = {
+  metadataBase: new URL("https://morse-coin.vercel.app"),
+  title, description,
+  openGraph: { title, description, siteName: "Morse Coin", images: [image] },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const gaId = process.env.NODE_ENV==="production" && process.env.VERCEL_ENV==="production"
