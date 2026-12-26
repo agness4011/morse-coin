@@ -88,7 +88,7 @@ export default function Practice() {
           </> : <p>{t("모두 맞혔어요!")}</p>}
         </> : <p>{t("화면의 알파벳을 점과 선으로 입력하세요. 틀린 문자는 다시 연습할 수 있어요.")}</p>}
         <Button variant="primary" size="wide" disabled={!ready} onClick={()=>start(alphabet)}>{t("랜덤 10문제 시작")}</Button>
-        <Button size="wide" onClick={()=>start([...glossary.keys()],"abbreviation")}>{t("약어 연습 · 랜덤 10문제")}</Button>
+        <Button id="abbreviations" size="wide" onClick={()=>start([...glossary.keys()],"abbreviation")}>{t("약어 연습 · 랜덤 10문제")}</Button>
         <Button size="wide" disabled={!ready || !learned} onClick={()=>start([...learned],"review")}>
           {t("학습한 문자 복습 ·")} {Math.min(learned.length,10)}{t("문제")}
         </Button>

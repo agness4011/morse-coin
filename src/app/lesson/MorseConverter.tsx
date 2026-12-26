@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLanguage } from "@/app/Language";
 import { Button, Row } from "@/components/ui";
 import { codes } from "@/lib/cw";
@@ -62,12 +62,24 @@ function ConverterField({ label, value, example, onEdit }: {
 }
 
 export default function MorseConverter() {
+  const panel = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function reveal() {
+      if (location.hash === "#converter" && panel.current) {
+        panel.current.open = true;
+        panel.current.scrollIntoView({ block: "start" });
+      }
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, []);
   const { t } = useLanguage();
   const [text, setText] = useState("");
   const [morse, setMorse] = useState("");
 
   return (
-    <details className="converter group mt-8">
+    <details id="converter" ref={panel} className="converter group mt-8">
       <summary className="flex cursor-pointer items-center justify-between py-4 text-xl">
         {t("모스부호 변환기")}
         <span aria-hidden="true" className="group-open:hidden">+</span>
