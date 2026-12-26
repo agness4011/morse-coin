@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 40" role="img" aria-labelledby="title">
+  <title id="title">CQ CQ CQ DE MORSE COIN · Anyone on the air?</title>
+  <style>
+    svg { color: #252520; --gold: #996819 }
+    @media (prefers-color-scheme: dark) { svg { color: #f5f3eb; --gold: #e1b866 } }
+    text { fill: currentColor; font: 600 26px 'Courier New', monospace; text-anchor: middle }
+    .signal, .cursor { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .signal, .cursor { opacity: 1 }
+      .signal, .message { clip-path: inset(0); transform-box: fill-box }
+      .signal { animation: erase 9s steps(43, end) infinite }
+      .message { animation: type 9s steps(43, end) infinite }
+      .cursor { animation: advance 9s steps(43, end) infinite, blink .8s step-end infinite }
+    }
+    @keyframes erase { 0%, 16% { clip-path: inset(0) } 66%, 100% { clip-path: inset(0 0 0 100%) } }
+    @keyframes type { 0%, 16% { clip-path: inset(0 100% 0 0) } 66%, 100% { clip-path: inset(0) } }
+    @keyframes advance { 0%, 16% { transform: translateX(0) } 66%, 100% { transform: translateX(860px) } }
+    @keyframes blink { 0%, 50% { opacity: 1 } 51%, 100% { opacity: 0 } }
+  </style>
+  <g transform="translate(10 0)">
+    <!-- Equal 20-unit cells keep the signal and decoded text in sync. -->
+    <g class="signal">
+      <rect width="860" height="40" fill="none"/>
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M2.25 18h2.5M8.25 18h.01M11.75 18h2.5M17.75 18h.01"/>
+        <path d="M22 18h2.22M27.33 18h2.22M32.67 18h.01M35.78 18h2.22"/>
+        <path d="M62.25 18h2.5M68.25 18h.01M71.75 18h2.5M77.75 18h.01"/>
+        <path d="M82 18h2.22M87.33 18h2.22M92.67 18h.01M95.78 18h2.22"/>
+        <path d="M122.25 18h2.5M128.25 18h.01M131.75 18h2.5M137.75 18h.01"/>
+        <path d="M142 18h2.22M147.33 18h2.22M152.67 18h.01M155.78 18h2.22"/>
+        <path d="M185.25 18h2.5M191.25 18h.01M194.75 18h.01"/>
+        <path d="M210 18h.01"/>
+        <path d="M245.75 18h2.5M251.75 18h2.5"/>
+        <path d="M262.75 18h2.5M268.75 18h2.5M274.75 18h2.5"/>
+        <path d="M285.25 18h.01M288.75 18h2.5M294.75 18h.01"/>
+        <path d="M306.5 18h.01M310 18h.01M313.5 18h.01"/>
+        <path d="M330 18h.01"/>
+        <path d="M362.25 18h2.5M368.25 18h.01M371.75 18h2.5M377.75 18h.01"/>
+        <path d="M382.75 18h2.5M388.75 18h2.5M394.75 18h2.5"/>
+        <path d="M408.25 18h.01M411.75 18h.01"/>
+        <path d="M427 18h2.5M433 18h.01"/>
+        <path d="M507 18h.01M510.5 18h2.5"/>
+        <path d="M527 18h2.5M533 18h.01"/>
+        <path d="M542 18h2.22M547.33 18h.01M550.44 18h2.22M555.78 18h2.22"/>
+        <path d="M562.75 18h2.5M568.75 18h2.5M574.75 18h2.5"/>
+        <path d="M587 18h2.5M593 18h.01"/>
+        <path d="M610 18h.01"/>
+        <path d="M642.75 18h2.5M648.75 18h2.5M654.75 18h2.5"/>
+        <path d="M667 18h2.5M673 18h.01"/>
+        <path d="M708.75 18h2.5"/>
+        <path d="M724.75 18h.01M728.25 18h.01M731.75 18h.01M735.25 18h.01"/>
+        <path d="M750 18h.01"/>
+        <path d="M787 18h.01M790.5 18h2.5"/>
+        <path d="M808.25 18h.01M811.75 18h.01"/>
+        <path d="M825.25 18h.01M828.75 18h2.5M834.75 18h.01"/>
+        <path d="M842 18h.01M844.49 18h.01M846.98 18h1.78M851.24 18h1.78M855.51 18h.01M858 18h.01"/>
+      </g>
+      <circle cx="470" cy="18" r="2" fill="var(--gold)"/>
+    </g>
+    <g class="message">
+      <rect width="860" height="40" fill="none"/>
+      <text x="10 30 50 70 90 110 130 150 170 190 210 230 250 270 290 310 330 350 370 390 410 430 450 470 490 510 530 550 570 590 610 630 650 670 690 710 730 750 770 790 810 830 850" y="27">CQ CQ CQ DE MORSE COIN · Anyone on the air?</text>
+    </g>
+    <rect class="cursor" x="-1" y="6" width="2" height="25" fill="var(--gold)"/>
+  </g>
+</svg>

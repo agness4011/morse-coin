@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/cq.svg" width="800" alt="CQ CQ CQ DE MORSE COIN · Anyone on the air?">
+</p>
+
 <h1 align="center">
   <img src="docs/morse-coin.svg" width="420" alt="Morse Coin">
 </h1>
