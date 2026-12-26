@@ -6,6 +6,7 @@ import { exclusionKey } from "@/lib/analytics";
 import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 import { Button } from "@/components/ui";
+import { SignupAnalysis } from "./SignupAnalysis";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
 const date=(t:number)=>new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+clock(t);
@@ -269,6 +270,7 @@ export default function Dashboard(){
         <span>{clock(data.time)} · 30초 갱신</span>
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
+      <SignupAnalysis token={key}/>
       <div className="ops-tabs" role="group" aria-label="실시간 접속자 및 GA4 기간별 통계 필터">
         {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
           onClick={()=>setSegment(id)}>{segments[id]}</button>)}

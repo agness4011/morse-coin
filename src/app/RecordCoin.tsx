@@ -6,6 +6,7 @@ import { useLanguage } from "@/app/Language";
 
 import { useEffect, useRef, useState } from "react";
 import { drawFace } from "./face";
+import { useImpression } from "./StudyProgress";
 
 function renderCoin(canvas: HTMLCanvasElement, learned: string) {
   const c = canvas.getContext("2d")!;
@@ -25,9 +26,12 @@ function renderCoin(canvas: HTMLCanvasElement, learned: string) {
   c.restore();
 }
 
-export function RecordCoin({learned, downloadable=false}:{learned:string; downloadable?:boolean}) {
+export function RecordCoin({learned, downloadable=false,onSaveRequest}:{learned:string; downloadable?:boolean;onSaveRequest?:()=>void}) {
   const {t}=useLanguage();
   const canvas=useRef<HTMLCanvasElement>(null);
+  const saveRef=useImpression<HTMLButtonElement>(onSaveRequest?"coin_save":"",()=>{
+    if (onSaveRequest) track("login_prompt_view",{prompt_source:"coin_save"});
+  });
   const [failed,setFailed]=useState(false);
 
   useEffect(()=>{
@@ -51,11 +55,11 @@ export function RecordCoin({learned, downloadable=false}:{learned:string; downlo
   const coin=<canvas ref={canvas} className="record-coin" width={1200} height={1200}
     role="img" aria-label={learned ? t("학습한 알파벳 ")+[...learned].sort().join(", ") : t("아직 학습한 알파벳이 없는 동전")}/>;
 
-  if (!downloadable) return coin;
+  if (!downloadable && !onSaveRequest) return coin;
   return <>
     <div className="coin-preview relative">
       {coin}
-      <button type="button" className="coin-save" onClick={save} aria-label={t("동전 이미지 저장")} title={t("동전 이미지 저장")}>
+      <button ref={saveRef} type="button" className="coin-save" onClick={onSaveRequest ?? save} aria-label={t("동전 이미지 저장")} title={t("동전 이미지 저장")}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
         </svg>

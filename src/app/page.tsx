@@ -10,6 +10,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { alphabet, letters, playSignal } from "@/lib/morse";
 import { Header } from "./Header";
+import type { AccountHandle } from "./Account";
+import { StudyProgress } from "./StudyProgress";
 import { LoadingOverlay } from "./LoadingOverlay";
 import { useStudy } from "@/lib/study";
 
@@ -48,6 +50,7 @@ function Wordmark({play,active}:{play:(key:string,index:number)=>void;active:num
 }
 
 export default function Home() {
+  const account=useRef<AccountHandle>(null);
   const {t}=useLanguage();
   const audio = useRef<AudioContext | null>(null);
   const current = useRef<OscillatorNode | null>(null);
@@ -73,7 +76,7 @@ export default function Home() {
 
   return (
     <main className="exhibit">
-      <Header/>
+      <Header accountRef={account}/>
       <Wordmark play={play} active={playing ? activeGlyph : null}/>
       <section className="receiver">
         <figure>
@@ -112,6 +115,7 @@ export default function Home() {
               {alphabet.map((key,i)=><i key={key} data-filled={i<learned.length}/>)}
             </div>
           </div>
+          <StudyProgress source="home_progress" account={account}/>
         </div>
       </section>
     </main>

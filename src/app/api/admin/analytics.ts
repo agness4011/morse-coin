@@ -4,21 +4,27 @@ import type { Range } from "../../admin/types";
 let auth: GoogleAuth | undefined;
 type Row = { dimensionValues:{value:string}[]; metricValues:{value:string}[] };
 
-export async function analytics(range:Range) {
+export async function gaClient() {
   const id = process.env.GA4_PROPERTY_ID;
   const credentials = process.env.GA4_SERVICE_ACCOUNT_JSON;
   if (!id || !/^\d+$/.test(id) || !credentials) return null;
   auth ??= new GoogleAuth({credentials:JSON.parse(credentials),scopes:["https://www.googleapis.com/auth/analytics.readonly"]});
   const token = await auth.getAccessToken();
-  async function report(method:string, body:object) {
-    const res = await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+id+":"+method,{
+  return async function report(method:string, body:object) {
+    const version=method==="runFunnelReport"?"v1alpha":"v1beta";
+    const res = await fetch("https://analyticsdata.googleapis.com/"+version+"/properties/"+id+":"+method,{
       method:"POST",cache:"no-store",signal:AbortSignal.timeout(6500),
       headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify(body),
     });
     if (!res.ok) throw Error("GA4");
     return res.json();
-  }
+  };
+}
+
+export async function analytics(range:Range) {
+  const report=await gaClient();
+  if (!report) return null;
   const dates = ["today","6daysAgo","27daysAgo"];
   const summaryQuery={
     dateRanges:dates.map(startDate=>({startDate,endDate:"today",name:startDate})),

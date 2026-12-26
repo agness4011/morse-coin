@@ -14,7 +14,20 @@ export function canMeasure() {
 
 type Mode = {difficulty:Difficulty};
 type Release = {release_version:string};
+export type PromptSource = "home_progress"|"lesson_result"|"record_preview"|"coin_save";
+type Prompt = {prompt_source:PromptSource};
+type Streak = {streak_days:number};
 type Events = {
+  signup_form_view:{prompt_source:PromptSource|"header"};
+  signup_form_submit:{prompt_source:PromptSource|"header"};
+  login_prompt_view:Prompt;
+  login_prompt_click:Prompt;
+  signup_conversion:Prompt;
+  login_conversion:Prompt;
+  record_preview_open:{preview_source:"home_progress"|"lesson_result"|"header"};
+  streak_view:Streak & {streak_location:"home"|"activity"|"record"};
+  streak_continue_click:Streak;
+  streak_extended:Streak;
   updates_open:Release;
   updates_feature_click:Release & {feature_name:"glossary"|"abbreviation_practice"|"morse_converter"};
   updates_contact_click:Release;
@@ -34,6 +47,7 @@ type Events = {
   feedback_submit:{feedback_type:"issue"|"suggestion"};
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
+  |"signup_exposure_a"|"signup_exposure_b"
   |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
 
@@ -46,4 +60,9 @@ export function track(name:string,params:Record<string,string|number>={},onSent?
   const group=window.location.pathname.split("/")[1] || "home";
   const page_group=["home","lesson","practice","duel","chat","guide","coin"].includes(group)?group:"other";
   sendGAEvent("event",name,{page_group,...params,...(onSent && {event_callback:onSent})});
+  // The Data API cannot filter unregistered custom parameters. Keep the original
+  // funnel events and use separate, bounded event names for source breakdowns.
+  if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {
+    sendGAEvent("event",name+"_"+params.prompt_source,{page_group});
+  }
 }
