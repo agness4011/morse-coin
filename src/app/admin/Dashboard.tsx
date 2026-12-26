@@ -270,6 +270,7 @@ export default function Dashboard(){
         <span>{clock(data.time)} · 30초 갱신</span>
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
+      <SignupAnalysis token={key}/>
       <div className="ops-tabs" role="group" aria-label="실시간 접속자 및 GA4 기간별 통계 필터">
         {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
           onClick={()=>setSegment(id)}>{segments[id]}</button>)}
@@ -288,7 +289,6 @@ export default function Dashboard(){
         {!ga?.totalsByPeriod && <small>GA4 기간별 보고서를 불러오지 못했습니다.</small>}
         <small>로그인 상태 기준 · 구분 전 기록은 전체에만 포함됩니다. 로그인 전후로 방문한 사용자는 양쪽에 표시될 수 있습니다.</small>
       </section>
-      <SignupAnalysis token={key}/>
       <div className="ops-stats">
         {([["활성 사용자",ga?.active,"GA4 · 최근 30분"],["대결 진행",rooms?.duels,"대기 "+n(rooms?.duelQueue)+"명"],
           ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)

@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import type { SignupReport } from "../api/admin/signup";
 
 const labels={home_progress:"홈 진도",lesson_result:"레슨 결과",record_preview:"내 기록",coin_save:"동전 저장"};
+const launchKey="morse-coin.admin.signup-launch";
+const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"});
+function savedLaunch() {
+  try {
+    const value=localStorage.getItem(launchKey);
+    return value && /^20\d\d-\d\d-\d\d$/.test(value) && value<=today() ? value : "";
+  } catch { return ""; }
+}
 const count=(n?:number)=>n==null?"—":n.toLocaleString("ko-KR");
 const rate=(n?:number,d?:number)=>d && n!=null ? n/d*100 : null;
 const percent=(n:number|null)=>n==null?"—":n.toFixed(2)+"%";
@@ -58,6 +66,31 @@ function Daily({daily}:{daily:SignupReport["daily"]}) {
   </>;
 }
 
+function SourceRanking({items}:{items:SignupReport["breakdown"]}) {
+  const [base,setBase]=useState<0|1>(1);
+  const score=(v:number[]|null)=>rate(v?.[2],v?.[base]);
+  const sorted=[...items].sort((x,y)=>(score(y.values)??-1)-(score(x.values)??-1));
+  return <>
+    <div className="ops-bar">
+      <h3>가입 유도 위치별 순위</h3>
+      <div className="ops-tabs" role="group" aria-label="가입률 계산 기준">
+        <button aria-pressed={base===0} onClick={()=>setBase(0)}>노출 대비</button>
+        <button aria-pressed={base===1} onClick={()=>setBase(1)}>클릭 대비</button>
+      </div>
+    </div>
+    <table aria-label="가입 유도 위치별 사용자 수와 전환율">
+      <thead><tr><th>위치</th><th>노출</th><th>클릭</th><th>가입</th><th>가입률</th></tr></thead>
+      <tbody>{sorted.map(({source,values:v})=>{
+        const value=score(v);
+        const rank=value===null ? null : sorted.findIndex(item=>score(item.values)===value)+1;
+        return <tr key={source}><th scope="row">{rank && <span className="text-brass">{rank}. </span>}{labels[source]}</th>
+          <td>{count(v?.[0])}</td><td>{count(v?.[1])}</td><td>{count(v?.[2])}</td><td>{percent(value)}</td></tr>;
+      })}</tbody>
+    </table>
+    <small>동전 저장은 비회원 미리보기의 저장 아이콘입니다. 한 사용자가 여러 위치에 포함될 수 있습니다.</small>
+  </>;
+}
+
 function Results({data}:{data:SignupReport}) {
   const {a,b,overall,prompt,form,breakdown,before,after,daily}=data;
   const complete=before && after && before.covered===daily.length && after.covered===daily.length;
@@ -77,13 +110,7 @@ function Results({data}:{data:SignupReport}) {
       <Funnel title="가입 유도 경로" steps={["전체 방문","안내 노출","버튼 클릭","유도 후 가입"]} values={prompt}/>
       <Funnel title="전체 가입 폼" steps={["폼 열기","입력 검증 후 제출","회원가입 완료"]} values={form}/>
     </div>
-    <h3>유도 위치별 전환 · 클릭 후 가입률 순</h3>
-    <table><thead><tr><th>위치</th><th>노출</th><th>클릭</th><th>가입</th><th>가입률</th></tr></thead>
-      <tbody>{[...breakdown].sort((x,y)=>(rate(y.values?.[2],y.values?.[1])??-1)-(rate(x.values?.[2],x.values?.[1])??-1))
-        .map(({source,values:v})=><tr key={source}><th scope="row">{labels[source]}</th>
-          <td>{count(v?.[0])}</td><td>{count(v?.[1])}</td><td>{count(v?.[2])}</td><td>{percent(rate(v?.[2],v?.[1]))}</td></tr>)}</tbody>
-    </table>
-    <small>한 사용자가 여러 위치에 포함될 수 있습니다. 각 경로는 표시된 순서대로 진행한 사용자만 집계합니다.</small>
+    <SourceRanking items={breakdown}/>
     <Daily daily={daily}/>
     <h3>UX 도입 전후 · 각 {daily.length}일</h3>
     {before && after ? <>
@@ -98,7 +125,7 @@ function Results({data}:{data:SignupReport}) {
 export function SignupAnalysis({token}:{token:string}) {
   const [open,setOpen]=useState(false);
   const [days,setDays]=useState(14);
-  const [launch,setLaunch]=useState("");
+  const [launch,setLaunch]=useState(savedLaunch);
   const [refresh,setRefresh]=useState(0);
   const [result,setResult]=useState<{query:string;data:SignupReport|null}>();
   const query=new URLSearchParams({signup:"1",days:String(days),launch,refresh:String(refresh)}).toString();
@@ -120,9 +147,9 @@ export function SignupAnalysis({token}:{token:string}) {
     return ()=>controller.abort();
   },[token,query,open]);
   return <section className="ops-ga signup-analysis">
-    <div className="ops-bar"><h2>회원가입 전환 분석</h2>
-      <button aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"접기 −":"퍼널 및 A/B 테스트 보기 +"}</button>
-    </div>
+    <h2><button className="signup-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      회원가입 전환 분석 <small>{open?"접기 −":"가입 퍼널 · UX 전후 · A/B 테스트 ＋"}</small>
+    </button></h2>
     {open && <>
       <div className="ops-bar">
         <div className="ops-tabs" role="group" aria-label="가입 분석 기간">
@@ -130,10 +157,12 @@ export function SignupAnalysis({token}:{token:string}) {
         </div>
         <form onSubmit={e=>{
           e.preventDefault();
-          setLaunch(String(new FormData(e.currentTarget).get("launch")||""));
+          const date=String(new FormData(e.currentTarget).get("launch")||"");
+          setLaunch(date);
+          try { localStorage.setItem(launchKey,date); } catch { /* Use this session only. */ }
           setRefresh(v=>v+1);
         }}>
-          <label>UX 도입일 <input type="date" name="launch" defaultValue={launch} max={new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"})}/></label>
+          <label>UX 도입일 <input type="date" name="launch" defaultValue={launch} min="2000-01-01" max={today()}/></label>
           <button>조회 ↻</button>
         </form>
       </div>

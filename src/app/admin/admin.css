@@ -20,6 +20,10 @@
 .ops-ga th:first-child {@apply text-left;}
 .ops-ga td {font:500 clamp(16px,2vw,24px) var(--mono)}
 .signup-analysis h3 { @apply mt-6 mb-3 font-medium text-lg; }
+.ops .signup-analysis .signup-toggle { @apply flex w-full items-center justify-between flex-wrap gap-2 p-0 text-left; font:inherit; letter-spacing:inherit; }
+.signup-analysis .signup-toggle small { letter-spacing:normal; }
+.signup-analysis:has(.signup-toggle[aria-expanded=false]) { padding-bottom:0; }
+.signup-analysis table th:first-child { width:26%; }
 .signup-analysis input { @apply bg-transparent text-inherit p-1; border:1px solid var(--rule); }
 .signup-analysis .ops-stats { @apply mt-4; }
 .signup-analysis .ops-stats b {font-size:clamp(24px,3vw,40px)}
