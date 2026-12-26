@@ -28,7 +28,12 @@
 .ops-grid a {color:var(--brass);font:500 15px var(--mono)}
 .ops-grid p {color:var(--muted)}
 .ops-tabs {justify-content:start;gap:0;border-bottom:1px solid var(--rule)}
-.ops-tabs button[aria-pressed] {color:var(--brass);background:none;box-shadow:inset 0 -2px}
+.ops-tabs button[aria-pressed="true"] {color:var(--brass);background:none;box-shadow:inset 0 -2px}
+.ops-tabs[role="group"] {border-bottom:0}
+.ops-tabs[role="group"] button {box-shadow:none;color:var(--muted)}
+.ops-tabs[role="group"] button[aria-pressed="true"] {color:var(--brass)}
+.ops-tabs[role="group"] button:enabled:is(:hover,:active) {text-decoration:none;transform:none}
+.ops-tabs[role="group"] + .ops-live {border-top:0}
 .ops-chart {padding:22px 0 12px}
 .ops-chart b {font-size:19px;color:var(--ink)}
 .ops-chart svg {width:100%;height:180px;cursor:crosshair;touch-action:pan-y}

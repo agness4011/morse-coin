@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { exclusionKey } from "@/lib/analytics";
 import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
@@ -16,28 +16,29 @@ const missing="연결 확인 필요";
 function Plot({points,unit,empty}:{points:Point[];unit:string;empty:string}) {
   const [hover,setHover]=useState<number>();
   if (!points.length) return <div className="ops-empty">{empty}</div>;
-  const high=Math.max(...points.map(p=>p.value),1);
+  const peak=Math.max(...points.map(p=>p.value));
+  const high=Math.max(peak,1);
   const first=points[0].time, last=points.at(-1)!.time;
   const x=(p:Point)=>last===first?500:1000*(p.time-first)/(last-first);
   const y=(p:Point)=>165-p.value/high*150;
   const focus=points[hover??-1]??points.at(-1)!;
   const line=points.map(p=>x(p)+","+y(p)).join(" ");
-  const label=last-first>86400000?date:clock;
+  const label=unit==="명"?(t:number)=>new Date(t).toTimeString().slice(0,8):last-first>86400000?date:clock;
   return <div className="ops-chart">
-    <div className="ops-row"><b>{n(focus.value)} {unit}</b><span>{date(focus.time)}</span></div>
-    <svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label={label(first)+"부터 "+label(last)+"까지 최대 "+n(high)+unit}
+    <div className="ops-row"><b>{n(focus.value)} {unit}</b><span>{unit==="명"?label(focus.time):date(focus.time)}</span></div>
+    <svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label={label(first)+"부터 "+label(last)+"까지 최대 "+n(peak)+unit}
       onPointerLeave={()=>setHover(undefined)} onPointerMove={e=>{
         const rect=e.currentTarget.getBoundingClientRect();
         const cursor=1000*(e.clientX-rect.left)/rect.width;
         setHover(points.reduce((best,p,i)=>Math.abs(x(p)-cursor)<Math.abs(x(points[best])-cursor)?i:best,0));
       }}>
       {[15,65,115,165].map(v=><line key={v} x1="0" x2="1000" y1={v} y2={v} stroke="var(--rule)" strokeDasharray="4 5"/>)}
-      <polygon points={"0,165 "+line+" 1000,165"} fill="var(--metal)" opacity=".22"/>
+      {points.length>1 && <polygon points={"0,165 "+line+" 1000,165"} fill="var(--metal)" opacity=".22"/>}
       <polyline points={line} fill="none" stroke="var(--brass)" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
       <line x1={x(focus)} x2={x(focus)} y1="5" y2="165" stroke="currentColor" vectorEffect="non-scaling-stroke"/>
       <circle cx={x(focus)} cy={y(focus)} r="5" fill="currentColor"/>
     </svg>
-    <div className="ops-row"><span>{label(first)}</span><span>MAX {n(Math.max(...points.map(p=>p.value)))} {unit}</span><span>{label(last)}</span></div>
+    <div className="ops-row"><span>{label(first)}</span><span>MAX {n(peak)} {unit}</span><span>{label(last)}</span></div>
   </div>;
 }
 
@@ -51,7 +52,8 @@ function Meter({label,value,detail}:{label:string;value?:number|null;detail?:str
 
 type Segment = "all" | Audience;
 const segments={all:"전체",member:"가입 회원",guest:"비회원"};
-function LiveVisitors({token,segment}:{token:string;segment:Segment}){
+type VisitorSample={time:number;all:number;member?:number;guest?:number};
+function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onSample:(counts:LiveCounts)=>void}){
   const [counts,setCounts]=useState<LiveCounts|null>();
   useEffect(()=>{
     const controller=new AbortController();
@@ -65,7 +67,10 @@ function LiveVisitors({token,segment}:{token:string;segment:Segment}){
           signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]),
         });
         const result=response.ok?await response.json():null;
-        if(!controller.signal.aborted) setCounts(result);
+        if(!controller.signal.aborted) {
+          setCounts(result);
+          if(result) onSample(result);
+        }
       }catch{if(!controller.signal.aborted) setCounts(null);}
       finally{busy=false;}
     }
@@ -77,7 +82,7 @@ function LiveVisitors({token,segment}:{token:string;segment:Segment}){
       clearInterval(timer);
       document.removeEventListener("visibilitychange",load);
     };
-  },[token]);
+  },[token,onSample]);
   const selected=segment==="all"?counts:counts?.[segment];
   return <section className="ops-live" aria-label="실시간 접속 현황">
     <div>
@@ -105,7 +110,14 @@ export default function Dashboard(){
   const [data,setData]=useState<Snapshot>();
   const [period,setPeriod]=useState<Range>("1h");
   const [segment,setSegment]=useState<Segment>("all");
-  const [chart,setChart]=useState<"API"|"Web"|"views"|"db">("API");
+  const [chart,setChart]=useState<"visitors"|"API"|"Web"|"views"|"db">("visitors");
+  const [visitors,setVisitors]=useState<VisitorSample[]>([]);
+  const recordVisitors=useCallback((counts:LiveCounts)=>{
+    const time=Date.now();
+    setVisitors(list=>[...list.filter(p=>p.time>time-3600000),{
+      time,all:counts.total,member:counts.member?.total,guest:counts.guest?.total,
+    }]);
+  },[]);
   const [offset,setOffset]=useState(0);
   const [refresh,setRefresh]=useState(0);
   const [pending,setPending]=useState(false);
@@ -114,6 +126,7 @@ export default function Dashboard(){
   const [history,setHistory]=useState<Point[]>([]);
   const previous=useRef<Snapshot|undefined>(undefined);
   function logout(){
+    setVisitors([]);
     setKey(""); setData(undefined); setOffset(0); setCpu(undefined); setHistory([]);
     previous.current=undefined; setError(""); setPending(false);
   }
@@ -179,7 +192,10 @@ export default function Dashboard(){
   const rooms=data?.rooms;
   const db=data?.db;
   const ga=data?.analytics;
-  const samples=chart==="views"?ga?.trend:chart==="db"?history:monitors?.find(m=>m.name===chart)?.samples;
+  const samples=chart==="visitors"?visitors.flatMap(p=>{
+    const value=p[segment];
+    return value==null?[]:[{time:p.time,value}];
+  }):chart==="views"?ga?.trend:chart==="db"?history:monitors?.find(m=>m.name===chart)?.samples;
   const incidents=monitors?.flatMap(m=>m.incidents.map(i=>({...i,name:m.name}))).sort((a,b)=>b.time-a.time);
   return <main className="ops">
     <header><Link href="/">Morse Coin</Link><span>Operations / 01</span>{key && <button onClick={logout}>잠금</button>}</header>
@@ -203,7 +219,7 @@ export default function Dashboard(){
         {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
           onClick={()=>setSegment(id)}>{segments[id]}</button>)}
       </div>
-      <LiveVisitors token={key} segment={segment}/>
+      <LiveVisitors token={key} segment={segment} onSample={recordVisitors}/>
       <section className="ops-ga">
         <div className="ops-bar"><h2>GA4 · {segments[segment]}</h2><small>오늘 포함 · 집계 지연 가능</small></div>
         <table aria-label="GA4 기간별 조회수와 전체 사용자 수">
@@ -225,11 +241,11 @@ export default function Dashboard(){
       <div className="ops-grid">
         <div>
           <div className="ops-bar"><h2>Traffic</h2>
-          {chart!=="db" && <div>{(Object.keys(periods) as Range[]).map(r=><button key={r} disabled={pending} aria-pressed={period===r} onClick={()=>setPeriod(r)}>{periods[r]}</button>)}</div>}</div>
-          <div className="ops-tabs">{(["API","Web","views","db"] as const).map((id,i)=><button key={id} aria-pressed={id===chart} onClick={()=>setChart(id)}>{["API 응답","홈 응답","페이지 조회","DB 처리량"][i]}</button>)}</div>
-          <Plot points={samples??[]} unit={chart==="views"?"PV":chart==="db"?"TX/s":"ms"}
-            empty={chart==="db"&&db?"다음 갱신부터 표시합니다.":chart==="views"?"GA4 보고서 연결 확인 필요":"선택 구간의 응답 기록이 없습니다."}/>
-          <small>{chart==="db"?"현재 탭에서 수집한 최근 1시간 · 커밋과 롤백 합계":chart==="views"?"GA4 집계 지연 가능 · "+periods[period]:"UptimeRobot · 5분 간격 검사"}</small>
+          {chart==="visitors"?<span>{segments[segment]} · 5초 갱신</span>:chart!=="db" && <div>{(Object.keys(periods) as Range[]).map(r=><button key={r} disabled={pending} aria-pressed={period===r} onClick={()=>setPeriod(r)}>{periods[r]}</button>)}</div>}</div>
+          <div className="ops-tabs">{(["visitors","API","Web","views","db"] as const).map((id,i)=><button key={id} aria-pressed={id===chart} onClick={()=>setChart(id)}>{["현재 접속자","API 응답","홈 응답","페이지 조회","DB 처리량"][i]}</button>)}</div>
+          <Plot key={chart+segment} points={samples??[]} unit={chart==="visitors"?"명":chart==="views"?"PV":chart==="db"?"TX/s":"ms"}
+            empty={chart==="visitors"?"아직 접속자 집계가 없습니다.":chart==="db"&&db?"다음 갱신부터 표시합니다.":chart==="views"?"GA4 보고서 연결 확인 필요":"선택 구간의 응답 기록이 없습니다."}/>
+          <small>{chart==="visitors"?"현재 탭에서 수집한 최근 1시간 · 새로고침 시 초기화":chart==="db"?"현재 탭에서 수집한 최근 1시간 · 커밋과 롤백 합계":chart==="views"?"GA4 집계 지연 가능 · "+periods[period]:"UptimeRobot · 5분 간격 검사"}</small>
         </div>
         <div><h2>Database</h2>
           <Meter label="CPU" value={cpu} detail={db && cpu==null?"측정 중":undefined}/>
