@@ -8,9 +8,7 @@
 
 <p align="center">
   <a href="https://morse-coin.vercel.app/">Explore the coin</a> ·
-  <a href="https://morse-coin.vercel.app/lesson">Start a lesson</a> ·
-  <a href="#run-locally">Run locally</a> ·
-  <a href="docs/operations.md">Deployment and operations</a>
+  <a href="https://morse-coin.vercel.app/lesson">Start a lesson</a>
 </p>
 
 [![Morse Coin home screen with the 3D Morse code coin and alphabet controls](docs/home.png)](https://morse-coin.vercel.app/)
@@ -85,11 +83,11 @@ Use the on-screen keys or a keyboard.
 
 ### Duels
 
-The duel and chat demos show two simulated users side by side, connected through a local test database.
+The duel and chat demos show two simulated users side by side.
 
 ![Mina and Theo race to key five letters. Both screens update after each round, and Mina wins 3–2.](docs/duel-demo.gif)
 
-In **easy** duels, send one letter. In **medium**, submit an English word letter by letter. Both players see each result, and a mistake lets you retry that letter. In **hard**, answer a localized trivia question with one English word in Morse. The first complete correct answer processed by the server earns a point.
+In **easy** duels, send one letter. In **medium**, submit an English word letter by letter. Both players see each result, and a mistake lets you retry that letter. In **hard**, answer a localized trivia question with one English word in Morse. The first player to submit the full correct answer earns a point.
 
 ### Random chat
 
@@ -104,36 +102,3 @@ Chat has its own queue. Messages can contain up to 40 characters. You can send t
 Search for **QTH** to find out how operators ask about station location. Select the play button to hear the code.
 
 ![Typing QTH filters the glossary to the station location entry. The play button switches to stop during playback.](docs/guide-demo.gif)
-
-## Run locally
-
-Use **Node.js 22** and **pnpm 10.34.3**.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Open [localhost:3000](http://localhost:3000). The coin and lessons work without credentials. With no Supabase URL, the development server uses an in-memory PGlite database for duels and chat. Restarting the server clears that database.
-
-To try a duel alone, open a regular window and a private window, choose different nicknames, and join the same difficulty. Tabs in one browser profile share a session.
-
-For accounts, persistent multiplayer, and feedback, follow the [Supabase setup](docs/operations.md#connect-supabase).
-
-### Checks
-
-```sh
-pnpm test
-pnpm lint
-pnpm type-check
-pnpm build
-pnpm test:load
-```
-
-The load test simulates 100 users in a local database. It makes no requests to production.
-
-## Project
-
-Built with Next.js App Router, TypeScript, React Three Fiber, Drei, the Web Audio API, Zustand, and Supabase. The [operations guide](docs/operations.md) covers deployment, monitoring, analytics, and quiz generation.
-
-[Privacy](https://morse-coin.vercel.app/privacy) · [Terms](https://morse-coin.vercel.app/terms) · [Third-party notices](public/third-party-notices.txt) · [Contact](mailto:morsecoin.contact@gmail.com)
