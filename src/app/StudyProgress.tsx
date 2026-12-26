@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { track, type PromptSource } from "@/lib/analytics";
-import { localDay, studyStreak, useStudy } from "@/lib/study";
+import { localDay, studyStreak, useStudy, useMembership } from "@/lib/study";
 import type { AccountHandle } from "./Account";
 import { useLanguage } from "./Language";
 
@@ -22,8 +22,8 @@ export function useToday() {
   return today;
 }
 
-function useImpression(key:string, send:()=>void) {
-  const ref=useRef<HTMLDivElement>(null);
+export function useImpression<T extends HTMLElement=HTMLDivElement>(key:string, send:()=>void) {
+  const ref=useRef<T>(null);
   const seen=useRef("");
   const report=useEffectEvent(send);
   useEffect(()=>{
@@ -77,8 +77,10 @@ export function GuestPrompt({source,onJoin,onPreview}:{
 
 export function StudyProgress({source,account}:{source:"home_progress"|"lesson_result";account:RefObject<AccountHandle|null>}) {
   const {ready,profile}=useStudy();
+  const group=useMembership(s=>s.group);
   if (!ready) return null;
   if (profile) return source==="home_progress" ? <Streak location="home"/> : null;
+  if (group!=="B") return null;
   return <GuestPrompt source={source} onJoin={()=>account.current?.join(source)}
     onPreview={()=>account.current?.preview(source)}/>;
 }

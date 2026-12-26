@@ -24,7 +24,30 @@ type State = Progress & {ready:boolean;profile?:Profile;warning:string};
 const guestKey = "morse-coin.guest.v1";
 const empty: Progress = {activity:{},learned:"",history:[],lesson:1};
 export const useStudy = create<State>(()=>({...empty,ready:false,warning:""}));
-export const useMembership = create<{member?:boolean}>(()=>({}));
+export type SignupGroup = "A"|"B";
+export const useMembership = create<{member?:boolean;group?:SignupGroup}>(()=>({}));
+const experimentKey="morse-coin.signup.v1";
+
+export function setMembership(member:boolean) {
+  if (member) {
+    useMembership.setState({member:true,group:undefined});
+    return;
+  }
+  // Keep the same allocation across routes and repeat visits on this browser.
+  let group=useMembership.getState().group;
+  try {
+    const saved=localStorage.getItem(experimentKey);
+    if (saved==="A" || saved==="B") group=saved;
+    else {
+      group ??= Math.random()<0.5 ? "A" : "B";
+      localStorage.setItem(experimentKey,group);
+    }
+  } catch {
+    // Without persistent storage, show the original UI outside the experiment.
+    group=undefined;
+  }
+  useMembership.setState({member:false,group});
+}
 
 export function guestProgress(): Progress {
   try {

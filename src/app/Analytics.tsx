@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { canMeasure, exclusionKey } from "@/lib/analytics";
+import { canMeasure, exclusionKey, track } from "@/lib/analytics";
 
 function subscribe(refresh:()=>void) {
   window.addEventListener("storage",refresh);
@@ -16,7 +16,8 @@ function subscribe(refresh:()=>void) {
 
 export function Analytics({gaId}:{gaId:string}) {
   const enabled=useSyncExternalStore(subscribe,canMeasure,()=>false);
-  const member=useMembership(s=>s.member);
+  const {member,group}=useMembership();
+  const exposed=useRef(false);
   useLayoutEffect(()=>{
     if(!enabled || member===undefined) return;
     // Queue before the initial automatic page_view. Do not send another config event.
@@ -26,8 +27,13 @@ export function Analytics({gaId}:{gaId:string}) {
       // eslint-disable-next-line prefer-rest-params -- gtag reads Arguments objects from the data layer.
       if(args.length) w.dataLayer?.push(arguments);
     }
-    queue("set",{content_group:member?"member":"guest"});
-  },[member,enabled]);
+    queue("set",{content_group:member?"member":"guest",experiment_group:group??"none"});
+  },[member,group,enabled]);
+  useEffect(()=>{
+    if (!enabled || member!==false || !group || exposed.current) return;
+    exposed.current=true;
+    track(group==="A"?"signup_exposure_a":"signup_exposure_b");
+  },[enabled,member,group]);
   useEffect(()=>{
     // Also stop the already-loaded tag in other tabs when opting out.
     function disable() {

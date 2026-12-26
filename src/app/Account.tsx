@@ -8,7 +8,7 @@ import { useLanguage } from "@/app/Language";
 import Link from "next/link";
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
-import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, useMembership } from "@/lib/study";
+import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, useMembership, setMembership } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
 import { Button, Dialog, Field, Meter } from "@/components/ui";
@@ -16,13 +16,13 @@ import { Button, Dialog, Field, Meter } from "@/components/ui";
 export function StudySession() {
   const {t}=useLanguage();
   useEffect(()=>{
-    if (!configured) { useMembership.setState({member:false}); void loadStudy(); return; }
+    if (!configured) { setMembership(false); void loadStudy(); return; }
     const client=getSupabaseBrowserClient();
     let previous: string | null = null;
     const {data}=client.auth.onAuthStateChange((_,session)=>{
       const id=session && !session.user.is_anonymous ? session.user.id : "";
       if (id===previous) return;
-      useMembership.setState({member:!!id});
+      setMembership(!!id);
       previous=id;
       void loadStudy(id);
     });
@@ -45,6 +45,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
       .sort((a,b)=>a.name.localeCompare(b.name,locale));
   },[locale]);
   const {profile,learned,history,warning}=useStudy();
+  const variant=useMembership(s=>s.group);
   const dialog=useRef<HTMLDialogElement>(null);
   const [open,setOpen]=useState(false);
   const [signup,setSignup]=useState(false);
@@ -64,6 +65,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
   function join(source:PromptSource) {
     origin.current=source;
     track("login_prompt_click",{prompt_source:source});
+    track("signup_form_view",{prompt_source:source});
     show("signup");
   }
   function showPreview(source:"home_progress"|"lesson_result"|"header") {
@@ -83,6 +85,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
     if (!userPattern.test(username)) return setError("아이디는 영문, 숫자, 밑줄 3~20자로 입력하세요.");
     if (signup && !nickPattern.test(nick)) return setError("닉네임은 한글, 영문, 숫자, 밑줄 2~12자로 입력하세요.");
     if (signup && new TextEncoder().encode(password).length>72) return setError("비밀번호는 72바이트까지 입력할 수 있습니다.");
+    if (signup) track("signup_form_submit",{prompt_source:origin.current??"header"});
     setBusy(true);
     let created=false;
     try {
@@ -157,8 +160,11 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
         </>}
         {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
         <Button variant="metal" className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
-        <Button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
-        {!signup && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("내 기록 미리보기")}</Button>}
+        <Button type="button" disabled={busy} onClick={()=>{
+          if (!signup) track("signup_form_view",{prompt_source:origin.current??"header"});
+          setSignup(!signup);setError("");
+        }}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
+        {!signup && variant==="B" && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("내 기록 미리보기")}</Button>}
       </form>}
       {warning && <Button onClick={()=>void logout()}>{t("로그아웃")}</Button>}
       {error && <p role="alert">{t(error)}</p>}

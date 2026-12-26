@@ -6,6 +6,7 @@ import { exclusionKey } from "@/lib/analytics";
 import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 import { Button } from "@/components/ui";
+import { SignupAnalysis } from "./SignupAnalysis";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
 const date=(t:number)=>new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+clock(t);
@@ -287,6 +288,7 @@ export default function Dashboard(){
         {!ga?.totalsByPeriod && <small>GA4 기간별 보고서를 불러오지 못했습니다.</small>}
         <small>로그인 상태 기준 · 구분 전 기록은 전체에만 포함됩니다. 로그인 전후로 방문한 사용자는 양쪽에 표시될 수 있습니다.</small>
       </section>
+      <SignupAnalysis token={key}/>
       <div className="ops-stats">
         {([["활성 사용자",ga?.active,"GA4 · 최근 30분"],["대결 진행",rooms?.duels,"대기 "+n(rooms?.duelQueue)+"명"],
           ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)

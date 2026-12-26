@@ -19,6 +19,16 @@
 .ops-ga th,.ops-ga td {padding:9px 0;border-top:1px solid var(--rule);@apply font-medium;}
 .ops-ga th:first-child {@apply text-left;}
 .ops-ga td {font:500 clamp(16px,2vw,24px) var(--mono)}
+.signup-analysis h3 { @apply mt-6 mb-3 font-medium text-lg; }
+.signup-analysis input { @apply bg-transparent text-inherit p-1; border:1px solid var(--rule); }
+.signup-analysis .ops-stats { @apply mt-4; }
+.signup-analysis .ops-stats b {font-size:clamp(24px,3vw,40px)}
+.signup-analysis .ops-meter i {background:var(--brass)}
+.signup-analysis td {font-size:clamp(13px,1.5vw,19px)}
+.signup-days { @apply flex h-28 my-2 gap-0.5; border-bottom:1px solid var(--rule); }
+.ops .signup-days button { @apply flex items-end flex-1 min-w-0; padding:0; background:var(--track); }
+.signup-days i { @apply w-full bg-brass; }
+.signup-days [aria-current=true] {outline:1px solid var(--ink)}
 .ops-stats>div {@apply grid;gap:5px;padding:0 2vw;border-left:1px solid var(--rule);}
 .ops-stats>div:first-child {@apply pl-0;border:none;}
 .ops-stats b {font:500 clamp(32px,4vw,58px)/1.3 var(--mono);letter-spacing:-.06em}

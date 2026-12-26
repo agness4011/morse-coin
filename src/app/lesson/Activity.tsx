@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useToday, Streak } from "../StudyProgress";
-import { localDay, useStudy } from "@/lib/study";
+import { localDay, useStudy, useMembership } from "@/lib/study";
 import { useLanguage } from "../Language";
 import { Row } from "@/components/ui";
 
@@ -14,10 +14,11 @@ function intensity(count:number) {
 
 export function Activity() {
   const activity=useStudy(s=>s.activity);
+  const showStreak=useMembership(s=>s.member || s.group==="B");
   const today=useToday();
   return today ? <>
     <ActivityGrid today={today} activity={activity}/>
-    <Streak location="activity"/>
+    {showStreak && <Streak location="activity"/>}
   </> : null;
 }
 
