@@ -13,7 +13,11 @@ export function canMeasure() {
 }
 
 type Mode = {difficulty:Difficulty};
+type Release = {release_version:string};
 type Events = {
+  updates_open:Release;
+  updates_feature_click:Release & {feature_name:"glossary"|"abbreviation_practice"|"morse_converter"};
+  updates_contact_click:Release;
   match_wait_prompt:Partial<Mode>;
   match_wait_refresh:Partial<Mode>;
   coin_click:{letter:string;control:"wordmark"|"coin"|"alphabet"|"next"|"previous"|"replay"};
@@ -31,7 +35,7 @@ type Events = {
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
   |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
-  |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click";
+  |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
 
 // Only predefined, non-content parameters. Never forward form or chat values.
 export function track(name:SimpleEvent):void;

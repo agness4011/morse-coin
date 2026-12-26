@@ -36,6 +36,7 @@ export function Feedback() {
   function toggleMessage() {
     if (tone) return stopMessage();
     const next=play(creatorMessage);
+    track("creator_message_play");
     next.onended=()=>setTone(current=>current===next ? null : current);
     setTone(next);
   }
