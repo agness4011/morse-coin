@@ -8,6 +8,17 @@ export function localDay(date=new Date()) {
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
 }
 
+export function studyStreak(activity:Record<string,number>,today:string) {
+  const date=new Date(today+"T12:00:00");
+  if (!activity[today]) date.setDate(date.getDate()-1);
+  let days=0;
+  while (activity[localDay(date)]>0) {
+    days++;
+    date.setDate(date.getDate()-1);
+  }
+  return days;
+}
+
 type Progress = {activity:Record<string,number>;learned:string;history:Attempt[];lesson:number};
 type State = Progress & {ready:boolean;profile?:Profile;warning:string};
 const guestKey = "morse-coin.guest.v1";

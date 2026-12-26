@@ -14,7 +14,18 @@ export function canMeasure() {
 
 type Mode = {difficulty:Difficulty};
 type Release = {release_version:string};
+export type PromptSource = "home_progress"|"lesson_result"|"record_preview"|"coin_save";
+type Prompt = {prompt_source:PromptSource};
+type Streak = {streak_days:number};
 type Events = {
+  login_prompt_view:Prompt;
+  login_prompt_click:Prompt;
+  signup_conversion:Prompt;
+  login_conversion:Prompt;
+  record_preview_open:{preview_source:"home_progress"|"lesson_result"|"header"};
+  streak_view:Streak & {streak_location:"home"|"activity"|"record"};
+  streak_continue_click:Streak;
+  streak_extended:Streak;
   updates_open:Release;
   updates_feature_click:Release & {feature_name:"glossary"|"abbreviation_practice"|"morse_converter"};
   updates_contact_click:Release;

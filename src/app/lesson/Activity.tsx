@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useToday, Streak } from "../StudyProgress";
 import { localDay, useStudy } from "@/lib/study";
 import { useLanguage } from "../Language";
 import { Row } from "@/components/ui";
@@ -13,20 +14,11 @@ function intensity(count:number) {
 
 export function Activity() {
   const activity=useStudy(s=>s.activity);
-  const [today,setToday]=useState("");
-
-  useEffect(()=>{
-    const refresh=()=>setToday(localDay());
-    refresh();
-    const timer=setInterval(refresh,60000);
-    window.addEventListener("focus",refresh);
-    return ()=>{
-      clearInterval(timer);
-      window.removeEventListener("focus",refresh);
-    };
-  },[]);
-
-  return today ? <ActivityGrid today={today} activity={activity}/> : null;
+  const today=useToday();
+  return today ? <>
+    <ActivityGrid today={today} activity={activity}/>
+    <Streak location="activity"/>
+  </> : null;
 }
 
 export function ActivityGrid({today,activity}:{today:string;activity:Record<string,number>}) {

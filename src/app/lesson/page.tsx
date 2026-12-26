@@ -11,7 +11,9 @@ import "./lesson.css";
 import MorseConverter from "./MorseConverter";
 import { Activity } from "./Activity";
 import { Header } from "../Header";
-import { useStudy, recordStudy } from "@/lib/study";
+import { useStudy, recordStudy, coinThreshold, localDay, studyStreak } from "@/lib/study";
+import type { AccountHandle } from "../Account";
+import { StudyProgress } from "../StudyProgress";
 import { Button, Meter, Row } from "@/components/ui";
 
 const storageKey = "morse-coin.cw.v1";
@@ -19,6 +21,7 @@ const levels = Array.from(order.slice(1),(_,i) => i+1);
 const format = (seconds: number) => Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
 
 export default function Lesson() {
+  const account=useRef<AccountHandle>(null);
   const {t}=useLanguage();
   const {lesson:level,history,ready,profile}=useStudy();
   const [settings,setSettings] = useState(defaults);
@@ -125,7 +128,10 @@ export default function Lesson() {
     track("lesson_submit",{lesson_level:level,wpm:playedWith.speed,accuracy:report.score});
     setResult(report);
     const correct=report.pairs.filter(([a,b])=>a===b).map(([a])=>a).join("");
+    const today=localDay();
+    const firstToday=!useStudy.getState().activity[today];
     recordStudy(correct,{level,score:report.score,speed:playedWith.speed,effective:playedWith.effective},level);
+    if (ready && firstToday) track("streak_extended",{streak_days:studyStreak(useStudy.getState().activity,today)});
   }
 
   function adjust(key: keyof Settings, value: number) {
@@ -137,7 +143,7 @@ export default function Lesson() {
 
   return (
     <main className="course">
-      <Header/>
+      <Header accountRef={account}/>
       <div className="workbench grid grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)] gap-[6%] py-[6vh]">
         <article>
           <Row className="line">
@@ -178,6 +184,7 @@ export default function Lesson() {
                 <span key={i} className={a!==b ? "miss" : ""}>{a || "∅"}<br/>{b || "∅"}</span>)}</div>
               <p>{result.score<90 ? t("같은 레슨에서 90%에 도전해 보세요.") : level===40 ? t("마지막 레슨을 통과했어요!") : t("다음 레슨을 시작할 준비가 됐어요.")}</p>
               {result.score>=90 && level<40 && <Button variant="primary" onClick={() => changeLevel(level+1)}>{t("다음 레슨 →")}</Button>}
+              {result.score>=coinThreshold && <StudyProgress source="lesson_result" account={account}/>}
             </div>}
           </div>
           {notice && <p role="alert">{t(notice)}</p>}

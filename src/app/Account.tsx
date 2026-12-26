@@ -1,11 +1,12 @@
 "use client";
 
-import { track } from "@/lib/analytics";
+import { track, type PromptSource } from "@/lib/analytics";
+import { GuestPrompt, Streak } from "./StudyProgress";
 
 import { useLanguage } from "@/app/Language";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type FormEvent, type Ref } from "react";
 import { countries, emailFor, userPattern, nickPattern } from "@/lib/member";
 import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, useMembership } from "@/lib/study";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -31,7 +32,12 @@ export function StudySession() {
   return warning ? <div className="save-warning" role="alert">{t(warning)}</div> : null;
 }
 
-export function Account() {
+export type AccountHandle = {
+  join:(source:PromptSource)=>void;
+  preview:(source:"home_progress"|"lesson_result"|"header")=>void;
+};
+
+export function Account({ref}:{ref?:Ref<AccountHandle>}) {
   const {t,locale}=useLanguage();
   const regions=useMemo(()=>{
     const names=new Intl.DisplayNames([locale],{type:"region"});
@@ -44,6 +50,27 @@ export function Account() {
   const [signup,setSignup]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [preview,setPreview]=useState(false);
+  const origin=useRef<PromptSource|null>(null);
+
+  function show(view:"login"|"signup"|"preview") {
+    setError("");
+    setSignup(view==="signup");
+    setPreview(view==="preview");
+    setOpen(true);
+    if (!dialog.current?.open) dialog.current?.showModal();
+    dialog.current?.scrollTo(0,0);
+  }
+  function join(source:PromptSource) {
+    origin.current=source;
+    track("login_prompt_click",{prompt_source:source});
+    show("signup");
+  }
+  function showPreview(source:"home_progress"|"lesson_result"|"header") {
+    track("record_preview_open",{preview_source:source});
+    show("preview");
+  }
+  useImperativeHandle(ref,()=>({join,preview:showPreview}));
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,6 +101,7 @@ export function Account() {
         });
         if (!response.ok) return setError((await response.json()).error);
         track("sign_up");
+        if (origin.current) track("signup_conversion",{prompt_source:origin.current});
         created=true;
       }
       const {data,error}=await client.auth.signInWithPassword({email:emailFor(username),password});
@@ -87,7 +115,10 @@ export function Account() {
         return setError("아이디 또는 비밀번호를 확인하세요.");
       }
       if (created) await importGuest(data.user.id);
-      else track("login");
+      else {
+        track("login");
+        if (origin.current) track("login_conversion",{prompt_source:origin.current});
+      }
       window.location.reload();
     } catch {
       setError(created ? "가입은 완료했지만 기록 동기화에 실패했습니다." : "연결할 수 없습니다. 잠시 후 다시 시도하세요.");
@@ -95,21 +126,27 @@ export function Account() {
   }
 
   return <>
-    <button className="account-link" onClick={()=>{setError("");setOpen(true);dialog.current?.showModal();}}>
+    <button className="account-link" onClick={()=>{origin.current=null;show("login");}}>
       {profile ? t("내 기록") : t("로그인")}
     </button>
-    <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : signup ? t("회원가입") : t("로그인")}
+    <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : preview ? t("내 기록 미리보기") : signup ? t("회원가입") : t("로그인")}
       aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
       onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
-      {profile ? <>
-        <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>
-        {open && <RecordCoin key={learned} learned={learned} downloadable/>}
+      {profile || preview ? <>
+        {profile && <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>}
+        {open && <RecordCoin key={learned} learned={learned} downloadable={!!profile}
+          onSaveRequest={profile ? undefined : ()=>join("coin_save")}/>}
         <h3>{t("학습한 알파벳")} {learned.length} / 26</h3>
         <Meter value={learned.length} max={26} />
         <p className="coin-rule">{t("레슨 정답률이 {score}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.").replace("{score}",String(coinThreshold))}</p>
         <p>{t("최근 레슨")} {history[0] ? history[0].level+" · "+history[0].score+"%" : t("기록 없음")}</p>
+        {open && <Streak location="record"/>}
         <Link href="/lesson" onClick={()=>dialog.current?.close()}>{t("레슨 기록 보기 →")}</Link>
-        <Button variant="metal" className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</Button>
+        {profile ? <Button variant="metal" className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</Button> :
+          <>
+            <p className="coin-rule">{t("가입하면 이 기기의 기록을 이어받고 동전 이미지를 저장할 수 있어요.")}</p>
+            {open && <GuestPrompt source="record_preview" onJoin={()=>join("record_preview")}/>}
+          </>}
       </> : <form onSubmit={submit} key={String(signup)}>
         <Field label={t("아이디")}><input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></Field>
         <Field label={t("비밀번호")}><input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/></Field>
@@ -121,6 +158,7 @@ export function Account() {
         {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
         <Button variant="metal" className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
         <Button type="button" disabled={busy} onClick={()=>{setSignup(!signup);setError("");}}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
+        {!signup && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("내 기록 미리보기")}</Button>}
       </form>}
       {warning && <Button onClick={()=>void logout()}>{t("로그아웃")}</Button>}
       {error && <p role="alert">{t(error)}</p>}

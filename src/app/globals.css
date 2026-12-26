@@ -144,6 +144,12 @@ dialog.account-box input:is([name="username"], [name="password"]):focus {
 
 
 .account-box progress { @apply w-full; accent-color:var(--brass); }
+.study-actions { @apply flex flex-wrap items-center justify-between gap-x-3 mt-2; font: 14px/1.5 var(--font-text); }
+.study-actions strong { @apply font-medium text-brass; }
+.study-actions a, .study-actions button { @apply inline-flex items-center min-h-11 text-ink no-underline; }
+.study-actions button, .course .study-actions button { padding:0; border:0; font:inherit; }
+.study-actions button:first-child:not(:only-child) { @apply text-muted; }
+.study-actions :is(a,button):hover { @apply underline underline-offset-4; }
 @media(max-width:1050px) {
   main { width:calc(100% - 32px); }
   header strong { font-size:22px; gap:7px; }
