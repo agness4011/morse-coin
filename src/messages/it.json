@@ -542,8 +542,18 @@
     "CAopen": "Una volta presentati i risultati, utilizzare la chiave emailata per richiedere il certificato e il segno di chiamata iniziale da ISED. Scopri i tuoi privilegi.",
     "AUqualify": "Passare le valutazioni della Fondazione con un valutatore accreditato e richiedere il riconoscimento ACMA.",
     "AUopen": "Richiedi ACMA per un segnale di chiamata. Le stazioni amatoriali ordinari operano in base alle condizioni di licenza di classe per la loro qualificazione.",
-    "DEqualify": "Verificare i privilegi N, E e A e registrarsi per l'esame Bundesnetzagentur appropriato.",
-    "DEopen": "Utilizzare il certificato di esame per richiedere l'autorizzazione operativa e un segno di chiamata personale. Controlla la banda e i limiti di potenza."
+    "DEqualify": "Confronta le abilitazioni delle classi N, E e A e iscriviti al relativo esame presso la Bundesnetzagentur.",
+    "DEopen": "Con il certificato di esame, richiedi l’autorizzazione a operare e il nominativo personale. Verifica le bande e i limiti di potenza della tua classe.",
+    "RUqualify": "Consulta il programma per la categoria iniziale 4 sul sito dell’associazione russa СРР e cerca la commissione d’esame più vicina.",
+    "RUopen": "Una volta ottenuta la qualifica, richiedi il nominativo al ГРЧЦ. Prima di trasmettere verifica con Roskomnadzor i requisiti per registrare gli apparati.",
+    "ITqualify": "Consulta il calendario dell’Ispettorato territoriale del MIMIT e sostieni l’esame per la patente di radioamatore.",
+    "ITopen": "Ottenuta la patente, richiedi il nominativo sul portale del MIMIT e presenta la dichiarazione per l’autorizzazione generale all’installazione e all’esercizio della stazione.",
+    "PLqualify": "Confronta sul sito dell’UKE i programmi delle categorie 1 e 3 e iscriviti all’esame per la categoria scelta.",
+    "PLopen": "Dopo aver ricevuto l’attestato di superamento, richiedi separatamente il permesso radio all’UKE. Controlla il nominativo sul permesso.",
+    "ESqualify": "Indica nella domanda la sede provinciale dell’ispettorato delle telecomunicazioni (JPIT) e supera la prova di abilitazione per radioamatori.",
+    "ESopen": "Richiedi l’autorizzazione individuale e il nominativo. Per una stazione fissa verifica anche i requisiti di installazione.",
+    "CZqualify": "Supera l’esame del ČTÚ per la classe N (NOVICE) o A (HAREC) per ottenere il certificato di operatore.",
+    "CZopen": "Richiedi al ČTÚ l’autorizzazione individuale all’uso delle frequenze. Puoi proporre un nominativo, che verrà assegnato al rilascio dell’autorizzazione."
   },
   "history": {
     "year1844title": "Il telegrafo di Morse",

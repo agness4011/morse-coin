@@ -542,8 +542,18 @@
     "CAopen": "Sobald die Ergebnisse eingereicht sind, verwenden Sie den e-Mail-Schlüssel, um Ihr Zertifikat und das erste Anrufssignal von ISED zu beantragen. Überprüfen Sie Ihre Privilegien.",
     "AUqualify": "Geben Sie die Stiftungsbewertungen mit einem akkreditierten Beurteilter durch und fordern Sie ACMA-Anerkennung.",
     "AUopen": "Anmelden Sie sich bei ACMA für ein Anrufssignal. Regelmäßige Amateur-Stationen betreiben unter den Klassenlizenzbedingungen für ihre Qualifikation.",
-    "DEqualify": "Überprüfen Sie die Privilegien N, E und A und registrieren Sie sich für den entsprechenden Bundesnetzagentur-Examen.",
-    "DEopen": "Verwenden Sie das Prüfungsertifikat, um eine Betriebsgenehmigung und ein persönliches Anrufsignal anzufordern. Überprüfen Sie Band und Stromgrenze."
+    "DEqualify": "Vergleiche die Berechtigungen der Klassen N, E und A und melde dich bei der Bundesnetzagentur zur passenden Prüfung an.",
+    "DEopen": "Beantrage mit der Prüfungsbescheinigung die Zulassung zum Amateurfunkdienst und ein persönliches Rufzeichen. Beachte die zulässigen Frequenzbänder und Leistungsgrenzen deiner Klasse.",
+    "RUqualify": "Prüfe beim russischen Amateurfunkverband (СРР) den Prüfungsstoff der Einstiegskategorie 4 und suche eine Prüfungskommission in deiner Nähe.",
+    "RUopen": "Beantrage nach bestandener Prüfung ein Rufzeichen beim ГРЧЦ. Kläre vor dem Senden die Geräteanmeldung mit Roskomnadsor.",
+    "ITqualify": "Informiere dich beim regionalen MIMIT-Büro über Termine und lege die Amateurfunkprüfung ab.",
+    "ITopen": "Beantrage mit deinem Zeugnis über das MIMIT-Portal ein Rufzeichen und reiche die Erklärung zur Allgemeingenehmigung für Einrichtung und Betrieb deiner Station ein.",
+    "PLqualify": "Vergleiche beim UKE die Prüfungsanforderungen der Kategorien 1 und 3 und melde dich zur passenden Prüfung an.",
+    "PLopen": "Beantrage mit der Prüfungsbescheinigung separat die Funkgenehmigung beim UKE. Prüfe das Rufzeichen auf der Genehmigung.",
+    "ESqualify": "Wähle im Antrag die zuständige Provinzstelle für Telekommunikationsaufsicht (JPIT) und bestehe die Amateurfunkprüfung.",
+    "ESopen": "Beantrage die persönliche Genehmigung und ein Rufzeichen. Prüfe bei einer ortsfesten Station auch die Vorgaben zur Installation.",
+    "CZqualify": "Bestehe die Prüfung beim ČTÚ für Klasse N (NOVICE) oder A (HAREC), um dein Amateurfunkzeugnis zu erhalten.",
+    "CZopen": "Beantrage beim ČTÚ eine individuelle Frequenznutzungsgenehmigung. Du kannst ein Rufzeichen vorschlagen. Die Zuteilung erfolgt mit der Genehmigung."
   },
   "history": {
     "year1844title": "Morse's Wire Telegraph",

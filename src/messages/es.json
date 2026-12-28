@@ -542,8 +542,18 @@
     "CAopen": "Una vez que se presentan los resultados, utilice la clave enviada por correo electrónico para solicitar su certificado y señal de llamada inicial de ISED. Véase sus privilegios.",
     "AUqualify": "Pasar las evaluaciones de la Fundación con un evaluador acreditado y solicitar el reconocimiento de ACMA.",
     "AUopen": "Aplique a ACMA para una señal de llamada. Las estaciones de amantes regulares operan bajo las condiciones de licencia de clase para su cualificación.",
-    "DEqualify": "Véase los privilegios N, E y A y se registra para el examen correspondiente de la Bundesnetzagentur.",
-    "DEopen": "Utilice el certificado de examen para solicitar la autorización operativa y una señal de llamada personal. Controlar las bandas y los límites de potencia."
+    "DEqualify": "Compara las atribuciones de las clases N, E y A e inscríbete en el examen correspondiente de la Bundesnetzagentur.",
+    "DEopen": "Con el certificado de examen, solicita la autorización y el indicativo personal. Consulta las bandas y los límites de potencia de tu clase.",
+    "RUqualify": "Consulta en la Unión de Radioaficionados de Rusia (СРР) el temario de la categoría inicial 4 y busca una comisión examinadora cercana.",
+    "RUopen": "Tras obtener la cualificación, solicita un indicativo al ГРЧЦ. Antes de transmitir, consulta a Roskomnadzor los requisitos de registro del equipo.",
+    "ITqualify": "Consulta las fechas en la oficina regional del MIMIT y preséntate al examen de operador de radioaficionado.",
+    "ITopen": "Con el certificado, solicita el indicativo en el portal del MIMIT y presenta la declaración para la autorización general de instalación y uso de la estación.",
+    "PLqualify": "Compara en la web de la UKE los temarios de las categorías 1 y 3 e inscríbete en el examen correspondiente al permiso que deseas.",
+    "PLopen": "Una vez obtenido el certificado de aprobado, solicita por separado el permiso de radio a la UKE. Comprueba el indicativo en el permiso.",
+    "ESqualify": "Elige en la solicitud la Jefatura Provincial de Inspección de Telecomunicaciones (JPIT) y supera la prueba de capacitación para operar estaciones de radioaficionado.",
+    "ESopen": "Solicita la autorización individual de radioaficionado y el distintivo de llamada. Para una estación fija, consulta también los requisitos de instalación.",
+    "CZqualify": "Supera el examen de la ČTÚ para la clase N (NOVICE) o A (HAREC) y obtén el certificado de operador.",
+    "CZopen": "Solicita a la ČTÚ la autorización individual para usar las frecuencias. Puedes proponer un indicativo al solicitarla. Se asigna al conceder la autorización."
   },
   "history": {
     "year1844title": "El telégrafo de Morse",

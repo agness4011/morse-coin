@@ -542,8 +542,18 @@
     "CAopen": "Po złożeniu wyników, użyj e-mailowego klucza do żądania certyfikatu i pierwotnego znaku połączenia od ISED. Sprawdź swoje przywileje",
     "AUqualify": "Przeprowadź ocenę Fundacji z akredytowanymi oceną i poproś o uznanie ACMA.",
     "AUopen": "Zwróć się do ACMA o sygnał połączenia. Zwyczajne stacje amatorskie działają na warunkach licencji klasowej dla ich kwalifikacji.",
-    "DEqualify": "Sprawdź przywileje N, E i A i zarejestruj się na odpowiednim egzaminie Bundesnetzagentur.",
-    "DEopen": "Użyj certyfikatu egzaminu, aby ubiegać się o pozwolenie operacyjne i osobiste znak połączenia. Sprawdź granice prądu i mocy."
+    "DEqualify": "Porównaj uprawnienia klas N, E i A i zapisz się na odpowiedni egzamin w Bundesnetzagentur.",
+    "DEopen": "Na podstawie zaświadczenia o zdanym egzaminie złóż wniosek o pozwolenie i indywidualny znak wywoławczy. Sprawdź dozwolone pasma i limity mocy dla swojej klasy.",
+    "RUqualify": "Sprawdź w rosyjskim związku krótkofalowców (СРР) zakres egzaminu na początkową kategorię 4 i znajdź najbliższą komisję egzaminacyjną.",
+    "RUopen": "Po uzyskaniu kwalifikacji złóż w ГРЧЦ wniosek o znak wywoławczy. Przed nadawaniem sprawdź w Roskomnadzorze wymogi rejestracji sprzętu.",
+    "ITqualify": "Sprawdź terminy w regionalnym biurze MIMIT i przystąp do egzaminu na uprawnienia radioamatora.",
+    "ITopen": "Po uzyskaniu dokumentu złóż przez portal MIMIT wniosek o znak wywoławczy i deklarację w celu uzyskania ogólnego zezwolenia na instalację i użytkowanie stacji.",
+    "PLqualify": "Porównaj na stronie UKE zakres egzaminów na pozwolenia kategorii 1 i 3. Zapisz się na egzamin dla wybranej kategorii.",
+    "PLopen": "Po uzyskaniu zaświadczenia o zdanym egzaminie złóż osobny wniosek do UKE o pozwolenie radiowe. Sprawdź znak wywoławczy w pozwoleniu.",
+    "ESqualify": "We wniosku wybierz prowincjonalny inspektorat telekomunikacji (JPIT) i zdaj egzamin na operatora stacji amatorskiej.",
+    "ESopen": "Złóż wniosek o indywidualne uprawnienia i znak wywoławczy. Dla stacji stałej sprawdź też wymogi instalacyjne.",
+    "CZqualify": "Zdaj egzamin ČTÚ na klasę N (NOVICE) lub A (HAREC), aby uzyskać świadectwo operatora.",
+    "CZopen": "Złóż do ČTÚ wniosek o indywidualne pozwolenie na korzystanie z częstotliwości. Możesz zaproponować znak wywoławczy. Zostanie przydzielony wraz z pozwoleniem."
   },
   "history": {
     "year1844title": "Wielki telegraf Morse'a",

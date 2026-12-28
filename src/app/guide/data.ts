@@ -123,6 +123,39 @@ export const stations = [
     open:"station.DEopen",
     links:[["Bundesnetzagentur","https://www.bundesnetzagentur.de/Amateurfunk"]],
   },
+  {
+    region:"RU", grade:"4-я категория",
+    qualify:"station.RUqualify",
+    open:"station.RUopen",
+    links:[["СРР","https://srr.ru/radiooperatoram/"],["ГРЧЦ · СРР","https://srr.ru/poluchaem-radiolyubitelskij-pozyvnoj-vpervye/"]],
+  },
+  {
+    region:"IT", grade:"Patente di radioamatore",
+    qualify:"station.ITqualify",
+    open:"station.ITopen",
+    links:[["MIMIT","https://ispettorati.mise.gov.it/index.php/servizi/radioamatori/"]],
+  },
+  {
+    region:"PL", grade:"Kategoria 1 / 3",
+    qualify:"station.PLqualify",
+    open:"station.PLopen",
+    links:[["UKE","https://bip.uke.gov.pl/jak-uzyskac-rezerwacje--pozwolenie--zezwolenie-tresc/egzaminy-amatorskie%2C20%2C42.html"]],
+  },
+  {
+    region:"ES", grade:"Prueba de capacitación",
+    qualify:"station.ESqualify",
+    open:"station.ESopen",
+    links:[
+      ["Exámenes","https://digital.gob.es/telecomunicaciones-infraestructuras-digitales/areas-interes/espectro-radioelectrico/radioaficionados-cb27/examenes-radioaficionado"],
+      ["Autorización","https://digital.gob.es/telecomunicaciones-infraestructuras-digitales/areas-interes/espectro-radioelectrico/radioaficionados-cb27/autorizaciones/autorizacion-administrativa-radioaficionado"],
+    ],
+  },
+  {
+    region:"CZ", grade:"NOVICE (N) / HAREC (A)",
+    qualify:"station.CZqualify",
+    open:"station.CZopen",
+    links:[["ČTÚ","https://ctu.gov.cz/amaterska-radiokomunikacni-sluzba"]],
+  },
 ] as const;
 
 export const history = [

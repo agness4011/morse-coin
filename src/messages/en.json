@@ -543,7 +543,17 @@
     "AUqualify": "Pass the Foundation assessments with an accredited assessor and request ACMA recognition.",
     "AUopen": "Apply to ACMA for a call sign. Ordinary amateur stations operate under the class licence conditions for their qualification.",
     "DEqualify": "Check N, E and A privileges and register for the appropriate Bundesnetzagentur exam.",
-    "DEopen": "Use the exam certificate to apply for operating authorisation and a personal call sign. Check band and power limits."
+    "DEopen": "Use the exam certificate to apply for operating authorisation and a personal call sign. Check band and power limits.",
+    "RUqualify": "Check the Russian Amateur Radio Union (СРР) syllabus for entry-level category 4 and find a local examination committee.",
+    "RUopen": "Once qualified, apply to ГРЧЦ for a call sign. Check equipment registration requirements with Roskomnadzor before transmitting.",
+    "ITqualify": "Check the exam dates at your regional MIMIT office and take the amateur radio operator exam.",
+    "ITopen": "After obtaining your certificate, use the MIMIT portal to request a call sign and file the general authorisation declaration to install and operate your station.",
+    "PLqualify": "Compare the category 1 and 3 exam requirements on the UKE website and register for the exam for your chosen permit.",
+    "PLopen": "After receiving proof that you passed, apply separately to UKE for a radio permit. Check the call sign on your permit.",
+    "ESqualify": "Select a provincial telecommunications inspection office (JPIT) on your application and pass the amateur station operator exam.",
+    "ESopen": "Apply for individual authorisation and a call sign. For a fixed station, also check the installation requirements.",
+    "CZqualify": "Pass the ČTÚ exam for class N (NOVICE) or A (HAREC) to obtain your operator certificate.",
+    "CZopen": "Apply to ČTÚ for individual permission to use radio frequencies. You can suggest a call sign when applying. ČTÚ assigns it with the permit."
   },
   "history": {
     "year1844title": "Morse’s wired telegraph",

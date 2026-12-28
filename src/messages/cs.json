@@ -542,8 +542,18 @@
     "CAopen": "Jakmile jsou výsledky předloženy, použijte e-mailový klíč k požádání o certifikát a počáteční telefonní signál od ISED. Podívejte se na vaše výsady.",
     "AUqualify": "Proveďte hodnocení nadace akreditovaným hodnotitelem a požádejte o uznání ACMA.",
     "AUopen": "Přihlásit se k ACMA pro telefonní signál. Obvyklé amatérské stanice provozují za třídních licenčních podmínek pro jejich kvalifikaci.",
-    "DEqualify": "Zkontrolujte výsady N, E a A a zaregistrujte se na příslušné Bundesnetzagentur zkoušky.",
-    "DEopen": "Použijte certifikát zkoušky k podání žádosti o provozní povolení a osobní telefonní signál. Zkontrolujte pásmo a hranice výkonu."
+    "DEqualify": "Porovnejte oprávnění tříd N, E a A a přihlaste se k odpovídající zkoušce u Bundesnetzagentur.",
+    "DEopen": "S dokladem o složení zkoušky požádejte o povolení k provozu a osobní volací značku. Ověřte si povolená pásma a výkonové limity své třídy.",
+    "RUqualify": "Na webu ruského svazu radioamatérů (СРР) si ověřte rozsah zkoušky pro začátečnickou 4. kategorii a najděte nejbližší zkušební komisi.",
+    "RUopen": "Po získání kvalifikace požádejte ГРЧЦ o volací značku. Před vysíláním si u Roskomnadzoru ověřte požadavky na registraci zařízení.",
+    "ITqualify": "U místní pobočky MIMIT si zjistěte termíny a složte radioamatérskou zkoušku.",
+    "ITopen": "Po získání průkazu požádejte na portálu MIMIT o volací značku a podejte prohlášení k získání všeobecného oprávnění k instalaci a provozu stanice.",
+    "PLqualify": "Na webu UKE porovnejte požadavky pro kategorie 1 a 3 a přihlaste se ke zkoušce podle požadovaného povolení.",
+    "PLopen": "Po získání potvrzení o složení zkoušky podejte u UKE samostatnou žádost o povolení. Zkontrolujte volací značku uvedenou v povolení.",
+    "ESqualify": "V přihlášce vyberte provinční úřad telekomunikační inspekce (JPIT) a složte zkoušku pro obsluhu amatérské stanice.",
+    "ESopen": "Požádejte o individuální oprávnění a volací značku. U pevné stanice si ověřte i podmínky instalace.",
+    "CZqualify": "Složte u ČTÚ zkoušku pro třídu N (NOVICE) nebo A (HAREC) a získejte průkaz odborné způsobilosti pro obsluhu amatérských stanic.",
+    "CZopen": "Požádejte ČTÚ o individuální oprávnění k využívání rádiových kmitočtů. V žádosti můžete navrhnout volací značku. ČTÚ ji přidělí při vydání oprávnění."
   },
   "history": {
     "year1844title": "Morseův kabelový telegraf",
