@@ -53,9 +53,18 @@ type Mode = {difficulty:Difficulty};
 type Release = {release_version:string};
 export type PromptSource = "home_progress"|"lesson_result"|"record_preview"|"coin_save";
 type Prompt = {prompt_source:PromptSource};
+export type SignupField="username"|"password"|"nick"|"country";
+type SignupContext={prompt_source:PromptSource|"header"};
 type Streak = {streak_days:number};
 type Events = {
   signup_form_view:{prompt_source:PromptSource|"header"};
+  signup_form_start:SignupContext & {field_name:SignupField};
+  signup_field_complete:SignupContext & {field_name:SignupField};
+  signup_validation_error:SignupContext & {field_name:SignupField;error_type:"required"|"length"|"format"|"bytes"};
+  signup_form_abandon:SignupContext & {last_field:SignupField|"none";abandon_reason:"close"|"login"|"leave"};
+  signup_api_error:SignupContext & {error_type:"session"|"rate_limit"|"rejected"|"server"|"network"};
+  signup_password_toggle:SignupContext & {toggle_action:"show"|"hide"};
+  signup_submit_click:SignupContext;
   signup_form_submit:{prompt_source:PromptSource|"header"};
   login_prompt_view:Prompt;
   login_prompt_click:Prompt;
@@ -104,5 +113,8 @@ export function track(name:string,params:Record<string,string|number>={},onSent?
   // funnel events and use separate, bounded event names for source breakdowns.
   if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {
     gtag("event",name+"_"+params.prompt_source,context);
+  }
+  if (name==="signup_field_complete" || name==="signup_validation_error" || name==="signup_form_abandon") {
+    gtag("event",name+"_"+(params.field_name??params.last_field),context);
   }
 }

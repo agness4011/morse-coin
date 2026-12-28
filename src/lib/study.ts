@@ -28,9 +28,28 @@ export type SignupGroup = "A"|"B";
 export const useMembership = create<{member?:boolean;group?:SignupGroup}>(()=>({}));
 const experimentKey="morse-coin.signup.v1";
 
+function previewGroup():SignupGroup|undefined {
+  if (process.env.NODE_ENV!=="development") return;
+  const choice=new URLSearchParams(window.location.search).get("signup");
+  const key=experimentKey+".preview";
+  try {
+    if (choice==="reset") sessionStorage.removeItem(key);
+    if (choice==="A" || choice==="B") sessionStorage.setItem(key,choice);
+    const saved=sessionStorage.getItem(key);
+    if (saved==="A" || saved==="B") return saved;
+  } catch {
+    if (choice==="A" || choice==="B") return choice;
+  }
+}
+
 export function setMembership(member:boolean) {
   if (member) {
     useMembership.setState({member:true,group:undefined});
+    return;
+  }
+  const preview=previewGroup();
+  if (preview) {
+    useMembership.setState({member:false,group:preview});
     return;
   }
   // Keep the same allocation across routes and repeat visits on this browser.
