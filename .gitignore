@@ -9,3 +9,6 @@ next-env.d.ts
 *.log
 storybook-static/
 chromatic-diagnostics.json
+
+# Supabase CLI
+supabase/.temp/
