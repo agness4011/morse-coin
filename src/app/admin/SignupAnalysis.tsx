@@ -110,6 +110,25 @@ function Results({data}:{data:SignupReport}) {
       <Funnel title="가입 유도 경로" steps={["전체 방문","안내 노출","버튼 클릭","유도 후 가입"]} values={prompt}/>
       <Funnel title="전체 가입 폼" steps={["폼 열기","입력 검증 후 제출","회원가입 완료"]} values={form}/>
     </div>
+    <div className="ops-grid">
+      <Funnel title="가입 폼 상세" steps={["폼 열기","입력 시작","가입 버튼 클릭","검증 통과","가입 완료"]} values={data.journey}/>
+      <div>
+        <h3>입력 항목별 활성 사용자</h3>
+        {!data.details ? <small>GA4 조회 실패</small> : <>
+          <table className="w-full text-right">
+            <thead><tr><th className="text-left">항목</th><th>완료</th><th>검증 오류</th><th>마지막 입력 후 이탈</th></tr></thead>
+            <tbody>{Object.entries({username:"아이디",password:"비밀번호",nick:"닉네임",country:"나라 변경"}).map(([key,label])=>
+              <tr key={key}><th className="text-left">{label}</th>
+                {["signup_field_complete_","signup_validation_error_","signup_form_abandon_"].map(prefix=>
+                  <td key={prefix}>{count(data.details?.[prefix+key])}</td>)}
+              </tr>)}</tbody>
+          </table>
+          <p>전체 이탈 {count(data.details.signup_form_abandon)}명 · 입력 전 이탈 {count(data.details.signup_form_abandon_none)}명</p>
+          <p>검증 오류 {count(data.details.signup_validation_error)}명 · API 오류 {count(data.details.signup_api_error)}명 · 비밀번호 표시 전환 {count(data.details.signup_password_toggle)}명</p>
+          <small>상세 추적 도입 이후의 데이터입니다. 항목별 중복이 가능하며 이탈은 마지막으로 수정한 항목 기준입니다.</small>
+        </>}
+      </div>
+    </div>
     <SourceRanking items={breakdown}/>
     <Daily daily={daily}/>
     <h3>UX 도입 전후 · 각 {daily.length}일</h3>

@@ -96,6 +96,7 @@ export const translations: Record<string, [string, string, string]> = {
   "아이디": ["Username","ユーザーID","用户名"],
   "영문, 숫자, 밑줄 3~20자": ["3–20 letters, digits or underscores","半角英数字と下線で3〜20文字","3–20个英文字母、数字或下划线"],
   "비밀번호": ["Password","パスワード","密码"],
+  "비밀번호 표시": ["Show password","パスワードを表示","显示密码"],
   "8자 이상": ["At least 8 characters","8文字以上","至少8个字符"],
   "닉네임": ["Nickname","ニックネーム","昵称"],
   "대결에서 사용할 이름": ["Name shown in duels","対戦で使う名前","对战中使用的名字"],

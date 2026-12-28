@@ -88,12 +88,28 @@ export async function signupReport(days:number,launch:string) {
     const covered=dates(range).filter(date=>(dailyCounts.get(date)?.[0]??0)>0).length;
     return {...range,pending:false,values:await funnel(overallSteps,range),covered};
   }
-  const [form,before,after]=await Promise.all([
+  async function diagnostics() {
+    const fields=["username","password","nick","country"];
+    const events=["signup_api_error","signup_password_toggle","signup_validation_error","signup_form_abandon","signup_form_abandon_none",
+      ...fields.flatMap(field=>["signup_field_complete_","signup_validation_error_","signup_form_abandon_"].map(prefix=>prefix+field))];
+    try {
+      const result:{rows?:Row[]}=await report("runReport",{
+        dateRanges:[period],dimensions:[{name:"eventName"}],metrics:[{name:"activeUsers"}],
+        dimensionFilter:{filter:{fieldName:"eventName",inListFilter:{values:events}}},
+      });
+      const users:Record<string,number>=Object.fromEntries(events.map(event=>[event,0]));
+      for (const row of result.rows??[]) users[row.dimensionValues[0].value]=Number(row.metricValues[0].value);
+      return users;
+    } catch {return null;}
+  }
+  const [form,before,after,journey,details]=await Promise.all([
     funnel(["signup_form_view","signup_form_submit","sign_up"]),
     prior?compare(prior):null,
     next?compare(next):null,
+    funnel(["signup_form_view","signup_form_start","signup_submit_click","signup_form_submit","sign_up"]),
+    diagnostics(),
   ]);
   const daily=dates(period).map(date=>({date,values:dailyCounts.get(date)??null}));
-  return {period,daily,before,after,breakdown,overall,a,b,prompt,form};
+  return {period,daily,before,after,breakdown,overall,a,b,prompt,form,journey,details};
 }
 export type SignupReport=NonNullable<Awaited<ReturnType<typeof signupReport>>>;

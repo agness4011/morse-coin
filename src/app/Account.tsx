@@ -2,6 +2,7 @@
 
 import { track, type PromptSource } from "@/lib/analytics";
 import { GuestPrompt, Streak } from "./StudyProgress";
+import { signupTracking } from "./signupTracking";
 
 import { useLanguage } from "@/app/Language";
 
@@ -54,6 +55,18 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
   const [error,setError]=useState("");
   const [preview,setPreview]=useState(false);
   const origin=useRef<PromptSource|null>(null);
+  const [tracking]=useState(signupTracking);
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    function leave(event:PageTransitionEvent) {
+      if (!event.persisted) tracking.abandon("leave");
+    }
+    window.addEventListener("pagehide",leave);
+    return ()=>{
+      window.removeEventListener("pagehide",leave);
+      tracking.abandon("leave");
+    };
+  },[tracking]);
 
   useEffect(()=>{
     if (!open || !dialog.current?.open) return;
@@ -72,7 +85,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
   function join(source:PromptSource) {
     origin.current=source;
     track("login_prompt_click",{prompt_source:source});
-    track("signup_form_view",{prompt_source:source});
+    tracking.begin(source);
     show("signup");
   }
   function showPreview(source:"home_progress"|"lesson_result"|"header") {
@@ -89,9 +102,19 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
     const nick=String(fields.get("nick")).trim();
     const country=String(fields.get("country"));
     setError("");
-    if (!userPattern.test(username)) return setError("아이디는 영문, 숫자, 밑줄 3~20자로 입력하세요.");
-    if (signup && !nickPattern.test(nick)) return setError("닉네임은 한글, 영문, 숫자, 밑줄 2~12자로 입력하세요.");
-    if (signup && new TextEncoder().encode(password).length>72) return setError("비밀번호는 72바이트까지 입력할 수 있습니다.");
+    if (signup) Array.from(e.currentTarget.elements).forEach(tracking.complete);
+    if (!userPattern.test(username)) {
+      if (signup) tracking.invalid("username","format");
+      return setError("아이디는 영문, 숫자, 밑줄 3~20자로 입력하세요.");
+    }
+    if (signup && !nickPattern.test(nick)) {
+      tracking.invalid("nick","format");
+      return setError("닉네임은 한글, 영문, 숫자, 밑줄 2~12자로 입력하세요.");
+    }
+    if (signup && new TextEncoder().encode(password).length>72) {
+      tracking.invalid("password","bytes");
+      return setError("비밀번호는 72바이트까지 입력할 수 있습니다.");
+    }
     if (signup) track("signup_form_submit",{prompt_source:origin.current??"header"});
     setBusy(true);
     let created=false;
@@ -101,15 +124,24 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
         let {data:{session}}=await client.auth.getSession();
         if (!session) {
           const guest=await client.auth.signInAnonymously();
+          if (guest.error?.status===429) tracking.fail("rate_limit");
           if (guest.error?.status===429) return setError("요청이 너무 많습니다. 잠시 후 다시 시도하세요.");
           session=guest.data.session;
         }
-        if (!session?.user.is_anonymous) return setError("익명 세션을 시작할 수 없습니다. 잠시 후 다시 시도하세요.");
+        if (!session?.user.is_anonymous) {
+          tracking.fail("session");
+          return setError("익명 세션을 시작할 수 없습니다. 잠시 후 다시 시도하세요.");
+        }
         const response=await fetch("/api/register",{
           method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
           body:JSON.stringify({username,password,nick,country}),
         });
-        if (!response.ok) return setError((await response.json()).error);
+        if (!response.ok) {
+          tracking.fail(response.status===429?"rate_limit":response.status>=500?"server":"rejected");
+          return setError((await response.json().catch(()=>null))?.error || "연결할 수 없습니다. 잠시 후 다시 시도하세요.");
+        }
+        tracking.success();
+        setVisible(false);
         track("sign_up");
         if (origin.current) track("signup_conversion",{prompt_source:origin.current});
         created=true;
@@ -131,6 +163,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
       }
       window.location.reload();
     } catch {
+      if (signup && !created) tracking.fail("network");
       setError(created ? "가입은 완료했지만 기록 동기화에 실패했습니다." : "연결할 수 없습니다. 잠시 후 다시 시도하세요.");
     } finally { setBusy(false); }
   }
@@ -141,7 +174,7 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
     </button>
     <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : preview ? t("내 기록 미리보기") : signup ? t("회원가입") : t("로그인")}
       titleRef={title} aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
-      onClose={()=>setOpen(false)} onCancel={e=>{if(busy)e.preventDefault();}}>
+      onClose={()=>{tracking.abandon("close");setVisible(false);setOpen(false);}} onCancel={e=>{if(busy)e.preventDefault();}}>
       {profile || preview ? <>
         {profile && <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>}
         {open && <RecordCoin key={learned} learned={learned} downloadable={!!profile}
@@ -157,18 +190,35 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
             <p className="coin-rule">{t("가입하면 이 기기의 기록을 이어받고 동전 이미지를 저장할 수 있어요.")}</p>
             {open && <GuestPrompt source="record_preview" onJoin={()=>join("record_preview")}/>}
           </>}
-      </> : <form onSubmit={submit} key={String(signup)}>
+      </> : <form onSubmit={submit} key={open && signup?"signup":"login"}
+        onChange={e=>tracking.change(e.target)} onBlur={e=>tracking.complete(e.target)}
+        onInvalidCapture={e=>tracking.nativeError(e.target)}>
         <Field label={t("아이디")}><input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></Field>
-        <Field label={t("비밀번호")}><input name="password" type="password" required minLength={8} maxLength={72} autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/></Field>
+        <Field label={t("비밀번호")} htmlFor="account-password">
+          <div className="relative" data-sentry-block="">
+            <input id="account-password" name="password" type={signup && visible?"text":"password"} required minLength={8} maxLength={72}
+              style={signup?{paddingRight:48}:undefined} autoCapitalize="none" spellCheck={false}
+              autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/>
+            {signup && <button type="button" className="absolute right-0 top-0 h-full w-11 grid place-items-center p-0"
+              aria-label={t("비밀번호 표시")} aria-pressed={visible} onClick={()=>{tracking.toggle(!visible);setVisible(!visible);}}>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                {visible && <path d="M3 3L21 21"/>}
+              </svg>
+            </button>}
+          </div>
+        </Field>
         {signup && <>
           <Field label={t("닉네임")}><input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("대결에서 사용할 이름")}/></Field>
           <Field label={t("나라")}><select name="country" required defaultValue="KR">{regions.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></Field>
           <p>{t("현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.")}</p>
         </>}
         {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
-        <Button variant="metal" className="account-main" disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
+        <Button variant="metal" className="account-main" onClick={tracking.click} disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
         <Button type="button" disabled={busy} onClick={()=>{
-          if (!signup) track("signup_form_view",{prompt_source:origin.current??"header"});
+          if (!signup) tracking.begin(origin.current??"header");
+          else tracking.abandon("login");
+          setVisible(false);
           setSignup(!signup);setError("");
         }}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
         {!signup && variant==="B" && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("내 기록 미리보기")}</Button>}
