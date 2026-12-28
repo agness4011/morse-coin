@@ -106,10 +106,20 @@ GA4 active users cover the last 30 minutes on the dashboard. Page views include 
 | Guide | `guide_section`, `guide_country`, `guide_search`, `guide_listen` |
 | Accounts and contact | `sign_up`, `login`, `contact_click`, `feedback_submit` |
 
+### Release funnels
+
+Prepend each release to `src/lib/releases.ts` with a unique version such as `v1.2.0`. The footer, update history and dashboard use this list. The newest entry supplies `site_version` for the running build. The existing `release_version` on update links identifies the release being read.
+
+Open **버전별 전환 퍼널** in the dashboard. Version mode compares two releases over the same recent 1–90 days, including today. Tracking begins with the instrumented v1.1.0 deployment. For older releases, use date mode to select two non-overlapping periods of equal length. Exclude rollout days if possible. Date mode includes every build, so the comparison is approximate.
+
+Only events listed in `src/lib/versionFunnels.ts` produce a second GA event such as `vf_1_1_0_lesson_start`. These copies let every step of a closed funnel match the same build without requiring a registered dimension. Exclude the `vf_` prefix from raw event totals to avoid double counting. Keep generated event names within 40 characters. Each comparison makes 12 funnel requests on demand.
+
+### Exploration dimensions
+
 Register these event-scoped dimensions in GA4 Custom definitions for use in Explorations.
 
 ```text
-page_group  control  letter  lesson_level  wpm  practice_mode
+site_version  page_group  control  letter  lesson_level  wpm  practice_mode
 difficulty  outcome  guide_section  guide_region  feedback_type
 ```
 

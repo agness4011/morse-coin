@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
+import { latestVersion } from "@/lib/releases";
+import { versionEvent } from "@/lib/versionFunnels";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { audienceContext, canMeasure, exclusionKey, gtag, pageGroup, track } from "@/lib/analytics";
@@ -68,6 +70,7 @@ export function Analytics({gaId}:{gaId:string}) {
       view.page_title = document.title;
       view.page_location = location.href;
       gtag("event", "page_view", view);
+      gtag("event", ${JSON.stringify(versionEvent(latestVersion,"page_view"))}, view);
       if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
         var tag = document.createElement("script");
         tag.async = true;

@@ -1,4 +1,6 @@
 import { useMembership } from "./study";
+import { latestVersion } from "./releases";
+import { isFunnelEvent, versionEvent } from "./versionFunnels";
 import type { Conversation, Difficulty, Match } from "./duel";
 
 export const exclusionKey = "morse-coin.analytics-off";
@@ -33,7 +35,7 @@ export function gtag(...args:unknown[]) {
 export function audienceContext() {
   const {member,group}=useMembership.getState();
   if (member===undefined) return;
-  return {content_group:member?"member":"guest",experiment_group:member?"none":group??"none"};
+  return {site_version:latestVersion,content_group:member?"member":"guest",experiment_group:member?"none":group??"none"};
 }
 
 export function pageGroup(pathname=typeof window==="undefined"?"":window.location.pathname) {
@@ -137,6 +139,7 @@ export function track(name:string,params:Record<string,string|number>={},onSent?
   // Automatic page_view hits ignore config/set groups, so the app sends page_view itself.
   const page=name==="page_view"?{page_title:document.title,page_location:window.location.href}:{};
   gtag("event",name,{...context,...page,...params,...(onSent && {event_callback:onSent})});
+  if (isFunnelEvent(name)) gtag("event",versionEvent(latestVersion,name),context);
   // The Data API cannot filter unregistered custom parameters. Keep the original
   // funnel events and use separate, bounded event names for source breakdowns.
   if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {

@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
 import { Button, Dialog } from "@/components/ui";
-import { latestVersion } from "./Updates";
+import { latestVersion } from "@/lib/releases";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";

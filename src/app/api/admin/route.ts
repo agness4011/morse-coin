@@ -1,7 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { analytics } from "./analytics";
 import { matchImpact } from "./matchImpact";
-import { liveSignupReport, signupReport, validDay, seoulToday } from "./signup";
+import { comparisonWindows, versionComparison } from "./versions";
+import { liveSignupReport, signupReport } from "./signup";
+import { validDay, seoulToday } from "@/lib/reportDates";
 import type { Range, Snapshot } from "../../admin/types";
 
 const env = process.env;
@@ -74,6 +76,12 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("versions")==="1") {
+    const windows=comparisonWindows(params);
+    if (!windows) return reply(null,400);
+    const data=await versionComparison(windows).catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.get("impact")==="1") {
     const days=Number(params.get("days"));
     const launch=params.get("launch")??"";
