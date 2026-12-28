@@ -1,0 +1,133 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Usage={model:string;inputs:number;outputs:number};
+type Article={
+  url:string;source:string;title:string;published_at:string|null;
+  model:string|null;prompt_version:string|null;category:string|null;
+  relevance:number|null;importance:number|null;recommended:boolean|null;
+  tags:string[]|null;reason:string|null;input_tokens:number|null;output_tokens:number|null;
+};
+type Report={
+  articles:number;analyzed:number;recommended:number;total:number;
+  sources:Record<string,number>|null;categories:Record<string,number>|null;
+  usage:Usage[];items:Article[];
+};
+const filters={all:"전체",recommended:"추천",pending:"미분석"};
+const categories=new Map(Object.entries({
+  amateur_radio:"아마추어 무선",satellite:"위성통신",policy:"정책",technology:"기술",
+  morse:"모스부호",other:"기타"
+}));
+const count=(n:number)=>n.toLocaleString("ko-KR");
+// Same standard USD per million tokens as morse-ai/costs.py. Sum in microdollars.
+function estimate({model,inputs,outputs}:Usage){
+  return model==="claude-sonnet-5-6" ? inputs*2+outputs*10 : null;
+}
+const usd=(value:number|null)=>value===null?"단가 미등록":"$"+(value/1_000_000).toFixed(6);
+
+function Distribution({title,values,total}:{title:string;values:Report["sources"];total:number}){
+  return <div>
+    <h3>{title}</h3>
+    {!total && <small>집계할 기사가 없습니다.</small>}
+    {Object.entries(values??{}).sort((a,b)=>b[1]-a[1]).map(([name,n])=>
+      <div key={name} className="ops-meter">
+        <div className="ops-row"><span>{categories.get(name)??name.toUpperCase()}</span>
+          <b>{count(n)} · {(100*n/total).toFixed(1)}%</b></div>
+        <div><i style={{width:n/total*100+"%"}}/></div>
+      </div>)}
+  </div>;
+}
+
+function Summary({data}:{data:Report}){
+  const unknown=data.usage.some(u=>estimate(u)===null);
+  const cost=data.usage.reduce((sum,u)=>sum+(estimate(u)??0),0);
+  const priced=data.usage.some(u=>estimate(u)!==null);
+  return <>
+    <div className="ops-stats news-stats">
+      <div>수집 기사<b>{count(data.articles)}</b></div>
+      <div>분석 완료<b>{count(data.analyzed)}</b></div>
+      <div>추천 {count(data.recommended)}건<b>{data.analyzed?(100*data.recommended/data.analyzed).toFixed(2)+"%":"—"}</b></div>
+      <div>{unknown?"등록 단가 소계":"예상 비용 · USD"}<b>{usd(!priced && unknown?null:cost)}</b></div>
+    </div>
+    {data.usage.map(u=><div className="ops-row" key={u.model}>
+      <b>{u.model}</b><small>입력 {count(u.inputs)} · 출력 {count(u.outputs)} 토큰 · {usd(estimate(u))}</small>
+    </div>)}
+    <p className="my-4 text-muted">추천률과 분류는 기사별 최신 분석 기준입니다. 비용은 동기화된 모든 성공 결과의 추정치이며 실패 요청은 제외됩니다.</p>
+    <div className="ops-grid">
+      <Distribution title="카테고리별 분석" total={data.analyzed} values={data.categories}/>
+      <Distribution title="매체별 수집" total={data.articles} values={data.sources}/>
+    </div>
+  </>;
+}
+
+function ArticleRow({item:a}:{item:Article}){
+  return <details className="border-b border-current/20 py-3">
+    <summary className="cursor-pointer">
+      <small>{a.source.toUpperCase()} · {a.published_at?.slice(0,10)??"날짜 미상"} · </small>
+      <span className={a.recommended?"text-brass":""}>{!a.model?"미분석":a.recommended?"추천":"미추천"}</span>
+      <span className="mt-1 block text-base">{a.title}</span>
+      {a.category && <small>{categories.get(a.category)??a.category} · 관련성 {a.relevance} · 중요도 {a.importance}</small>}
+    </summary>
+    {a.model && <>
+      <p className="my-2">{a.reason}</p>
+      <small className="block">{a.tags?.join(" · ")}</small>
+      <small>{a.model} / {a.prompt_version} · 입력 {a.input_tokens} · 출력 {a.output_tokens} · {usd(estimate({
+        model:a.model,inputs:a.input_tokens??0,outputs:a.output_tokens??0
+      }))}</small>
+    </>}
+    {/^https?:\/\//i.test(a.url) && <a className="mt-2 block text-brass" href={a.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>}
+  </details>;
+}
+
+export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
+  const [open,setOpen]=useState(false);
+  const [filter,setFilter]=useState("all");
+  const [page,setPage]=useState(0);
+  const [revision,reload]=useState(0);
+  const [result,setResult]=useState<{query:string;data:Report|null}>();
+  const query="news=1&selection="+filter+"&offset="+page*10;
+  useEffect(()=>{
+    if(!open) return;
+    const controller=new AbortController();
+    async function load(){
+      let data:Report|null=null;
+      try {
+        const response=await fetch("/api/admin?"+query,{
+          headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal
+        });
+        if(response.ok) data=await response.json();
+      } catch { /* Show retry below unless the panel closed. */ }
+      if(!controller.signal.aborted) setResult({query,data});
+    }
+    void load();
+    return ()=>controller.abort();
+  },[token,open,query,refresh,revision]);
+  const data=result?.data;
+  return <section className="ops-ga signup-analysis">
+    <h2><button className="signup-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      AI 뉴스 분석 <small>{open?"접기 −":"수집 현황 · 추천 기사 · 비용 ＋"}</small>
+    </button></h2>
+    {open && <>
+      {data && <Summary data={data}/>}
+      <div className="ops-bar my-4">
+        <div className="ops-tabs" role="group" aria-label="기사 필터">
+          {Object.entries(filters).map(([id,label])=><button key={id} aria-pressed={filter===id}
+            onClick={()=>{setPage(0);setFilter(id);}}>{label}</button>)}
+        </div>
+        <button onClick={()=>{setResult(undefined);reload(v=>v+1);}}>다시 조회 ↻</button>
+      </div>
+      {result?.query!==query?<p role="status">기사를 조회하고 있습니다…</p>:
+        !data?<p role="alert">뉴스 분석을 불러오지 못했습니다.</p>:<>
+          <small>{count(data.total)}건 · 중요도 높은 순</small>
+          {!data.items.length && <p className="my-4">해당 기사가 없습니다.</p>}
+          {data.items.map(item=><ArticleRow key={item.url} item={item}/>)}
+          {(page>0 || data.total>10) && <div className="ops-row mt-4">
+            <button disabled={!page} onClick={()=>setPage(page-1)}>← 이전</button>
+            <small>{page+1} / {Math.ceil(data.total/10)}</small>
+            <button disabled={(page+1)*10>=data.total} onClick={()=>setPage(page+1)}>다음 →</button>
+          </div>}
+        </>}
+    </>}
+  </section>;
+}
