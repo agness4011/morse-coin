@@ -75,7 +75,7 @@ type Events = {
   streak_continue_click:Streak;
   streak_extended:Streak;
   updates_open:Release;
-  updates_feature_click:Release & {feature_name:"glossary"|"abbreviation_practice"|"morse_converter"};
+  updates_feature_click:Release & {feature_name:"glossary"|"abbreviation_practice"|"morse_converter"|"quick_match"|"bot_match"|"languages"|"station_guide"};
   updates_contact_click:Release;
   match_wait_prompt:Partial<Mode>;
   match_wait_refresh:Partial<Mode>;

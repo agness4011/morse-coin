@@ -353,7 +353,16 @@
     "glossaryDetail": "Search 72 terms, including 40 new entries covering abbreviations, Q signals and more.",
     "abbreviations": "Random abbreviation practice",
     "abbreviationsDetail": "Key 10 random abbreviations in Morse and retry any you missed.",
-    "converterDetail": "Convert English text and numbers to Morse or decode incoming signals."
+    "converterDetail": "Convert English text and numbers to Morse or decode incoming signals.",
+    "quickMatch": "Quick matches across all levels",
+    "quickMatchDetail": "Find a duel opponent at any difficulty. You can practice Morse on another page while you wait for a duel or chat.",
+    "botMatch": "Keep the signals flowing",
+    "botMatchDetail": "In duels and chats, we look for another person first. If the wait gets long, you may meet an AI bot. Look for the robot icon beside its flag.",
+    "languages": "Now available in 10 languages",
+    "languagesDetail": "We added Russian, German, Italian, Polish, Spanish and Czech. Tap the flag at the top to switch languages.",
+    "stations": "Station guides for 13 countries",
+    "stationsDetail": "Explore how to qualify and set up an amateur radio station in Russia, Italy, Poland, Spain and Czechia.",
+    "all": "View all updates"
   },
   "converter": {
     "title": "Morse code converter",

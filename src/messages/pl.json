@@ -353,7 +353,16 @@
     "glossaryDetail": "Szukaj 72 terminów, w tym 40 nowych wpisów obejmujących skrócenia, sygnały Q i więcej.",
     "abbreviations": "Losowe skróty",
     "abbreviationsDetail": "Nadaj alfabetem Morse’a 10 losowych skrótów i powtórz te z błędami.",
-    "converterDetail": "Konwertuj angielski tekst i liczby na Morse lub dekoduj pojawiające się sygnały."
+    "converterDetail": "Konwertuj angielski tekst i liczby na Morse lub dekoduj pojawiające się sygnały.",
+    "quickMatch": "Szybki dobór na każdym poziomie",
+    "quickMatchDetail": "Znajdź rywala niezależnie od poziomu trudności. Czekając na pojedynek lub czat, możesz ćwiczyć alfabet Morse’a na innej stronie.",
+    "botMatch": "Pozostań w łączności",
+    "botMatchDetail": "W pojedynkach i na czacie najpierw szukamy drugiej osoby. Jeśli czekasz dłużej, możesz trafić na bota AI. Poznasz go po ikonie robota obok flagi.",
+    "languages": "Już 10 języków",
+    "languagesDetail": "Dodaliśmy rosyjski, niemiecki, włoski, polski, hiszpański i czeski. Naciśnij flagę u góry, aby zmienić język.",
+    "stations": "Poradniki dla 13 krajów",
+    "stationsDetail": "Sprawdź, jak zdobyć uprawnienia i uruchomić radiostację w Rosji, we Włoszech, w Polsce, Hiszpanii i Czechach.",
+    "all": "Zobacz wszystkie aktualizacje"
   },
   "converter": {
     "title": "Konwerter Morse’a",

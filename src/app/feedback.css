@@ -13,6 +13,10 @@
 .updates-trigger span, .updates h3 { font:500 13px var(--mono); color:var(--brass); }
 .updates-trigger:hover span { @apply text-ink; }
 .updates { white-space:normal; text-align:left; }
+.updates-history { @apply mx-auto max-w-2xl py-12; }
+.updates-history section { margin-top:36px; }
+.updates-history section h3 { font-size:18px; }
+.updates .updates-all { @apply flex min-h-11 items-center justify-end text-sm underline underline-offset-4; color:var(--brass); }
 .updates h3 { margin:12px 0 0; padding:0 0 10px; border-bottom:1px solid var(--ink); }
 .updates section a { @apply flex items-center justify-between gap-4 py-4 no-underline; }
 .updates section a + a { border-top:1px solid var(--rule); }

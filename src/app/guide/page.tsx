@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/analytics";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Header } from "../Header";
 import { useLanguage } from "../Language";
 import { symbols, useSignalAudio } from "../MorsePad";
@@ -122,13 +122,19 @@ const sections=["guide.glossary","guide.stations","guide.history"] as const;
 export default function Guide() {
   const {t}=useLanguage();
   const [section,setSection]=useState(0);
+  useEffect(()=>{
+    const sync = () => setSection(location.hash==="#stations" ? 1 : 0);
+    sync();
+    window.addEventListener("hashchange",sync);
+    return ()=>window.removeEventListener("hashchange",sync);
+  },[]);
   return <main className={section===0 ? "glossary-page" : undefined}>
     <Header/>
     <div className="guide grid grid-cols-[minmax(230px,1fr)_minmax(0,2fr)] gap-[8%] py-[6vh]">
       <div>
         <h1>{t("guide.title")}</h1>
         <div className="guide-menu">
-          {sections.map((label,i)=><button key={label} aria-pressed={section===i} onClick={()=>{
+          {sections.map((label,i)=><button key={label} id={["glossary","stations","history"][i]} aria-pressed={section===i} onClick={()=>{
             if(i!==section) track("guide_section",{guide_section:(["glossary","licensing","history"] as const)[i]});
             setSection(i);
           }}>

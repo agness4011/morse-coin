@@ -61,7 +61,12 @@
   unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
 }
 * { @apply box-border; }
-html { scrollbar-gutter:stable; }
+/* Hide vertical bars without changing scroll containers or input handling. */
+::-webkit-scrollbar { width:0; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width:none; }
+  .site-header nav { scrollbar-width:auto; }
+}
 body { @apply m-0 bg-paper text-ink; font: var(--text-base) var(--font-text); }
 main { width:min(90%, var(--page-max)); @apply m-auto; min-height:100svh; }
 header,nav,header strong,.radio-row,.player,.ui-row { @apply flex items-center justify-between gap-3; }

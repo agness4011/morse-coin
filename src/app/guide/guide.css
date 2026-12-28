@@ -7,8 +7,6 @@
   @apply flex-1 overflow-y-auto pr-2;
   min-height: min(240px, 55dvh);
   contain: size;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule) transparent;
 }
 .guide-results:focus-visible { outline:1px solid var(--brass); outline-offset:-1px; }
 .guide > div { align-self:start; @apply sticky top-7.5; }

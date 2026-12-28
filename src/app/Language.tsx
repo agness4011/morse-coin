@@ -9,7 +9,7 @@ import "./language.css";
 import "flag-icons/css/flag-icons.min.css";
 
 const key = "morse-coin.language";
-const publicPages = new Set(["/", "/lesson", "/practice", "/duel", "/chat", "/guide", "/privacy", "/terms", "/licenses"]);
+const publicPages = new Set(["/", "/lesson", "/practice", "/duel", "/chat", "/guide", "/updates", "/privacy", "/terms", "/licenses"]);
 export const useLanguage = create(() => initialLanguage);
 let selection = 0;
 
@@ -25,8 +25,8 @@ export function LanguageSync() {
   const duel=useQueue("duel");
   const chat=useQueue("chat");
   const alert=duel?.startsWith("live:") || chat?.startsWith("live:") ? t("match.found") : "";
-  const legal:Record<string,MessageKey>={"/privacy":"legal.privacy","/terms":"legal.terms","/licenses":"legal.licenses"};
-  const title=t(legal[path] ?? (path.startsWith("/coin/")?"coin.shared":"common.title"));
+  const titles:Record<string,MessageKey>={"/updates":"updates.history","/privacy":"legal.privacy","/terms":"legal.terms","/licenses":"legal.licenses"};
+  const title=t(titles[path] ?? (path.startsWith("/coin/")?"coin.shared":"common.title"));
   useEffect(()=>{
     function sync() {
       const requested = new URLSearchParams(location.search).get("lang");
@@ -100,7 +100,7 @@ export function LanguageMenu() {
   }} onKeyDown={e=>{
     if (e.key==="Escape") { setOpen(false); toggle.current?.focus(); }
   }}>
-    <button ref={toggle} type="button" aria-label={t("common.language")+" · "+languages[locale][0]}
+    <button id="language" ref={toggle} type="button" aria-label={t("common.language")+" · "+languages[locale][0]}
       title={t("common.language")} aria-expanded={open} onClick={()=>setOpen(!open)}>
       <Flag locale={locale}/>
       <svg width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor"/></svg>

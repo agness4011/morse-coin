@@ -353,7 +353,16 @@
     "glossaryDetail": "Busca 72 términos, incluyendo 40 nuevas entradas que cubren abreviaturas, señales Q y más.",
     "abbreviations": "Abreviaturas aleatorias",
     "abbreviationsDetail": "Transmite 10 abreviaturas al azar en morse y repite las que falles.",
-    "converterDetail": "Convertir texto y números en inglés a Morse o decodificar señales entrantes."
+    "converterDetail": "Convertir texto y números en inglés a Morse o decodificar señales entrantes.",
+    "quickMatch": "Búsqueda rápida en todos los niveles",
+    "quickMatchDetail": "Encuentra rivales sin importar la dificultad. Mientras esperas un duelo o un chat, puedes practicar morse en otra página.",
+    "botMatch": "Para que la señal no se interrumpa",
+    "botMatchDetail": "En los duelos y chats buscamos primero a otra persona. Si la espera se alarga, puede que te toque un bot de IA. Lo reconocerás por el icono de robot junto a su bandera.",
+    "languages": "Ya disponible en 10 idiomas",
+    "languagesDetail": "Añadimos ruso, alemán, italiano, polaco, español y checo. Toca la bandera de arriba para cambiar de idioma.",
+    "stations": "Guías para 13 países",
+    "stationsDetail": "Descubre cómo obtener la acreditación e instalar una estación de radioaficionado en Rusia, Italia, Polonia, España y Chequia.",
+    "all": "Ver todas las actualizaciones"
   },
   "converter": {
     "title": "Conversor de morse",

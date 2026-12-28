@@ -104,6 +104,7 @@ export function Feedback() {
       <Updates contact={contact} />
     </div>
     <nav aria-label={t("legal.info")}>
+      <Link href="/updates" aria-current={path==="/updates" ? "page" : undefined}>{t("updates.history")}</Link>
       <Link href="/privacy" aria-current={path==="/privacy" ? "page" : undefined}>{t("legal.privacy")}</Link>
       <Link href="/terms" aria-current={path==="/terms" ? "page" : undefined}>{t("legal.terms")}</Link>
       <Link href="/licenses" aria-current={path==="/licenses" ? "page" : undefined}>{t("legal.licenses")}</Link>

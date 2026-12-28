@@ -353,7 +353,16 @@
     "glossaryDetail": "Suchen Sie 72 Begriffe, darunter 40 neue Beiträge mit Abkürzungen, Q-Signale und mehr.",
     "abbreviations": "Zufällige Funkkürzel",
     "abbreviationsDetail": "Gib 10 zufällige Kürzel in Morsecode und wiederhole die fehlerhaften.",
-    "converterDetail": "Konvertieren Sie Englisch-Text und Zahlen in Morse oder Decodieren Sie Eingangssignale."
+    "converterDetail": "Konvertieren Sie Englisch-Text und Zahlen in Morse oder Decodieren Sie Eingangssignale.",
+    "quickMatch": "Schnellsuche über alle Stufen",
+    "quickMatchDetail": "Finde Gegner unabhängig vom Schwierigkeitsgrad. Während du auf ein Duell oder einen Chat wartest, kannst du auf einer anderen Seite Morsezeichen üben.",
+    "botMatch": "Damit der Funkkontakt nicht abreißt",
+    "botMatchDetail": "Für Duelle und Chats suchen wir zuerst eine andere Person. Dauert die Suche länger, kann ein KI-Bot einspringen. Du erkennst ihn am Robotersymbol neben der Flagge.",
+    "languages": "Jetzt in 10 Sprachen",
+    "languagesDetail": "Neu sind Russisch, Deutsch, Italienisch, Polnisch, Spanisch und Tschechisch. Tippe oben auf die Flagge, um die Sprache zu wechseln.",
+    "stations": "Amateurfunk in 13 Ländern",
+    "stationsDetail": "Neu im Leitfaden sind Prüfung und Stationsbetrieb in Russland, Italien, Polen, Spanien und Tschechien.",
+    "all": "Alle Updates anzeigen"
   },
   "converter": {
     "title": "Morsecode-Übersetzer",

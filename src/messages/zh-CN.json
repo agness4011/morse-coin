@@ -353,7 +353,16 @@
     "glossaryDetail": "新增了缩写、Q 简语等 40 个词条，共可搜索 72 个术语。",
     "abbreviations": "随机缩写练习",
     "abbreviationsDetail": "用摩尔斯电码输入随机抽取的 10 个缩写，并重练错题。",
-    "converterDetail": "将英文字母和数字转换为摩尔斯电码，或将电码解码为文字。"
+    "converterDetail": "将英文字母和数字转换为摩尔斯电码，或将电码解码为文字。",
+    "quickMatch": "不限难度快速匹配",
+    "quickMatchDetail": "不分难度寻找对手。等待对战或聊天匹配时，可以在其他页面练习摩尔斯电码。",
+    "botMatch": "随时都能继续联络",
+    "botMatchDetail": "对战和聊天优先匹配真人用户。如果等待时间较长，你可能会遇到 AI 机器人。国旗旁的机器人图标可帮助你识别。",
+    "languages": "现已支持 10 种语言",
+    "languagesDetail": "新增俄语、德语、意大利语、波兰语、西班牙语和捷克语。点击顶部的国旗即可切换语言。",
+    "stations": "13 个国家的设台指南",
+    "stationsDetail": "新增俄罗斯、意大利、波兰、西班牙和捷克的资格获取方式与设台流程。",
+    "all": "查看全部更新记录"
   },
   "converter": {
     "title": "摩尔斯电码转换器",

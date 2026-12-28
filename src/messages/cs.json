@@ -353,7 +353,16 @@
     "glossaryDetail": "Vyhledejte 72 termínů, včetně 40 nových příspěvků pokrývajících zkratky, Q signály a další.",
     "abbreviations": "Náhodné zkratky",
     "abbreviationsDetail": "Vyšlete morseovkou 10 náhodných zkratek a zopakujte ty chybné.",
-    "converterDetail": "Konvertovat anglický text a čísla na Morse nebo dekódovat vstupní signály."
+    "converterDetail": "Konvertovat anglický text a čísla na Morse nebo dekódovat vstupní signály.",
+    "quickMatch": "Rychlé párování napříč úrovněmi",
+    "quickMatchDetail": "Najděte soupeře bez ohledu na obtížnost. Během čekání na duel nebo chat můžete na jiné stránce procvičovat morseovku.",
+    "botMatch": "Aby spojení pokračovalo",
+    "botMatchDetail": "V duelech a chatech nejprve hledáme člověka. Pokud se čekání protáhne, můžete se spojit s AI botem. Poznáte ho podle ikony robota vedle vlajky.",
+    "languages": "Nyní v 10 jazycích",
+    "languagesDetail": "Přidali jsme ruštinu, němčinu, italštinu, polštinu, španělštinu a češtinu. Jazyk změníte klepnutím na vlajku nahoře.",
+    "stations": "Průvodce pro 13 zemí",
+    "stationsDetail": "Zjistěte, jak získat oprávnění a zřídit radioamatérskou stanici v Rusku, Itálii, Polsku, Španělsku a Česku.",
+    "all": "Zobrazit všechny aktualizace"
   },
   "converter": {
     "title": "Převodník morseovky",
