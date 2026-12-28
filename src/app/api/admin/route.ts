@@ -73,6 +73,16 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("news")==="1") {
+    const start=Number(params.get("offset")??0);
+    const selection=params.get("selection")??"all";
+    if (!Number.isInteger(start) || start<0 || start>2147483647 ||
+        !["all","recommended","pending"].includes(selection)) return reply(null,400);
+    const report=await rest("rpc/morse_admin_news",{
+      method:"POST",body:JSON.stringify({start_at:start,selection})
+    }).catch(()=>null);
+    return reply(report,report?200:503);
+  }
   if (params.get("signup")==="live") {
     const data=await liveSignupReport().catch(()=>null);
     return reply(data,data?200:503);
