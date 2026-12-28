@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
 import { Button, Dialog } from "@/components/ui";
-import { Updates } from "./Updates";
+import { latestVersion } from "./Updates";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
@@ -101,7 +101,7 @@ export function Feedback() {
   return <footer className="site-footer">
     <div className="footer-brand">
       <small>© {year} Morse Coin</small>
-      <Updates contact={contact} />
+      <span className="site-version">{latestVersion}</span>
     </div>
     <nav aria-label={t("legal.info")}>
       <Link href="/updates" aria-current={path==="/updates" ? "page" : undefined}>{t("updates.history")}</Link>
