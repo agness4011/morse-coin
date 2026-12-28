@@ -8,6 +8,7 @@ import { StudySession } from "./Account";
 import { LanguageSync } from "./Language";
 import { Feedback } from "./Feedback";
 import { InitialLoading } from "./LoadingOverlay";
+import { MatchNotice } from "./MatchNotice";
 
 const title = "Morse Coin | 모스 부호 연습";
 const description = "모스부호 동전으로 신호를 익히고 레슨, 1:1 대결, 랜덤 채팅으로 연습하세요.";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <InitialLoading/><LanguageSync/><StudySession />
         {children}
         <Feedback/>
+        <MatchNotice/>
         <Measurement/>
       </body>
     </html>

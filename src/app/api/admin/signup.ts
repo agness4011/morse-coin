@@ -3,7 +3,7 @@ import type { PromptSource } from "@/lib/analytics";
 
 const sources:PromptSource[]=["home_progress","lesson_result","record_preview","coin_save"];
 export const seoulToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"});
-function offset(day:string,n:number) {
+export function offset(day:string,n:number) {
   const date=new Date(day+"T00:00:00Z");
   date.setUTCDate(date.getUTCDate()+n);
   return date.toISOString().slice(0,10);

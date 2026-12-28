@@ -1,12 +1,14 @@
 "use client";
 
-import { track } from "@/lib/analytics";
+import { track, trackHumanMatch } from "@/lib/analytics";
+import { recordQueue, useMatchPageMounted, usePracticeFallback } from "@/lib/matchQueue";
+import { opponent } from "@/lib/practiceBot";
 
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { duel, localMode, roomUpdates, type Action, type Difficulty, type Match } from "@/lib/duel";
+import { duel, localMode, practiceRound, roomUpdates, type Action, type Difficulty, type Match } from "@/lib/duel";
 import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui";
 
 
 const modes = [
+  {id:"quick",label:"빠른 매칭",hint:"가장 오래 기다린 상대의 난이도로 대결해요. 둘 다 빠른 매칭이면 난이도는 무작위로 정해져요."},
   {id:"easy",label:"하 · 한 글자",hint:"같은 알파벳을 보고 점과 선을 입력하세요."},
   {id:"medium",label:"중 · 단어",hint:"한 글자씩 제출하세요. 두 사람의 정오가 표시되고, 틀린 글자는 다시 입력해요."},
   {id:"hard",label:"상 · 상식 퀴즈",hint:"영어 답을 모스부호로 입력하세요. 글자마다 확정하고 단어 전체를 제출해요."},
@@ -40,6 +43,7 @@ function WordProgress({match,word}:{match:Match;word:string}) {
 }
 
 export default function Duel() {
+  const mounted=useMatchPageMounted();
   const {locale,t}=useLanguage();
   const [match, setMatch] = useState<Match>();
   const [difficulty,setDifficulty]=useState<Difficulty>("easy");
@@ -50,6 +54,7 @@ export default function Duel() {
   const [input, setInput] = useState("");
   const channel = useRef<ReturnType<typeof roomUpdates> | undefined>(undefined);
   const latest = useRef<Match | undefined>(undefined);
+  const switching=useRef(false);
   const phase = match?.phase;
   const ready = !!match?.question;
   const active = phase === "live" || phase === "waiting";
@@ -57,30 +62,52 @@ export default function Duel() {
   const quiz=mode.id==="hard";
   const profile = useStudy(s=>s.profile);
   const nickname = profile?.nick ?? name ?? match?.nick ?? "";
-  const player = (nick:string|null) => <PlayerName nick={nick}
+  const player = (nick:string|null,bot=false) => <PlayerName nick={nick} bot={bot}
     country={nick ? match?.flags?.[nick] ?? (profile?.nick===nick ? profile.country : undefined) : undefined}/>;
 
-  const send = useCallback(async (action: Action, val = "", level:Difficulty="easy") => {
+  const send = useCallback(async (action: Action|"fallback", val = "", level:Difficulty="easy") => {
+    if (switching.current) return;
     if (action !== "status") setBusy(true);
     try {
-      const data = await duel(action,val,latest.current,level);
+      const current=latest.current;
+      let data:Match;
+      if (action==="fallback") {
+        if (current?.phase!=="waiting" || !current.room) return;
+        switching.current=true;
+        const round=await practiceRound("start",current);
+        const partner=opponent(current.nick);
+        data=round ? {...current,...round,bot:true,opponent:partner.nick,
+          flags:{...current.flags,[partner.nick]:partner.country}} : await duel("status");
+      } else if (current?.bot && action!=="join") {
+        if (current.phase!=="live") return;
+        const round=await practiceRound(action,current,val);
+        if (latest.current?.phase==="done") return;
+        data=round ? {...current,...round} : {...current,phase:"left",room:null,result:""};
+      } else {
+        data=await duel(action,val,current,level);
+      }
+      if (!mounted.current) return;
       if ("error" in data) {
         setMessage(String(data.error));
         return;
       }
+      if (!data.bot || action==="fallback") recordQueue("duel",data,document.hidden && !data.bot);
       const prev = latest.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       const difficulty=data.difficulty ?? prev?.difficulty ?? level;
-      if (joining) track("duel_start",{difficulty});
-      if (data.phase==="live" && (joining || (prev?.phase==="waiting" && prev.room===data.room)))
-        track("duel_match",{difficulty});
+      if (joining && prev?.phase!=="waiting") track("duel_start",{difficulty:level});
+      if (data.phase==="live" && (joining || prev?.phase==="waiting")) {
+        if (data.bot) track("duel_ai_match",{difficulty});
+        else trackHumanMatch(data);
+      }
       if (action==="leave" && prev?.phase==="waiting") track("duel_cancel",{difficulty});
       if (data.phase==="done" && prev?.phase==="live" && prev.room===data.room)
-        track("duel_complete",{difficulty,outcome:data.won?"win":"loss"});
-      if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase) {
+        track(data.bot?"duel_ai_complete":"duel_complete",{difficulty,outcome:data.won?"win":"loss"});
+      if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase || data.difficulty!==prev?.difficulty) {
         setInput("");
         setDraft([]);
-        if (data.difficulty && (data.phase==="live" || data.phase==="waiting")) setDifficulty(data.difficulty);
+        if (joining) setDifficulty(level);
+        else if (!prev && data.difficulty && (data.phase==="live" || data.phase==="waiting")) setDifficulty(data.difficulty);
         setMessage("");
       }
       if (action !== "status") {
@@ -100,11 +127,19 @@ export default function Duel() {
       }
       setMessage("대결 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.");
     } finally {
+      if (action==="fallback") switching.current=false;
       if (action !== "status") setBusy(false);
     }
-  }, []);
+  }, [mounted]);
+
+  usePracticeFallback("duel",phase==="waiting"?match?.room:null,busy,send);
 
   useEffect(() => {
+    if (match?.bot) {
+      if (phase!=="live") return;
+      const updates=roomUpdates(null,async()=>!!(await send("status")),()=>1500);
+      return ()=>updates.close();
+    }
     channel.current = roomUpdates(active ? match?.room ?? null : null,
       async () => !!(await send("status")), () => {
         if (!active) return 30000;
@@ -115,7 +150,7 @@ export default function Duel() {
       channel.current?.close();
       channel.current = undefined;
     };
-  }, [active, match?.room, send]);
+  }, [active, match?.room, match?.bot, phase, send]);
 
   useEffect(() => {
     if (phase !== "live" || ready) return;
@@ -153,7 +188,7 @@ export default function Duel() {
             <div className="scores">
               <span>{player(match.nick)} <b>{match.mine}</b></span>
               <small>VS</small>
-              <span><b>{match.theirs}</b> {player(match.opponent)}</span>
+              <span><b>{match.theirs}</b> {player(match.opponent,match.bot)}</span>
             </div>
             <div className={`prompt ${mode.id}`} aria-live="polite">
               <small>ROUND {match.turn+(ready || !match.solution ? 1:0)}</small>
@@ -167,7 +202,7 @@ export default function Duel() {
                   </b>)}
                 </div>}
               </> : <>
-                <h2>{match.won === null ? t("대결 준비") : match.won ? t("내가 먼저 정답! +1점") : t("상대가 먼저 정답! +1점")}</h2>
+                <h2>{match.won === null ? t(mode.label)+" · "+t("대결 준비") : match.won ? t("내가 먼저 정답! +1점") : t("상대가 먼저 정답! +1점")}</h2>
                 {match.solution && (mode.id==="medium" ? <WordProgress match={match} word={match.solution}/> : match.solution)}
               </>}
             </div>
@@ -175,7 +210,8 @@ export default function Duel() {
               erase={quiz?erase:undefined} limit={quiz && draft.length===match.length?0:4} input={input} change={value=>{setInput(value);setMessage("");}} submit={submit}
               label={t("제출")} locked={locked} canSubmit={canSubmit}/>
           </> : phase === "waiting" ? <>
-            <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}>
+            <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}
+              onQuick={()=>send("join",match?.nick??nickname.trim(),"quick")}>
               <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
               {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
               <Button size="match" disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</Button>
@@ -183,7 +219,7 @@ export default function Duel() {
           </> : <>
             <h1>{phase === "done" ? match?.won ? t("승리했어요!") : t("아쉽게 졌어요") :
               phase === "left" ? t("대결이 종료됐어요") : t("1:1 모스부호 대결")}</h1>
-            {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent)}　{match.solution}</h2>}
+            {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent,match.bot)}　{match.solution}</h2>}
             {match?.phase==="done" && match.difficulty==="medium" && match.solution &&
               <WordProgress match={match} word={match.solution}/>}
             <div className="difficulty mt-[26px] grid grid-cols-3" role="group" aria-label={t("난이도")}>

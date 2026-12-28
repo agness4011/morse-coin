@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { analytics } from "./analytics";
+import { matchImpact } from "./matchImpact";
 import { liveSignupReport, signupReport, validDay, seoulToday } from "./signup";
 import type { Range, Snapshot } from "../../admin/types";
 
@@ -73,6 +74,13 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("impact")==="1") {
+    const days=Number(params.get("days"));
+    const launch=params.get("launch")??"";
+    if (![7,14,30].includes(days) || (launch && (!validDay(launch) || launch>seoulToday()))) return reply(null,400);
+    const data=await matchImpact(days,launch).catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.get("news")==="1") {
     const start=Number(params.get("offset")??0);
     const selection=params.get("selection")??"all";
@@ -102,8 +110,9 @@ export async function GET(req:Request) {
     return reply({members:rows.slice(0,10).map(({username,country})=>({username,country})),more:rows.length>10});
   }
   if (params.get("live")==="1") {
-    const counts=await rest("rpc/morse_live_counts",{method:"POST",body:"{}"}).catch(()=>null);
-    return reply(counts,counts?200:503);
+    const [counts,rooms]=await Promise.all(["morse_live_counts","morse_admin_counts"].map(name=>
+      rest("rpc/"+name,{method:"POST",body:"{}"}).catch(()=>null)));
+    return reply({counts,rooms},counts||rooms?200:503);
   }
   const period=params.get("range");
   const range=period==="7d"||period==="24h"?period:"1h";

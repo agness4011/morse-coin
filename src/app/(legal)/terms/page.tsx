@@ -12,6 +12,15 @@ const sections:Section[] = [
     ["로그인 정보는 본인이 관리해 주세요. 이메일 없이 가입하므로 비밀번호를 잊으면 계정을 복구하기 어렵습니다. 닉네임과 공유하는 동전, 채팅에는 연락처 등 개인정보를 넣지 마세요.","Keep your login details safe. Account recovery is limited because registration does not require email. Keep contact details and other personal information out of nicknames, shared coins and chats.","ログイン情報はご自身で管理してください。メールアドレスを登録しないため、パスワードを忘れると復旧が困難です。ニックネーム、共有するコイン、チャットに連絡先などの個人情報を含めないでください。","请妥善保管登录信息。注册无需邮箱，忘记密码后可能难以找回账号。请勿在昵称、分享的硬币或聊天中透露联系方式等个人信息。"],
   ],
   [
+    ["대결과 채팅의 매칭 방식","How matching works in duels and chat","対戦とチャットのマッチング方法","对战与聊天的匹配方式"],
+    [
+      "1:1 대결과 랜덤 채팅에서는 실제 사용자를 우선으로 연결합니다. 대기 중에 조건에 맞는 사용자가 없으면 AI 봇과 연결될 수 있습니다. AI 봇은 국기 오른쪽의 로봇 아이콘으로 구분할 수 있습니다. 봇의 닉네임과 국기는 무작위로 정해집니다.",
+      "In 1:1 duels and random chats, we look for another person first. If no one meets your matching criteria while you wait, you may be paired with an AI bot. A robot icon appears to the right of the bot’s flag. Bot nicknames and flags are assigned at random.",
+      "1対1の対戦とランダムチャットでは、まず他のユーザーを優先してマッチングします。待機中に条件に合うユーザーがいない場合は、AIボットとマッチングすることがあります。AIボットには国旗の右側にロボットのアイコンが表示されます。ボットのニックネームと国旗はランダムに設定されます。",
+      "一对一对战和随机聊天会优先匹配真人用户。等待期间若没有符合条件的用户，你可能会匹配到 AI 机器人。AI 机器人的国旗右侧会显示机器人图标。机器人的昵称和国旗均随机分配。",
+    ],
+  ],
+  [
     ["대결과 채팅 예절","Fair play and chat","対戦とチャットのマナー","公平对战与聊天"],
     ["다른 사람을 괴롭히거나 사칭하지 마세요. 스팸, 점수 조작, 자동화된 부정행위, 서비스 운영을 방해하는 요청은 금지합니다. 문제가 발생하면 대화를 종료하고 아래 메일로 알려 주세요.","Do not harass or impersonate others. Spam, score manipulation, automated cheating and disruptive requests are prohibited. If a problem occurs, leave the conversation and contact us by email.","嫌がらせやなりすましはおやめください。スパム、得点操作、自動化による不正行為、運営を妨げるリクエストは禁止です。問題があれば退出してメールでお知らせください。","请勿骚扰或冒充他人。禁止垃圾信息、篡改积分、自动作弊及干扰服务的请求。如遇问题，请退出聊天并通过邮件联系我们。"],
   ],
