@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { analytics } from "./analytics";
+import { matchImpact } from "./matchImpact";
 import { liveSignupReport, signupReport, validDay, seoulToday } from "./signup";
 import type { Range, Snapshot } from "../../admin/types";
 
@@ -73,6 +74,13 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("impact")==="1") {
+    const days=Number(params.get("days"));
+    const launch=params.get("launch")??"";
+    if (![7,14,30].includes(days) || (launch && (!validDay(launch) || launch>seoulToday()))) return reply(null,400);
+    const data=await matchImpact(days,launch).catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.get("news")==="1") {
     const start=Number(params.get("offset")??0);
     const selection=params.get("selection")??"all";

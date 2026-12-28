@@ -4,6 +4,76 @@ import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 import { readFile } from "node:fs/promises";
 
+test("AI 대결은 최종 승리만 3점 지급하며 패배, 취소, 중복 제출 시 누적 점수를 유지한다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const id=randomUUID(),other=randomUUID();
+  const score=async()=> (await db.query("select points from duel.players where id=$1",[id])).rows[0].points;
+  const start=async difficulty=>{
+    const {room}=await call(id,{action:"join",val:"Echo",difficulty});
+    const play=(action,turn,val="",letter_index=0)=>call(id,{mode:"practice",room,action,turn,val,letter_index});
+    assert.equal(await call(other,{mode:"practice",action:"start",room}),null);
+    assert.equal((await play("start")).phase,"live");
+    assert.equal(await play("start"),null);
+    return play;
+  };
+  const unlock=()=>db.exec("update duel.practice_rounds set ready_at=now()-interval '1 second',deadline=now()+interval '15 seconds',question_id=(select id from duel.questions where difficulty='easy' and answer='E')");
+  const play=await start("easy");
+  for(let turn=0;turn<3;turn++){
+    await unlock();
+    assert.equal((await play("answer",turn-1,".")).mine,turn);
+    assert.equal(await score(),0);
+    const result=await play("answer",turn,".");
+    assert.equal(result.mine,turn+1);
+    if(turn===2){
+      assert.equal(result.phase,"done");
+      assert.equal(result.points,3);
+      assert.equal(result.board[0].points,3);
+    }
+  }
+  assert.equal(await play("answer",2,"."),null);
+  assert.equal(await score(),3);
+  const lose=await start("easy");
+  for(let turn=0;turn<5;turn++){
+    await unlock();
+    if(turn>=2) await db.exec("update duel.practice_rounds set deadline=now()-interval '0.1 seconds'");
+    const result=await lose("answer",turn,".");
+    if(turn===4) assert.deepEqual([result.phase,result.mine,result.theirs],["done",2,3]);
+    assert.equal(await score(),3);
+  }
+  const medium=await start("medium");
+  await db.exec("update duel.practice_rounds set ready_at=now(),question_id=(select id from duel.questions where difficulty='medium' and answer='SUN')");
+  assert.equal((await medium("answer",0,"...")).myProgress.count,1);
+  await medium("leave");
+  const hard=await start("hard");
+  await db.exec("update duel.practice_rounds set ready_at=now(),question_id=(select id from duel.questions where difficulty='hard' and answer='MOON')");
+  assert.equal((await hard("answer",0,"-- --- --- -.")).mine,1);
+  await hard("leave");
+  assert.equal(await score(),3);
+  assert.equal((await db.query("select * from duel.practice_rounds")).rows.length,0);
+});
+
+test("AI 전환은 내 대기방만 해제하며 실제 상대가 먼저 연결되면 기존 방과 점수를 보존한다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const a=randomUUID(),b=randomUUID();
+  for (const mode of ["duel","chat"]) {
+    const join=(id,val)=>call(id,{mode,action:"join",val});
+    const release=(id,room)=>call(id,{mode,action:"release",room});
+    const first=await join(a,"Alpha");
+    assert.equal(await release(b,first.room),false);
+    assert.equal(await release(a,first.room),true);
+    assert.equal(await release(a,first.room),false);
+    const second=await join(a,"Alpha");
+    assert.equal(await release(a,first.room),false);
+    assert.equal((await join(b,"Bravo")).room,second.room);
+    assert.equal(await release(a,second.room),false);
+    assert.equal((await call(a,{mode,action:"status"})).phase,"live");
+  }
+  assert.equal((await db.query("select count(*)::int as n from duel.rooms")).rows[0].n,1);
+  assert.equal((await db.query("select sum(points)::int as n from duel.players")).rows[0].n,0);
+});
+
 test("대결 복귀 시 기존 난이도와 대기 순서를 유지하고 직접 빠른 매칭으로 전환할 수 있다",async t=>{
   const {db,call}=await localDuel();
   t.after(()=>db.close());

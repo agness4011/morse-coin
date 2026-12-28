@@ -6,7 +6,9 @@ import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, roomUpdates, type Conversation } from "@/lib/duel";
-import { recordQueue } from "@/lib/matchQueue";
+import { recordQueue, usePracticeFallback } from "@/lib/matchQueue";
+import { practiceChat } from "@/lib/practiceBot";
+import { releaseWaiting } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
 import { MatchWait } from "../LoadingOverlay";
@@ -79,8 +81,8 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
   }
   return <>
     <div className="radio-row">
-      <small>{preview?"Standby":"Online"}</small>
-      {!preview && (partner ? <PlayerName {...partner}/> : <small>{t("1:1 연결됨")}</small>)}
+      <small>{preview?"Standby":state.bot?"Practice":"Online"}</small>
+      {!preview && (partner ? <PlayerName {...partner} bot={state.bot}/> : <small>{t("1:1 연결됨")}</small>)}
       <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>{t("해독")} {translate?t("켜짐"):t("꺼짐")}</button>
     </div>
     <div className="conversation overflow-y-auto px-5.5 font-mono text-[18px] font-medium" ref={log} role="log" aria-label={t("모스 대화")}>
@@ -92,7 +94,7 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
       {state.messages.map(m=><div className={m.sender===state.side?"mine":""} key={m.id} data-active={playing===m.id}>
         <button onClick={()=>monitor(read(m.code),m.id)} aria-label={t("메시지 신호음 듣기")}>▶</button>
         <div><small>{m.sender===state.side?"TX":"RX"}　<PlayerName nick={state.participants?.[m.sender]?.nick ?? (m.sender===state.side?t("나"):t("상대"))}
-          country={state.participants?.[m.sender]?.country}/></small>
+          country={state.participants?.[m.sender]?.country} bot={state.bot && m.sender!==state.side}/></small>
           <Signal code={m.code}/>
           {translate && <div>{read(m.code)}</div>}
         </div>
@@ -118,25 +120,37 @@ export default function Chat() {
   const current=useRef<Conversation | undefined>(undefined);
   const channel=useRef<ReturnType<typeof roomUpdates> | undefined>(undefined);
   const querying=useRef(false);
+  const bot=useRef<ReturnType<typeof practiceChat>|null>(null);
+  const switching=useRef(false);
   const room=state?.room;
-  const request=useCallback(async (action:"status"|"join"|"send"|"leave",val="")=>{
+  const request=useCallback(async (action:"status"|"join"|"send"|"leave"|"fallback",val="")=>{
+    if (switching.current) return false;
     if (action==="status") {
       if (querying.current) return false;
       querying.current=true;
     } else setBusy(true);
     try {
-      const data=await conversation(action,current.current?.room??null,val);
+      if (action==="join") bot.current=null;
+      if (action==="fallback") {
+        const waiting=current.current;
+        if (waiting?.phase!=="waiting" || !waiting.room) return false;
+        switching.current=true;
+        if (await releaseWaiting("chat",waiting.room)) bot.current=practiceChat(waiting);
+      }
+      const op=action==="fallback"?"status":action;
+      const data=bot.current?bot.current(op,val):await conversation(op,current.current?.room??null,val);
+      if (action==="leave") bot.current=null;
       if (data.feedback) {setError(data.feedback);return false;}
-      recordQueue("chat",data);
+      if (action==="fallback" || !current.current?.bot) recordQueue("chat",data);
       if (action!=="status" || data.phase==="idle") setError("");
       if (action==="send" || action==="leave") channel.current?.notify();
       const prev=current.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       if (joining) track("chat_start");
       if (data.phase==="live" && (joining || prev?.phase==="waiting"))
-        track("chat_match");
+        track(data.bot?"chat_ai_match":"chat_match");
       if (action==="leave" && prev?.phase==="waiting") track("chat_cancel");
-      if (action==="send" && data.phase==="live") track("chat_send");
+      if (action==="send" && data.phase==="live") track(data.bot?"chat_ai_send":"chat_send");
       setEnded(action==="status" && data.phase==="idle" && !!current.current?.room);
       current.current=data;
       setState(data);
@@ -147,10 +161,13 @@ export default function Chat() {
         : "채팅 서버에 연결하지 못했어요. 잠시 후 다시 시도하세요.");
       return false;
     } finally {
+      if (action==="fallback") switching.current=false;
       if (action==="status") querying.current=false;
       else setBusy(false);
     }
   },[]);
+
+  usePracticeFallback("chat",state?.phase==="waiting"?room:null,busy,request);
 
   useEffect(()=>{
     let mounted=true;
@@ -162,6 +179,10 @@ export default function Chat() {
     return ()=>{mounted=false;};
   },[request]);
   useEffect(()=>{
+    if (state?.bot) {
+      const timer=setInterval(()=>void request("status"),400);
+      return ()=>clearInterval(timer);
+    }
     if (!room) return;
     channel.current=roomUpdates(room,()=>request("status"),
       ()=>localMode ? 900 : current.current?.phase==="waiting" ? 4000 : 9000);
@@ -169,10 +190,10 @@ export default function Chat() {
       channel.current?.close();
       channel.current=undefined;
     };
-  },[room,request]);
+  },[room,request,state?.bot]);
 
   return <main>
-    {room ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={()=>request("leave")}>
+    {room || state?.bot ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={()=>request("leave")}>
       {state?.phase==="waiting"?t("매칭 취소"):t("대화 종료")}
     </button></header> : <Header/>}
     <article className={state?.phase==="live"

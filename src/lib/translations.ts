@@ -169,6 +169,7 @@ export const translations: Record<string, [string, string, string]> = {
   "대결이 종료됐어요": ["Duel ended","対戦終了","对战结束"],
   "난이도": ["Difficulty","難易度","难度"],
   "빠른 매칭": ["Quick match","クイックマッチ","快速匹配"],
+  "AI 봇": ["AI bot","AIボット","AI 机器人"],
   "모든 난이도로 빠른 매칭": ["Quick match at any level","全難易度でクイックマッチ","快速匹配所有难度"],
   "가장 오래 기다린 상대의 난이도로 대결해요. 둘 다 빠른 매칭이면 난이도는 무작위로 정해져요.": ["Play at the longest-waiting opponent’s level. If both choose Quick match, the level is random.","一番長く待っている相手の難易度で対戦します。双方がクイックマッチの場合はランダムです。","按等待时间最长的对手选择的难度对战。双方都选快速匹配时，难度随机。"],
   "난이도 하": ["Difficulty: Easy","難易度 初級","难度 初级"],

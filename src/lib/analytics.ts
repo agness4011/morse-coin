@@ -86,6 +86,8 @@ type Events = {
   practice_complete:{accuracy:number};
   duel_start:Mode;
   duel_match:Mode;
+  duel_ai_match:Mode;
+  duel_ai_complete:Mode & {outcome:"win"|"loss"};
   duel_cancel:Mode;
   duel_complete:Mode & {outcome:"win"|"loss"};
   guide_section:{guide_section:"glossary"|"licensing"|"history"};
@@ -94,7 +96,7 @@ type Events = {
 };
 type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_hint"
   |"page_view"|"signup_exposure_a"|"signup_exposure_b"
-  |"chat_start"|"chat_match"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
+  |"chat_start"|"chat_match"|"chat_ai_match"|"chat_ai_send"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
 
 // Only predefined, non-content parameters. Never forward form or chat values.

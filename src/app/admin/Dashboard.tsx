@@ -7,6 +7,7 @@ import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 import { Button } from "@/components/ui";
 import { SignupAnalysis } from "./SignupAnalysis";
+import { MatchImpactAnalysis } from "./MatchImpactAnalysis";
 import { NewsAnalysis } from "./NewsAnalysis";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
@@ -276,6 +277,7 @@ export default function Dashboard(){
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
       <SignupAnalysis token={key}/>
+      <MatchImpactAnalysis token={key}/>
       <NewsAnalysis token={key} refresh={refresh}/>
       <div className="ops-tabs" role="group" aria-label="실시간 접속자 및 GA4 기간별 통계 필터">
         {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
@@ -308,6 +310,15 @@ export default function Dashboard(){
             .map(([label,value])=><div key={label}><span>{label}</span><b>{n(value)}<small>명</small></b></div>)}
         </div>
         {rooms && !waiting && <small>난이도별 집계 · 021 SQL 적용 필요</small>}
+      </section>
+      <section aria-label="상대별 매칭 현황">
+        <div className="ops-bar"><h2>상대별 매칭</h2><small>GA4 · 최근 30분 · 30초 갱신</small></div>
+        <div className="ops-stats">
+          {([["대결 · 사람",ga?.matchEvents?.duel],["대결 · AI",ga?.matchEvents?.aiDuel],
+            ["채팅 · 사람",ga?.matchEvents?.chat],["채팅 · AI",ga?.matchEvents?.aiChat]] as const)
+            .map(([label,value])=><div key={label}><span>{label}</span><b>{n(value)}<small>건</small></b></div>)}
+        </div>
+        <small>{ga?.matchEvents?"참여자별 연결 이벤트 수입니다. 사람 간 매칭은 양쪽에서 집계될 수 있습니다.":"GA4 매칭 집계를 불러오지 못했습니다."}</small>
       </section>
       <div className="ops-grid">
         <div>

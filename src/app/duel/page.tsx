@@ -1,13 +1,14 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { recordQueue } from "@/lib/matchQueue";
+import { recordQueue, usePracticeFallback } from "@/lib/matchQueue";
+import { opponent } from "@/lib/practiceBot";
 
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { duel, localMode, roomUpdates, type Action, type Difficulty, type Match } from "@/lib/duel";
+import { duel, localMode, practiceRound, roomUpdates, type Action, type Difficulty, type Match } from "@/lib/duel";
 import { MorsePad, decode } from "../MorsePad";
 import "./duel.css";
 import { Header } from "../Header";
@@ -52,6 +53,7 @@ export default function Duel() {
   const [input, setInput] = useState("");
   const channel = useRef<ReturnType<typeof roomUpdates> | undefined>(undefined);
   const latest = useRef<Match | undefined>(undefined);
+  const switching=useRef(false);
   const phase = match?.phase;
   const ready = !!match?.question;
   const active = phase === "live" || phase === "waiting";
@@ -59,27 +61,44 @@ export default function Duel() {
   const quiz=mode.id==="hard";
   const profile = useStudy(s=>s.profile);
   const nickname = profile?.nick ?? name ?? match?.nick ?? "";
-  const player = (nick:string|null) => <PlayerName nick={nick}
+  const player = (nick:string|null,bot=false) => <PlayerName nick={nick} bot={bot}
     country={nick ? match?.flags?.[nick] ?? (profile?.nick===nick ? profile.country : undefined) : undefined}/>;
 
-  const send = useCallback(async (action: Action, val = "", level:Difficulty="easy") => {
+  const send = useCallback(async (action: Action|"fallback", val = "", level:Difficulty="easy") => {
+    if (switching.current) return;
     if (action !== "status") setBusy(true);
     try {
-      const data = await duel(action,val,latest.current,level);
+      const current=latest.current;
+      let data:Match;
+      if (action==="fallback") {
+        if (current?.phase!=="waiting" || !current.room) return;
+        switching.current=true;
+        const round=await practiceRound("start",current);
+        const partner=opponent(current.nick);
+        data=round ? {...current,...round,bot:true,opponent:partner.nick,
+          flags:{...current.flags,[partner.nick]:partner.country}} : await duel("status");
+      } else if (current?.bot && action!=="join") {
+        if (current.phase!=="live") return;
+        const round=await practiceRound(action,current,val);
+        if (latest.current?.phase==="done") return;
+        data=round ? {...current,...round} : {...current,phase:"left",room:null,result:""};
+      } else {
+        data=await duel(action,val,current,level);
+      }
       if ("error" in data) {
         setMessage(String(data.error));
         return;
       }
-      recordQueue("duel",data);
+      if (!data.bot || action==="fallback") recordQueue("duel",data);
       const prev = latest.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       const difficulty=data.difficulty ?? prev?.difficulty ?? level;
       if (joining && prev?.phase!=="waiting") track("duel_start",{difficulty:level});
       if (data.phase==="live" && (joining || prev?.phase==="waiting"))
-        track("duel_match",{difficulty});
+        track(data.bot?"duel_ai_match":"duel_match",{difficulty});
       if (action==="leave" && prev?.phase==="waiting") track("duel_cancel",{difficulty});
       if (data.phase==="done" && prev?.phase==="live" && prev.room===data.room)
-        track("duel_complete",{difficulty,outcome:data.won?"win":"loss"});
+        track(data.bot?"duel_ai_complete":"duel_complete",{difficulty,outcome:data.won?"win":"loss"});
       if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase || data.difficulty!==prev?.difficulty) {
         setInput("");
         setDraft([]);
@@ -104,11 +123,19 @@ export default function Duel() {
       }
       setMessage("대결 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.");
     } finally {
+      if (action==="fallback") switching.current=false;
       if (action !== "status") setBusy(false);
     }
   }, []);
 
+  usePracticeFallback("duel",phase==="waiting"?match?.room:null,busy,send);
+
   useEffect(() => {
+    if (match?.bot) {
+      if (phase!=="live") return;
+      const updates=roomUpdates(null,async()=>!!(await send("status")),()=>1500);
+      return ()=>updates.close();
+    }
     channel.current = roomUpdates(active ? match?.room ?? null : null,
       async () => !!(await send("status")), () => {
         if (!active) return 30000;
@@ -119,7 +146,7 @@ export default function Duel() {
       channel.current?.close();
       channel.current = undefined;
     };
-  }, [active, match?.room, send]);
+  }, [active, match?.room, match?.bot, phase, send]);
 
   useEffect(() => {
     if (phase !== "live" || ready) return;
@@ -157,7 +184,7 @@ export default function Duel() {
             <div className="scores">
               <span>{player(match.nick)} <b>{match.mine}</b></span>
               <small>VS</small>
-              <span><b>{match.theirs}</b> {player(match.opponent)}</span>
+              <span><b>{match.theirs}</b> {player(match.opponent,match.bot)}</span>
             </div>
             <div className={`prompt ${mode.id}`} aria-live="polite">
               <small>ROUND {match.turn+(ready || !match.solution ? 1:0)}</small>
@@ -188,7 +215,7 @@ export default function Duel() {
           </> : <>
             <h1>{phase === "done" ? match?.won ? t("승리했어요!") : t("아쉽게 졌어요") :
               phase === "left" ? t("대결이 종료됐어요") : t("1:1 모스부호 대결")}</h1>
-            {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent)}　{match.solution}</h2>}
+            {match && phase === "done" && <h2>{player(match.nick)} {match.mine} : {match.theirs} {player(match.opponent,match.bot)}　{match.solution}</h2>}
             {match?.phase==="done" && match.difficulty==="medium" && match.solution &&
               <WordProgress match={match} word={match.solution}/>}
             <div className="difficulty mt-[26px] grid grid-cols-3" role="group" aria-label={t("난이도")}>

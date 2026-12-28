@@ -5,6 +5,7 @@ export type Difficulty = "easy" | "medium" | "hard" | "quick";
 type Progress = { count:number; wrong:boolean };
 
 export type Match = {
+  bot?:boolean;
   difficulty: Difficulty | null;
   myProgress: Progress | null;
   theirProgress: Progress | null;
@@ -83,6 +84,7 @@ export function subscribeRoom(room: string, refresh: () => void) {
 }
 
 export type Conversation = {
+  bot?:boolean;
   participants?: Partial<Record<"a"|"b",{nick:string;country:string}>>;
   phase:"idle"|"waiting"|"live";
   room:string|null;
@@ -92,7 +94,7 @@ export type Conversation = {
 };
 type ChatAction = "join"|"leave"|"status"|"send";
 
-async function request<T>(mode:"chat"|"duel",args:Record<string,unknown>): Promise<T> {
+async function request<T>(mode:"chat"|"duel"|"practice",args:Record<string,unknown>): Promise<T> {
   if (localMode) {
     const response = await fetch("/api/local-duel", {
       method: "POST", headers: {"Content-Type":"application/json"},
@@ -107,7 +109,10 @@ async function request<T>(mode:"chat"|"duel",args:Record<string,unknown>): Promi
     const {error} = await client.auth.signInAnonymously();
     if (error) throw error;
   }
-  const {data,error} = await client.rpc(mode==="chat"?"morse_chat":"morse_duel",args).abortSignal(AbortSignal.timeout(10000));
+  const rpc=args.action==="release"
+    ? client.rpc("morse_release_waiting",{mode,room:args.room})
+    : client.rpc({chat:"morse_chat",duel:"morse_duel",practice:"morse_practice_duel"}[mode],args);
+  const {data,error} = await rpc.abortSignal(AbortSignal.timeout(10000));
   if (error) {
     if (args.action!=="status") logger.error("Match request failed",{mode,action:String(args.action)});
     throw error;
@@ -134,4 +139,14 @@ export function duel(action: Action, val = "", state?: Match, difficulty:Difficu
 
 export function conversation(action:ChatAction,room:string|null,val="") {
   return enqueue(()=>request<Conversation>("chat",{action,val,room}));
+}
+
+export function releaseWaiting(mode:"chat"|"duel",room:string) {
+  return enqueue(()=>request<boolean>(mode,{action:"release",room}));
+}
+
+export function practiceRound(action:"start"|"status"|"answer"|"leave",state:Match,val="") {
+  return enqueue(()=>request<Partial<Match>|null>("practice",{
+    action,room:state.room,turn:state.turn,val,letter_index:state.myProgress?.count??0,
+  }));
 }
