@@ -143,7 +143,7 @@ dialog.account-box form { @apply grid grid-cols-1 gap-3.5; margin: 20px 0 0; }
 #country-options [role=option] { cursor:pointer; }
 #country-options li:is([data-active=true],:hover) { background:var(--field); }
 dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-xs p-3 mt-1.5; background: var(--field); font: inherit; border: 1px solid var(--rule); }
-dialog.account-box input:is([name="username"], [name="password"]):focus {
+dialog.account-box input:focus, .duel #nick:focus, .course .steps select:focus {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
