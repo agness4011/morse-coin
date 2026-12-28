@@ -103,8 +103,8 @@ function LiveVisitors({token,segment,onSample,onRooms}:{token:string;segment:Seg
     </div>
     <div className="ops-live-pages">
       {visitorPages.map(path=>{
-        const value=selected?.pages[path]??0;
-        return <Meter key={path} label={pages[path]} detail={selected?n(value)+"명":"—"}
+        const value=selected?.pages?.[path]??0;
+        return <Meter key={path} label={pages[path]} detail={selected?.pages?n(value)+"명":"—"}
           value={selected?.total?100*value/selected.total:0}/>;
       })}
     </div>
