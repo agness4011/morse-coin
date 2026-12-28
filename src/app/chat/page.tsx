@@ -6,6 +6,7 @@ import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, roomUpdates, type Conversation } from "@/lib/duel";
+import { recordQueue } from "@/lib/matchQueue";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { Header } from "../Header";
 import { MatchWait } from "../LoadingOverlay";
@@ -126,12 +127,13 @@ export default function Chat() {
     try {
       const data=await conversation(action,current.current?.room??null,val);
       if (data.feedback) {setError(data.feedback);return false;}
+      recordQueue("chat",data);
       if (action!=="status" || data.phase==="idle") setError("");
       if (action==="send" || action==="leave") channel.current?.notify();
       const prev=current.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       if (joining) track("chat_start");
-      if (data.phase==="live" && (joining || (prev?.phase==="waiting" && prev.room===data.room)))
+      if (data.phase==="live" && (joining || prev?.phase==="waiting"))
         track("chat_match");
       if (action==="leave" && prev?.phase==="waiting") track("chat_cancel");
       if (action==="send" && data.phase==="live") track("chat_send");

@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
+import { recordQueue } from "@/lib/matchQueue";
 
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui";
 
 
 const modes = [
+  {id:"quick",label:"빠른 매칭",hint:"가장 오래 기다린 상대의 난이도로 대결해요. 둘 다 빠른 매칭이면 난이도는 무작위로 정해져요."},
   {id:"easy",label:"하 · 한 글자",hint:"같은 알파벳을 보고 점과 선을 입력하세요."},
   {id:"medium",label:"중 · 단어",hint:"한 글자씩 제출하세요. 두 사람의 정오가 표시되고, 틀린 글자는 다시 입력해요."},
   {id:"hard",label:"상 · 상식 퀴즈",hint:"영어 답을 모스부호로 입력하세요. 글자마다 확정하고 단어 전체를 제출해요."},
@@ -68,19 +70,21 @@ export default function Duel() {
         setMessage(String(data.error));
         return;
       }
+      recordQueue("duel",data);
       const prev = latest.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       const difficulty=data.difficulty ?? prev?.difficulty ?? level;
-      if (joining) track("duel_start",{difficulty});
-      if (data.phase==="live" && (joining || (prev?.phase==="waiting" && prev.room===data.room)))
+      if (joining && prev?.phase!=="waiting") track("duel_start",{difficulty:level});
+      if (data.phase==="live" && (joining || prev?.phase==="waiting"))
         track("duel_match",{difficulty});
       if (action==="leave" && prev?.phase==="waiting") track("duel_cancel",{difficulty});
       if (data.phase==="done" && prev?.phase==="live" && prev.room===data.room)
         track("duel_complete",{difficulty,outcome:data.won?"win":"loss"});
-      if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase) {
+      if (data.room !== prev?.room || data.turn !== prev?.turn || data.phase !== prev?.phase || data.difficulty!==prev?.difficulty) {
         setInput("");
         setDraft([]);
-        if (data.difficulty && (data.phase==="live" || data.phase==="waiting")) setDifficulty(data.difficulty);
+        if (joining) setDifficulty(level);
+        else if (!prev && data.difficulty && (data.phase==="live" || data.phase==="waiting")) setDifficulty(data.difficulty);
         setMessage("");
       }
       if (action !== "status") {
@@ -167,7 +171,7 @@ export default function Duel() {
                   </b>)}
                 </div>}
               </> : <>
-                <h2>{match.won === null ? t("대결 준비") : match.won ? t("내가 먼저 정답! +1점") : t("상대가 먼저 정답! +1점")}</h2>
+                <h2>{match.won === null ? t(mode.label)+" · "+t("대결 준비") : match.won ? t("내가 먼저 정답! +1점") : t("상대가 먼저 정답! +1점")}</h2>
                 {match.solution && (mode.id==="medium" ? <WordProgress match={match} word={match.solution}/> : match.solution)}
               </>}
             </div>
@@ -175,7 +179,8 @@ export default function Duel() {
               erase={quiz?erase:undefined} limit={quiz && draft.length===match.length?0:4} input={input} change={value=>{setInput(value);setMessage("");}} submit={submit}
               label={t("제출")} locked={locked} canSubmit={canSubmit}/>
           </> : phase === "waiting" ? <>
-            <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}>
+            <MatchWait key={match?.room} busy={busy} difficulty={mode.id} onLeave={()=>send("leave")}
+              onQuick={()=>send("join",match?.nick??nickname.trim(),"quick")}>
               <p>{player(match?.nick ?? null)} {t("님, 상대가 입장하면 대결이 시작됩니다.")}</p>
               {localMode && <p>{t("시크릿 창에서 이 페이지를 열고 다른 닉네임으로 참여해 보세요.")}</p>}
               <Button size="match" disabled={busy} onClick={() => send("leave")}>{t("매칭 취소")}</Button>

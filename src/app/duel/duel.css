@@ -7,6 +7,7 @@
 .duel aside { @apply py-4 px-0; }
 .duel h2 { @apply my-2.5 mx-0; font-size: 21px; }
 .duel button { @apply py-0 px-4; }
+.duel button.match-action.quick-match { width:fit-content; white-space:nowrap; padding-inline:16px; }
 .duel header > button { border: 0; }
 .duel button:disabled { @apply cursor-default; opacity: .5; }
 .duel form { @apply grid gap-3; margin: 36px 0 24px; }
@@ -49,7 +50,8 @@
   .live [role=status] { grid-column: 2; }
 }
 .duel .difficulty button { padding:6px 3px; @apply rounded-none; font-size:clamp(13px,1.3vw,16px); }
-.difficulty button + button { border-left:0; }
+.difficulty button:first-child { grid-column:1/-1; border-bottom:0; }
+.difficulty button:nth-child(n+3) { border-left:0; }
 .prompt.hard h1 { @apply my-3.5 mx-auto; max-width:28em; font-size:clamp(18px,2vw,28px); line-height:1.45; word-break:keep-all; }
 .prompt.medium,.prompt.hard { @apply py-3.5 px-0 gap-1.5; }
 .word-progress > div,.answer-slots { @apply flex justify-center items-center my-2 mx-0; gap:5px; }

@@ -102,8 +102,9 @@ export async function GET(req:Request) {
     return reply({members:rows.slice(0,10).map(({username,country})=>({username,country})),more:rows.length>10});
   }
   if (params.get("live")==="1") {
-    const counts=await rest("rpc/morse_live_counts",{method:"POST",body:"{}"}).catch(()=>null);
-    return reply(counts,counts?200:503);
+    const [counts,rooms]=await Promise.all(["morse_live_counts","morse_admin_counts"].map(name=>
+      rest("rpc/"+name,{method:"POST",body:"{}"}).catch(()=>null)));
+    return reply({counts,rooms},counts||rooms?200:503);
   }
   const period=params.get("range");
   const range=period==="7d"||period==="24h"?period:"1h";

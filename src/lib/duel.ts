@@ -1,7 +1,7 @@
 import { getSupabaseBrowserClient } from "./supabase";
 import { logger } from "@sentry/nextjs";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "quick";
 type Progress = { count:number; wrong:boolean };
 
 export type Match = {
@@ -34,15 +34,15 @@ export type Action = "join" | "status" | "leave" | "answer";
 
 // Coalesce broadcasts received during a read into a single trailing refresh.
 export function roomUpdates(room: string | null, read: () => Promise<boolean>,
-  interval: () => number, initial = false) {
+  interval: () => number, initial = false, background = false) {
   let timer: ReturnType<typeof setTimeout>;
   let running = false, pending = false, closed = false, failures = 0;
   function schedule(delay: number) {
     clearTimeout(timer);
-    if (!closed && !document.hidden) timer = setTimeout(refresh, delay);
+    if (!closed && (background || !document.hidden)) timer = setTimeout(refresh, delay);
   }
   async function refresh() {
-    if (closed || document.hidden) return;
+    if (closed || (!background && document.hidden)) return;
     if (running) { pending = true; return; }
     running = true;
     failures = await read().catch(() => false) ? 0 : failures + 1;

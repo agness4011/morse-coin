@@ -8,7 +8,10 @@ export type FeedbackItem = {
 export type Snapshot = {
   time:number;
   db: { cpu:number; idle:number; memory:number; connections:number; max:number; transactions:number } | null;
-  rooms: {duels:number; chats:number; duelQueue:number; chatQueue:number; members:number} | null;
+  rooms: {
+    duels:number; chats:number; duelQueue:number; chatQueue:number; members:number;
+    duelQueueByDifficulty?:{easy:number;medium:number;hard:number;quick:number};
+  } | null;
   uptime: {name:string; status:number; samples:Point[]; incidents:{time:number; duration:number}[]}[] | null;
   analytics: {active:number; pages:PointPage[]; views:number; trend:Point[];
     totalsByPeriod:({all:Report}&Record<Audience,Report|null>)[] | null} | null;

@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics";
 import { logger } from "@sentry/nextjs";
 import type { Difficulty } from "@/lib/duel";
 import { Button } from "@/components/ui";
+import Link from "next/link";
 
 function subscribe(onLoad:()=>void) {
   window.addEventListener("load",onLoad);
@@ -17,7 +18,7 @@ export function InitialLoading() {
   return ready ? null : <LoadingOverlay/>;
 }
 
-export function MatchWait({difficulty,busy,onLeave,children}:{difficulty?:Difficulty;busy:boolean;onLeave:()=>void;children:ReactNode}) {
+export function MatchWait({difficulty,busy,onLeave,onQuick,children}:{difficulty?:Difficulty;busy:boolean;onLeave:()=>void;onQuick?:()=>void;children:ReactNode}) {
   const {t}=useLanguage();
   const [delayed,setDelayed]=useState(false);
   const [refreshing,setRefreshing]=useState(false);
@@ -58,12 +59,22 @@ export function MatchWait({difficulty,busy,onLeave,children}:{difficulty?:Diffic
 
   return <>
     <div className="match-search">
-      {difficulty && <small>{t({easy:"난이도 하",medium:"난이도 중",hard:"난이도 상"}[difficulty])}</small>}
+      {difficulty && <small>{t({quick:"빠른 매칭",easy:"난이도 하",medium:"난이도 중",hard:"난이도 상"}[difficulty])}</small>}
       <h1 className="match-search-title" aria-live="polite">
         {delayed ? t("매칭이 지연되고 있어요") : t("상대를 찾고 있어요")}
         <SosSignal/>
       </h1>
     </div>
+    <div className="my-5">
+      <p>{t("모스 부호를 연습하면서 기다려 보세요. 상대가 연결되면 알려드릴게요.")}</p>
+      <div className="flex flex-wrap gap-x-6">
+        <Link className="inline-flex min-h-11 items-center text-brass" href="/lesson">{t("레슨")} →</Link>
+        <Link className="inline-flex min-h-11 items-center text-brass" href="/practice">{t("입력 연습")} →</Link>
+        <Link className="inline-flex min-h-11 items-center text-brass" href="/">{t("홈")} →</Link>
+      </div>
+    </div>
+    {onQuick && difficulty!=="quick" && <Button type="button" size="match" variant="primary" className="quick-match"
+      disabled={busy || refreshing} onClick={onQuick}>{t("모든 난이도로 빠른 매칭")}</Button>}
     {delayed ? <>
       <p>{t("계속 상대를 찾고 있어요. 연결 상태를 다시 확인하려면 새로고침해 주세요.")}</p>
       <div className="match-actions flex gap-2.5">

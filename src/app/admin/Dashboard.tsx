@@ -56,7 +56,7 @@ function Meter({label,value,detail}:{label:string;value?:number|null;detail?:str
 type Segment = "all" | Audience;
 const segments={all:"전체",member:"가입 회원",guest:"비회원"};
 type VisitorSample={time:number;all:number;member?:number;guest?:number};
-function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onSample:(counts:LiveCounts)=>void}){
+function LiveVisitors({token,segment,onSample,onRooms}:{token:string;segment:Segment;onSample:(counts:LiveCounts)=>void;onRooms:(rooms:Snapshot["rooms"])=>void}){
   const [counts,setCounts]=useState<LiveCounts|null>();
   useEffect(()=>{
     const controller=new AbortController();
@@ -71,10 +71,11 @@ function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onS
         });
         const result=response.ok?await response.json():null;
         if(!controller.signal.aborted) {
-          setCounts(result);
-          if(result) onSample(result);
+          setCounts(result?.counts??null);
+          onRooms(result?.rooms??null);
+          if(result?.counts) onSample(result.counts);
         }
-      }catch{if(!controller.signal.aborted) setCounts(null);}
+      }catch{if(!controller.signal.aborted) {setCounts(null);onRooms(null);}}
       finally{busy=false;}
     }
     void load();
@@ -85,7 +86,7 @@ function LiveVisitors({token,segment,onSample}:{token:string;segment:Segment;onS
       clearInterval(timer);
       document.removeEventListener("visibilitychange",load);
     };
-  },[token,onSample]);
+  },[token,onSample,onRooms]);
   const selected=segment==="all"?counts:counts?.[segment];
   return <section className="ops-live grid grid-cols-[2fr_3fr] items-center gap-[4vw] border-t border-solid border-b-0 border-x-0 pt-[22px] pb-7" aria-label="실시간 접속 현황">
     <div>
@@ -168,6 +169,7 @@ export default function Dashboard(){
   const [segment,setSegment]=useState<Segment>("all");
   const [chart,setChart]=useState<"visitors"|"API"|"Web"|"views"|"db">("visitors");
   const [visitors,setVisitors]=useState<VisitorSample[]>([]);
+  const [liveRooms,setLiveRooms]=useState<Snapshot["rooms"]>();
   const recordVisitors=useCallback((counts:LiveCounts)=>{
     const time=Date.now();
     setVisitors(list=>[...list.filter(p=>p.time>time-3600000),{
@@ -182,6 +184,7 @@ export default function Dashboard(){
   const [history,setHistory]=useState<Point[]>([]);
   const previous=useRef<Snapshot|undefined>(undefined);
   function logout(){
+    setLiveRooms(undefined);
     setVisitors([]);
     setKey(""); setData(undefined); setOffset(0); setCpu(undefined); setHistory([]);
     previous.current=undefined; setError(""); setPending(false);
@@ -245,7 +248,8 @@ export default function Dashboard(){
   const monitors=data?.uptime;
   const api=monitors?.find(m=>m.name==="API");
   const online=monitors?.length===2 && monitors.every(m=>m.status===2);
-  const rooms=data?.rooms;
+  const rooms=liveRooms===undefined?data?.rooms:liveRooms;
+  const waiting=rooms?.duelQueueByDifficulty;
   const db=data?.db;
   const ga=data?.analytics;
   const samples=chart==="visitors"?visitors.flatMap(p=>{
@@ -277,7 +281,7 @@ export default function Dashboard(){
         {(Object.keys(segments) as Segment[]).map(id=><button key={id} aria-pressed={id===segment}
           onClick={()=>setSegment(id)}>{segments[id]}</button>)}
       </div>
-      <LiveVisitors token={key} segment={segment} onSample={recordVisitors}/>
+      <LiveVisitors token={key} segment={segment} onSample={recordVisitors} onRooms={setLiveRooms}/>
       <section className="ops-ga">
         <div className="ops-bar"><h2>GA4 · {segments[segment]}</h2><small>오늘 포함 · 집계 지연 가능</small></div>
         <table aria-label="GA4 기간별 조회수와 전체 사용자 수">
@@ -296,6 +300,15 @@ export default function Dashboard(){
           ["채팅 연결",rooms?.chats,"대기 "+n(rooms?.chatQueue)+"명"],["API 응답",api?.samples.at(-1)?.value,"최근 구간 평균 · ms"]] as const)
           .map(([label,v,hint])=><div key={label}><span>{label}</span><b>{n(v)}</b><small>{hint}</small></div>)}
       </div>
+      <section aria-label="매칭 대기 인원">
+        <div className="ops-bar"><h2>매칭 대기</h2><span>빠른 매칭 <b>{n(waiting?.quick)}명</b></span><small>최근 30초 내 응답 · 본인 포함 · 5초 갱신</small></div>
+        <div className="ops-stats">
+          {([["대결 · 쉬움",waiting?.easy],["대결 · 보통",waiting?.medium],
+            ["대결 · 어려움",waiting?.hard],["랜덤 채팅",rooms?.chatQueue]] as const)
+            .map(([label,value])=><div key={label}><span>{label}</span><b>{n(value)}<small>명</small></b></div>)}
+        </div>
+        {rooms && !waiting && <small>난이도별 집계 · 021 SQL 적용 필요</small>}
+      </section>
       <div className="ops-grid">
         <div>
           <div className="ops-bar"><h2>Traffic</h2>

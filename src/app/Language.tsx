@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { create } from "zustand";
 import { translations } from "@/lib/translations";
+import { useQueue } from "@/lib/matchQueue";
 import "./language.css";
 
 const languages = { ko:"한국어", en:"English", ja:"日本語", "zh-CN":"简体中文" };
@@ -26,6 +27,9 @@ export function useLanguage() {
 export function LanguageSync() {
   const {locale,t}=useLanguage();
   const path=usePathname();
+  const duel=useQueue("duel");
+  const chat=useQueue("chat");
+  const alert=duel?.startsWith("live:") || chat?.startsWith("live:") ? t("상대가 연결됐어요") : "";
   const legal:Record<string,string>={"/privacy":"개인정보처리방침","/terms":"이용약관","/licenses":"라이선스"};
   const title=t(legal[path] ?? (path.startsWith("/coin/")?"친구의 모스 동전":"모스 부호 연습"));
   useEffect(()=>{
@@ -37,8 +41,8 @@ export function LanguageSync() {
   },[]);
   useEffect(()=>{
     document.documentElement.lang=locale;
-    document.title="Morse Coin | "+title;
-  },[locale,title,path]);
+    document.title=alert ? alert+" · Morse Coin" : "Morse Coin | "+title;
+  },[locale,title,path,alert]);
   return null;
 }
 

@@ -4,6 +4,70 @@ import { randomUUID } from "node:crypto";
 import { localDuel } from "../src/lib/local-duel.mjs";
 import { readFile } from "node:fs/promises";
 
+test("대결 복귀 시 기존 난이도와 대기 순서를 유지하고 직접 빠른 매칭으로 전환할 수 있다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const [a,b,c,d]=Array.from({length:4},()=>randomUUID());
+  const join=(id,val,difficulty)=>call(id,{action:"join",val,difficulty});
+  await join(a,"Alpha","medium");
+  await db.exec("update duel.players set seen=now()-interval '45 seconds'");
+  const easy=await join(b,"Beta","easy");
+  const medium=await join(c,"Gamma","medium");
+  assert.equal(medium.phase,"waiting");
+  const resumed=await call(a,{action:"status"});
+  assert.equal(resumed.room,medium.room);
+  assert.equal(resumed.phase,"live");
+  assert.equal(resumed.difficulty,"medium");
+  assert.equal((await call(c,{action:"status"})).phase,"live");
+  const hard=await join(d,"Delta","hard");
+  assert.equal(hard.phase,"waiting");
+  const switched=await join(d,"Delta","quick");
+  assert.equal(switched.room,easy.room);
+  assert.equal(switched.difficulty,"easy");
+  assert.equal((await db.query("select * from duel.rooms where phase='waiting'")).rows.length,0);
+});
+
+test("빠른 매칭 전환 시 대기를 유지하고 1분 넘게 끊긴 방은 복구하지 않는다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const id=randomUUID();
+  const join=difficulty=>call(id,{action:"join",val:"Solo",difficulty});
+  const first=await join("medium");
+  const quick=await join("quick");
+  assert.equal(quick.room,first.room);
+  assert.equal(quick.difficulty,"quick");
+  await call(id,{mode:"chat",action:"join"});
+  await db.exec("update duel.players set seen=now()-interval '61 seconds'; update duel.chats set seen_a=now()-interval '61 seconds'");
+  assert.equal((await call(id,{action:"status"})).phase,"left");
+  assert.equal((await call(id,{mode:"chat",action:"status"})).phase,"idle");
+});
+
+test("빠른 매칭은 대기 순서와 지정 난이도를 지키고 양쪽이 빠른 매칭이면 같은 난이도를 배정한다",async t=>{
+  const {db,call}=await localDuel();
+  t.after(()=>db.close());
+  const join=(val,difficulty,id=randomUUID())=>call(id,{action:"join",val,difficulty});
+  const first=await join("First","hard");
+  const second=await join("Second","medium");
+  const next=await join("Third","quick");
+  assert.equal(next.room,first.room);
+  assert.equal(next.difficulty,"hard");
+  assert.equal((await join("Fourth","quick")).room,second.room);
+  const waiting=await join("Fifth","quick");
+  assert.equal(waiting.phase,"waiting");
+  const fixed=await join("Sixth","easy");
+  assert.equal(fixed.room,waiting.room);
+  assert.equal(fixed.difficulty,"easy");
+  const id=randomUUID();
+  const a=await join("Seventh","quick",id);
+  const b=await join("Eighth","quick");
+  assert.equal(a.room,b.room);
+  assert.equal(b.phase,"live");
+  assert.ok(["easy","medium","hard"].includes(b.difficulty));
+  assert.equal((await call(id,{action:"status"})).difficulty,b.difficulty);
+  const {rows}=await db.query("select r.id from duel.rooms r join duel.questions q on r.question=q.id and r.difficulty=q.difficulty where r.phase='live'");
+  assert.equal(rows.length,4);
+});
+
 test("상식 퀴즈 112개, 생성 권한과 중복 방지, 번역 및 모스 채점",async t=>{
   const {db,call}=await localDuel();
   t.after(()=>db.close());
