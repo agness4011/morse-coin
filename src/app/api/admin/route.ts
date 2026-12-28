@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { analytics } from "./analytics";
-import { signupReport, validDay, seoulToday } from "./signup";
+import { liveSignupReport, signupReport, validDay, seoulToday } from "./signup";
 import type { Range, Snapshot } from "../../admin/types";
 
 const env = process.env;
@@ -73,6 +73,10 @@ async function issues() {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("signup")==="live") {
+    const data=await liveSignupReport().catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.get("signup")==="1") {
     const days=Number(params.get("days"));
     const launch=params.get("launch")||"";

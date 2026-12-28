@@ -15,6 +15,24 @@ type Period={startDate:string;endDate:string};
 type Row={dimensionValues:{value:string}[];metricValues:{value:string}[]};
 type Funnel={funnelTable:{rows?:Row[]}};
 
+export async function liveSignupReport() {
+  const report=await gaClient();
+  if (!report) return null;
+  const events=["signup_form_view","signup_form_start","signup_submit_click","signup_form_submit","sign_up"];
+  const data:{rows?:Row[]}=await report("runRealtimeReport",{
+    dimensions:[{name:"eventName"}],metrics:[{name:"eventCount"}],
+    dimensionFilter:{filter:{fieldName:"eventName",inListFilter:{values:events}}},
+    minuteRanges:[{startMinutesAgo:29,endMinutesAgo:0}],
+  });
+  const totals=new Map(data.rows?.map(row=>[row.dimensionValues[0].value,Number(row.metricValues[0].value)]));
+  return {
+    time:Date.now(),views:totals.get("signup_form_view")??0,starts:totals.get("signup_form_start")??0,
+    clicks:totals.get("signup_submit_click")??0,submitted:totals.get("signup_form_submit")??0,
+    completed:totals.get("sign_up")??0,
+  };
+}
+export type LiveSignupReport=NonNullable<Awaited<ReturnType<typeof liveSignupReport>>>;
+
 function step(name:string) {
   const event={funnelEventFilter:{eventName:name==="guest"?"page_view":name}};
   const filterExpression=name==="guest" ? {andGroup:{expressions:[
