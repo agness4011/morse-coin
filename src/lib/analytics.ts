@@ -140,6 +140,10 @@ export function track(name:string,params:Record<string,string|number>={},onSent?
   const page=name==="page_view"?{page_title:document.title,page_location:window.location.href}:{};
   gtag("event",name,{...context,...page,...params,...(onSent && {event_callback:onSent})});
   if (isFunnelEvent(name)) gtag("event",versionEvent(latestVersion,name),context);
+  // Realtime reports only expose the event name for this breakdown.
+  if (name==="duel_ai_complete" && (params.outcome==="win" || params.outcome==="loss")) {
+    gtag("event","duel_ai_"+params.outcome,context);
+  }
   // The Data API cannot filter unregistered custom parameters. Keep the original
   // funnel events and use separate, bounded event names for source breakdowns.
   if (name==="login_prompt_view" || name==="login_prompt_click" || name==="signup_conversion") {

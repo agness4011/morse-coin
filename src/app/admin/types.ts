@@ -14,7 +14,6 @@ export type Snapshot = {
   } | null;
   uptime: {name:string; status:number; samples:Point[]; incidents:{time:number; duration:number}[]}[] | null;
   analytics: {active:number; pages:PointPage[]; views:number; trend:Point[];
-    matchEvents:{duel:number;aiDuel:number;chat:number;aiChat:number}|null;
     totalsByPeriod:({all:Report}&Record<Audience,Report|null>)[] | null} | null;
   feedback:FeedbackItem[] | null;
   issues:{title:string; url:string; count:string}[] | null;

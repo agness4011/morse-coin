@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { analytics } from "./analytics";
 import { matchImpact } from "./matchImpact";
 import { comparisonWindows, versionComparison } from "./versions";
-import { liveSignupReport, signupReport } from "./signup";
+import { signupReport } from "./signup";
+import { liveEvents } from "./liveEvents";
 import { validDay, seoulToday } from "@/lib/reportDates";
 import type { Range, Snapshot } from "../../admin/types";
 
@@ -86,7 +87,7 @@ export async function GET(req:Request) {
     const days=Number(params.get("days"));
     const launch=params.get("launch")??"";
     if (![7,14,30].includes(days) || (launch && (!validDay(launch) || launch>seoulToday()))) return reply(null,400);
-    const data=await matchImpact(days,launch).catch(()=>null);
+    const data=await matchImpact(days,launch,params.get("today")==="1").catch(()=>null);
     return reply(data,data?200:503);
   }
   if (params.get("news")==="1") {
@@ -99,8 +100,8 @@ export async function GET(req:Request) {
     }).catch(()=>null);
     return reply(report,report?200:503);
   }
-  if (params.get("signup")==="live") {
-    const data=await liveSignupReport().catch(()=>null);
+  if (params.get("events")==="live" || params.get("signup")==="live") {
+    const data=await liveEvents().catch(()=>null);
     return reply(data,data?200:503);
   }
   if (params.get("signup")==="1") {

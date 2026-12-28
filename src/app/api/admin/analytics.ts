@@ -30,7 +30,7 @@ export async function analytics(range:Range) {
     dateRanges:dates.map(startDate=>({startDate,endDate:"today",name:startDate})),
     metrics:[{name:"screenPageViews"},{name:"totalUsers"}],
   };
-  const [live,pages,summary,segments,matches] = await Promise.all([
+  const [live,pages,summary,segments] = await Promise.all([
     report("runRealtimeReport",{metrics:[{name:"activeUsers"}]}),
     report("runReport",{
       dateRanges:[{startDate:range==="7d"?"7daysAgo":"yesterday",endDate:"today"}],
@@ -40,17 +40,7 @@ export async function analytics(range:Range) {
     // Ask GA for each distinct user count. Daily counts overlap on return visits.
     report("runReport",summaryQuery).catch(()=>null),
     report("runReport",{...summaryQuery,dimensions:[{name:"contentGroup"}]}).catch(()=>null),
-    report("runRealtimeReport",{
-      dimensions:[{name:"eventName"}],metrics:[{name:"eventCount"}],
-      dimensionFilter:{filter:{fieldName:"eventName",inListFilter:{values:["duel_match","duel_ai_match","chat_match","chat_ai_match"]}}},
-      minuteRanges:[{startMinutesAgo:29,endMinutesAgo:0}],
-    }).catch(()=>null),
   ]);
-  const events=new Map(((matches?.rows??[]) as Row[]).map(r=>[r.dimensionValues[0].value,Number(r.metricValues[0].value)]));
-  const matchEvents=matches ? {
-    duel:events.get("duel_match")??0,aiDuel:events.get("duel_ai_match")??0,
-    chat:events.get("chat_match")??0,aiChat:events.get("chat_ai_match")??0,
-  }:null;
   const totalsByPeriod=summary ? dates.map(name=>{
     const row=(summary.rows as Row[]|undefined)?.find(r=>r.dimensionValues[0]?.value===name);
     function values(r?:Row){
@@ -80,7 +70,7 @@ export async function analytics(range:Range) {
     p.value+=count;
     totals.set(name,(totals.get(name)??0)+count);
   }
-  return {active:Number(live.rows?.[0]?.metricValues[0].value??0),trend,totalsByPeriod,matchEvents,
+  return {active:Number(live.rows?.[0]?.metricValues[0].value??0),trend,totalsByPeriod,
     views:trend.reduce((n,p)=>n+p.value,0),
     pages:Array.from(totals,([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,10)};
 }

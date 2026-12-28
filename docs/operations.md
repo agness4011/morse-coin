@@ -69,6 +69,12 @@ Session Replay samples 5% of browser sessions and buffers the rest for error-tri
 
 ### Dashboard and live visitors
 
+The live signup and matchmaking panels share one GA4 Realtime request every 10 seconds while the dashboard is visible. Match activity covers the current minute plus the previous 4 or 29 minutes. Counts include repeated actions and both participants in human matches. Only the original event names are counted, excluding version tracking copies. GA4 ingestion may lag behind the five-second database room and queue counts.
+
+Live AI duel outcomes use the auxiliary events `duel_ai_win` and `duel_ai_loss` from the player's perspective. Count completions only with `duel_ai_complete`. Historical results use the registered event dimension `outcome` on that event. Both rates exclude results without a known outcome.
+
+The AI impact panel refreshes every minute while expanded and visible. The default compares equal periods immediately before and after launch, excluding launch day and today. With today included, the comparison ends today and uses up to the selected number of days since launch. On launch day the partial day can contain pre-launch activity. AI-to-human rematching counts users with a later human connection in the same mode and period, even if they met other bots in between. Cancellation rates divide cancellation events by starts in each window.
+
 The dashboard refreshes most metrics every 30 seconds while visible. CPU usage and transactions per second require two samples. Memory usage excludes available memory. The database and visitor charts keep up to one hour of samples in the current tab.
 
 In Vercel Production, visible tabs send a heartbeat every 15 seconds and report navigation, hiding, and exit. The server uses a random session cookie, tab ID, page category, activity timestamps, and membership status. It omits individual shared coin codes. The last selected visible page represents each browser. Visits expire after 45 seconds without a signal. Blocked storage can prevent counting.

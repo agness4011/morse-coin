@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { LiveSignupReport, SignupReport } from "../api/admin/signup";
+import type { LiveState } from "./LiveEvents";
+import type { SignupReport } from "../api/admin/signup";
 
 const labels={home_progress:"홈 진도",lesson_result:"레슨 결과",record_preview:"내 기록",coin_save:"동전 저장"};
 const launchKey="morse-coin.admin.signup-launch";
@@ -141,43 +142,11 @@ function Results({data}:{data:SignupReport}) {
   </>;
 }
 
-function LiveSignup({token}:{token:string}) {
-  const [data,setData]=useState<LiveSignupReport>();
-  const [failed,setFailed]=useState(false);
-  useEffect(()=>{
-    const controller=new AbortController();
-    let busy=false;
-    async function load() {
-      if (document.hidden || busy) return;
-      busy=true;
-      try {
-        const response=await fetch("/api/admin?signup=live",{
-          headers:{Authorization:"Bearer "+token},cache:"no-store",
-          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)]),
-        });
-        if (!response.ok) throw Error();
-        const result:LiveSignupReport=await response.json();
-        if (!controller.signal.aborted) {
-          setData(result);
-          setFailed(false);
-        }
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      } finally { busy=false; }
-    }
-    void load();
-    const timer=setInterval(load,30000);
-    document.addEventListener("visibilitychange",load);
-    return ()=>{
-      controller.abort();
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange",load);
-    };
-  },[token]);
+function LiveSignup({data,failed}:LiveState) {
   return <div className="pb-6">
     <div className="ops-bar">
       <h3>실시간 가입 · 최근 30분</h3>
-      <small>30초마다 조회 {data && "· 마지막 조회 "+new Date(data.time).toLocaleTimeString("ko-KR")}</small>
+      <small>10초마다 조회 {data && "· 마지막 조회 "+new Date(data.time).toLocaleTimeString("ko-KR")}</small>
     </div>
     <div className="ops-stats">
       <div>가입 폼 열기<b>{count(data?.views)}</b></div>
@@ -190,7 +159,7 @@ function LiveSignup({token}:{token:string}) {
   </div>;
 }
 
-export function SignupAnalysis({token}:{token:string}) {
+export function SignupAnalysis({token,live}:{token:string;live:LiveState}) {
   const [open,setOpen]=useState(false);
   const [days,setDays]=useState(14);
   const [launch,setLaunch]=useState(savedLaunch);
@@ -218,7 +187,7 @@ export function SignupAnalysis({token}:{token:string}) {
     <h2><button className="signup-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
       회원가입 전환 분석 <small>{open?"접기 −":"가입 퍼널 · UX 전후 · A/B 테스트 ＋"}</small>
     </button></h2>
-    <LiveSignup key={token} token={token}/>
+    <LiveSignup {...live}/>
     {open && <>
       <div className="ops-bar">
         <div className="ops-tabs" role="group" aria-label="가입 분석 기간">

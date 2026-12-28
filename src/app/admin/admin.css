@@ -19,6 +19,9 @@
 .ops-ga th,.ops-ga td {padding:9px 0;border-top:1px solid var(--rule);@apply font-medium;}
 .ops-ga th:first-child {@apply text-left;}
 .ops-ga td {font:500 clamp(16px,2vw,24px) var(--mono)}
+.live-matches caption { @apply text-left text-lg font-medium py-3; }
+.live-matches th:first-child { width:32%; }
+.live-matches > small { @apply block mt-3; }
 .signup-analysis h3 { @apply mt-6 mb-3 font-medium text-lg; }
 .ops .signup-analysis .signup-toggle { @apply flex w-full items-center justify-between flex-wrap gap-2 p-0 text-left; font:inherit; letter-spacing:inherit; }
 .signup-analysis .signup-toggle small { letter-spacing:normal; }
