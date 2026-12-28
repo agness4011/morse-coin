@@ -70,6 +70,7 @@ header strong { font: var(--weight-bold) 26px var(--display); letter-spacing: va
 header nav { gap:clamp(16px,3.3vw,58px); }
 header a { @apply flex items-center min-h-11 no-underline text-muted; font-size: var(--text-md); }
 header a:hover,header a[aria-current] { @apply text-ink; }
+.site-header .home-logo { justify-self:start; color:inherit; min-width:44px; white-space:nowrap; }
 .site-header {
   width:min(96vw, var(--exhibit-max));
   margin-inline:calc(50% - min(48vw,820px));
@@ -77,7 +78,6 @@ header a:hover,header a[aria-current] { @apply text-ink; }
 }
 @media (width > 1100px) {
   .site-header { @apply grid; grid-template-columns:1fr auto 1fr; }
-  .site-header strong { justify-self:start; }
   .site-header .header-tools { justify-self:end; }
 }
 @media (max-width:820px) and (orientation:portrait), (max-width:670px) {
@@ -130,13 +130,23 @@ dialog.account-box::backdrop { background: var(--overlay); }
 .shared-coin a { @apply py-3.5 px-6 rounded-xs no-underline; }
 .account-top h2 { font-size: 22px; @apply m-0 wrap-anywhere; }
 .account-top button { @apply min-w-11 border-transparent; font-size: 24px; }
-dialog.account-box form { @apply grid gap-3.5; margin: 20px 0 0; }
+dialog.account-box form { @apply grid grid-cols-1 gap-3.5; margin: 20px 0 0; }
+#account-password + button { border:0; background:transparent; color:inherit; }
+#account-country { appearance:none; padding-right:44px; text-overflow:ellipsis; }
+#country-options { @apply absolute inset-x-0 z-10 m-0 list-none overflow-y-auto overscroll-contain rounded-xs bg-paper p-1 shadow-lg; top:calc(100% + 4px); max-height:min(30dvh,200px); border:1px solid var(--rule); }
+#country-options li { @apply flex items-center justify-between gap-2 rounded-xs px-2 py-2; min-height:40px; }
+#country-options [role=option] { cursor:pointer; }
+#country-options li:is([data-active=true],:hover) { background:var(--field); }
 dialog.account-box :is(input,select) { @apply block text-inherit w-full rounded-xs p-3 mt-1.5; background: var(--field); font: inherit; border: 1px solid var(--rule); }
 dialog.account-box input:is([name="username"], [name="password"]):focus {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
 .ui-field { @apply block; }
+.account-box .country-help { @apply relative inline-grid place-items-center border-0 p-0 text-muted; width:24px; height:24px; min-height:0; margin-left:3px; font-size:12px; }
+.country-help::before { content:""; position:absolute; inset:3px; border:1px solid var(--rule); border-radius:50%; }
+#country-tip { @apply absolute left-0 hidden rounded-xs bg-ink text-paper px-2.5 py-2; bottom:100%; max-width:250px; font-size:12px; line-height:1.45; word-break:keep-all; }
+.country-help:focus + #country-tip, .country-help:hover + #country-tip { display:block; }
 .account-box .account-main { @apply w-full mt-2; color: var(--on-metal-strong); }
 .account-box [role=alert], .save-warning, [role=alert].danger { color: var(--danger); }
 .account-box .coin-rule { margin: 6px 0 0; font-size: 13px; line-height: 1.5; word-break: keep-all; }

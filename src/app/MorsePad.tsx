@@ -72,12 +72,12 @@ export function MorsePad({input,change,submit,label,locked=false,canSubmit=!!inp
     <div className="player">
       <b aria-live="polite">{symbols(input) || "· · · ·"}</b>
       {reveal && input && <span>{decode(input) ?? "?"}</span>}
-      <button disabled={locked} onClick={back} aria-label={t("지우기")}>⌫</button>
+      <button disabled={locked} onClick={back} aria-label={t("pad.clear")}>⌫</button>
     </div>
     <div className="pad">
-      <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>{t("• 점")}</button>
-      <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>{t("− 선")}</button>
-      {separate && <button disabled={locked || (!!separateLabel && !decode(input))} onClick={separate}>{separateLabel ?? (input?t("글자 확정"):t("띄어쓰기"))}</button>}
+      <button disabled={locked || input.length>=limit} onClick={()=>tap(".")}>{t("pad.dot")}</button>
+      <button disabled={locked || input.length>=limit} onClick={()=>tap("-")}>{t("pad.dash")}</button>
+      {separate && <button disabled={locked || (!!separateLabel && !decode(input))} onClick={separate}>{separateLabel ?? (input?t("pad.confirm"):t("pad.space"))}</button>}
       <Button variant="primary" disabled={locked || !canSubmit} onClick={submit}>{label}</Button>
     </div>
   </div>;

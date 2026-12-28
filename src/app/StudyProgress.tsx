@@ -50,9 +50,9 @@ export function Streak({location}:{location:"home"|"activity"|"record"}) {
   const ref=useImpression(today+":"+days,()=>track("streak_view",{streak_location:location,streak_days:days}));
   if (!today || (!days && location!=="home")) return null;
   return <div ref={ref} className="study-actions">
-    {days>0 && <strong>{t(done ? "{days}일 연속 교신 중" : "어제까지 {days}일 연속 교신").replace("{days}",String(days))}</strong>}
+    {days>0 && <strong>{t(done ? "auth.streak" : "auth.previousStreak",{days})}</strong>}
     {location==="home" && <Link href="/lesson" onClick={()=>track("streak_continue_click",{streak_days:days})}>
-      {t(!days ? "오늘의 레슨 시작하기" : done ? "레슨 더 연습하기" : "오늘도 기록 이어가기")} ↗
+      {t(!days ? "auth.startLesson" : done ? "auth.practiceMore" : "auth.continue")} ↗
     </Link>}
   </div>;
 }
@@ -65,11 +65,11 @@ export function GuestPrompt({source,onJoin,onPreview}:{
   const {t}=useLanguage();
   const ref=useImpression(source,()=>track("login_prompt_view",{prompt_source:source}));
   return <>
-    {source==="home_progress" && <div className="mt-4 text-sm">{t("오늘의 신호를 기록으로 남겨보세요.")}</div>}
+    {source==="home_progress" && <div className="mt-4 text-sm">{t("auth.keepSignal")}</div>}
     <div className="study-actions" ref={ref}>
-      {onPreview && <button type="button" onClick={onPreview}>{t("내 기록 미리보기")}</button>}
+      {onPreview && <button type="button" onClick={onPreview}>{t("auth.preview")}</button>}
       <button type="button" onClick={onJoin}>
-        {t(source==="home_progress" ? "가입하고 동전 완성하기" : "가입하고 기록 저장하기")} ↗
+        {t(source==="home_progress" ? "auth.finishCoin" : "auth.saveProgress")} ↗
       </button>
     </div>
   </>;

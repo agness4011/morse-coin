@@ -10,9 +10,9 @@ const releases = [
   {
     version: "v1.0.0",
     changes: [
-      { feature: "glossary", href: "/guide", title: "무선통신 용어집 확장", detail: "약어와 Q 부호 등 40개를 추가해 총 72개 용어를 검색할 수 있어요." },
-      { feature: "abbreviation_practice", href: "/practice#abbreviations", title: "약어 랜덤 연습", detail: "무작위로 뽑은 약어 10개를 모스부호로 입력하고 오답을 다시 풀어보세요." },
-      { feature: "morse_converter", href: "/lesson#converter", title: "모스부호 변환기", detail: "영문과 숫자를 모스부호로 바꾸거나 신호를 해독할 수 있어요." },
+      { feature: "glossary", href: "/guide", title: "updates.glossary", detail: "updates.glossaryDetail" },
+      { feature: "abbreviation_practice", href: "/practice#abbreviations", title: "updates.abbreviations", detail: "updates.abbreviationsDetail" },
+      { feature: "morse_converter", href: "/lesson#converter", title: "converter.title", detail: "updates.converterDetail" },
     ],
   },
 ] as const;
@@ -43,11 +43,11 @@ export function Updates({ contact }: { contact: string }) {
         dialog.current.showModal();
         track("updates_open", { release_version: releases[0].version });
       }}>
-      {t("업데이트")} <span>{releases[0].version}</span>
+      {t("updates.title")} <span>{releases[0].version}</span>
     </button>
     <Dialog ref={dialog} className="feedback updates" barClassName="feedback-title"
-      title={t("업데이트 내역")} titleId="updates-title" aria-labelledby="updates-title"
-      closeLabel={t("닫기")} onCloseClick={close}>
+      title={t("updates.history")} titleId="updates-title" aria-labelledby="updates-title"
+      closeLabel={t("auth.close")} onCloseClick={close}>
       {releases.map(({ version, changes }) => (
         <section key={version}>
           <h3>{version}</h3>
@@ -65,7 +65,7 @@ export function Updates({ contact }: { contact: string }) {
         </section>
       ))}
       <div className="updates-contact">
-        <p>{t("원하는 기능이나 개선할 점을 이메일로 알려주세요. 보내주신 의견을 앞으로의 업데이트에 적극 반영하겠습니다.")}</p>
+        <p>{t("updates.contact")}</p>
         <a href={`mailto:${contact}`} onClick={() => track("updates_contact_click", { release_version: releases[0].version })}>{contact}</a>
       </div>
     </Dialog>

@@ -36,11 +36,11 @@ export function ActivityGrid({today,activity}:{today:string;activity:Record<stri
   const month=new Intl.DateTimeFormat(locale,{month:"short"});
   const weekday=new Intl.DateTimeFormat(locale,{weekday:"short"});
   const shown=selected || today;
-  const summary=(day:string)=>day+" · "+t("채점 횟수")+" "+(activity[day]??0);
+  const summary=(day:string)=>day+" · "+t("lesson.attempts")+" "+(activity[day]??0);
   return <section className="activity" aria-labelledby="activity-title">
     <Row className="line">
-      <h2 id="activity-title">{t("레슨 활동")}</h2>
-      <span aria-live="polite">{t("오늘")} · {activity[today]??0}</span>
+      <h2 id="activity-title">{t("lesson.activity")}</h2>
+      <span aria-live="polite">{t("lesson.today")} · {activity[today]??0}</span>
     </Row>
     <div className="activity-grid">
       {days.map((date,i)=>{

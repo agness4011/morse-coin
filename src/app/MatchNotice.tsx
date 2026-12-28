@@ -47,8 +47,8 @@ function Search({mode}:{mode:Mode}) {
 
   if (!entry || here) return null;
   return <Link href={"/"+mode} className="match-notice" data-live={!!matched}>
-    <span>{t(mode==="duel"?"1:1 대결":"랜덤 채팅")} · {t(matched?"상대가 연결됐어요":"매칭 중")}</span>
-    <strong>{t(matched?"입장하기":"대기실")} →</strong>
+    <span>{t(mode==="duel"?"nav.duel":"nav.chat")} · {t(matched?"match.found":"match.joining")}</span>
+    <strong>{t(matched?"match.enter":"match.lobby")} →</strong>
   </Link>;
 }
 

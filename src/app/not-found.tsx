@@ -20,10 +20,10 @@ export default function NotFound() {
             </span>
           ))}
         </h1>
-        <p className="mt-6 text-xl">{t("요청하신 페이지를 찾을 수 없습니다.")}</p>
-        <p className="mt-2 text-sm opacity-75">{t("주소가 잘못되었거나 페이지가 이동했을 수 있습니다.")}</p>
+        <p className="mt-6 text-xl">{t("common.notFound")}</p>
+        <p className="mt-2 text-sm opacity-75">{t("common.moved")}</p>
         <Link href="/" className="mt-8 inline-block py-3 underline underline-offset-4">
-          {t("홈으로 돌아가기")}
+          {t("common.home")}
         </Link>
       </section>
     </main>

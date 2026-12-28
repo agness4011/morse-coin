@@ -13,15 +13,15 @@ export const defaults = {
   length: 5, groups: 5,
 };
 export type Settings = typeof defaults;
-export const limits: Record<keyof Settings, [number, number, number, string, string]> = {
-  speed: [5, 50, 1, "문자 속도", "WPM"],
-  effective: [3, 50, 1, "실효 속도", "WPM"],
-  frequency: [300, 1000, 10, "음높이", "Hz"],
-  volume: [0, 100, 1, "음량", "%"],
-  spacing: [0, 3, 0.1, "그룹 사이 추가 간격", "초"],
-  length: [2, 10, 1, "그룹당 문자", "자"],
-  groups: [1, 20, 1, "그룹 수", "개"],
-};
+export const limits = {
+  speed: [5, 50, 1, "lesson.speed", "WPM"],
+  effective: [3, 50, 1, "lesson.effective", "WPM"],
+  frequency: [300, 1000, 10, "lesson.pitch", "Hz"],
+  volume: [0, 100, 1, "lesson.volume", "%"],
+  spacing: [0, 3, 0.1, "lesson.delay", "lesson.seconds"],
+  length: [2, 10, 1, "lesson.groupSize", "lesson.charactersUnit"],
+  groups: [1, 20, 1, "lesson.groupCount", "lesson.groups"],
+} as const;
 
 export function practice(level: number, settings: Settings) {
   const pool = order.slice(0,level+1);

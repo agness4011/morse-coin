@@ -2,7 +2,10 @@
 
 .language button { @apply flex items-center gap-2 border-transparent py-0 px-2; font: 15px var(--font-text); }
 .language button svg:first-child { @apply rounded-xs; box-shadow: 0 0 0 1px var(--hairline-strong); }
-.language-list { @apply absolute right-0 w-39 p-1.5 bg-paper rounded-xs; top: calc(100% + 6px); border: 1px solid var(--rule); }
+.language-list { @apply absolute right-0 w-39 p-1.5 bg-paper rounded-xs; top: calc(100% + 6px); border: 1px solid var(--rule); max-height:min(70dvh, 470px); overflow-y:auto; overscroll-behavior:contain; }
+.language .fi { flex:none; font-size:18px; border-radius:2px; box-shadow:0 0 0 1px var(--hairline-strong); }
+.site-header nav { overflow-x:auto; }
+.site-header nav a { white-space:nowrap; }
 .language-list button { @apply w-full border-transparent bg-transparent; }
 .language-list button[aria-pressed=true] { color: var(--on-metal-select); @apply bg-metal; }
 .language-list button:hover { @apply border-metal; }
@@ -13,7 +16,6 @@
   .site-header nav { order: 3; @apply w-full justify-between gap-1; }
 }
 @media (max-width: 580px) {
-  .site-header nav { @apply overflow-x-auto; }
   .site-header nav a { @apply flex-none whitespace-nowrap; }
 }
 @media (max-width: 480px) {
