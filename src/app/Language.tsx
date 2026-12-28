@@ -28,15 +28,19 @@ export function LanguageSync() {
   const titles:Record<string,MessageKey>={"/updates":"updates.history","/privacy":"legal.privacy","/terms":"legal.terms","/licenses":"legal.licenses"};
   const title=t(titles[path] ?? (path.startsWith("/coin/")?"coin.shared":"common.title"));
   useEffect(()=>{
-    function sync() {
+    function urlLocale() {
       const requested = new URLSearchParams(location.search).get("lang");
-      let saved = null;
-      try { saved = localStorage.getItem(key); } catch { /* Storage disabled. */ }
-      void selectLocale(locales.find(code => code === requested) ?? preferredLocale(saved, navigator.languages));
+      return locales.find(code => code === requested);
     }
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    function onPopState() {
+      const requested = urlLocale();
+      if (requested) void selectLocale(requested);
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch { /* Storage disabled. */ }
+    void selectLocale(urlLocale() ?? preferredLocale(saved, navigator.languages));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   },[]);
   useEffect(()=>{
     document.documentElement.lang=locale;
