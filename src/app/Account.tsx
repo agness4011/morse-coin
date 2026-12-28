@@ -13,9 +13,10 @@ import { coinThreshold, configured, importGuest, loadStudy, logout, useStudy, us
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { RecordCoin } from "./RecordCoin";
 import { Button, Dialog, Field, Meter } from "@/components/ui";
+import { CountryPicker } from "./CountryPicker";
 
 export function StudySession() {
-  const {t}=useLanguage();
+  const {translateResponse}=useLanguage();
   useEffect(()=>{
     if (!configured) { setMembership(false); void loadStudy(); return; }
     const client=getSupabaseBrowserClient();
@@ -30,7 +31,7 @@ export function StudySession() {
     return ()=>data.subscription.unsubscribe();
   },[]);
   const warning=useStudy(s=>s.warning);
-  return warning ? <div className="save-warning" role="alert">{t(warning)}</div> : null;
+  return warning ? <div className="save-warning" role="alert">{translateResponse(warning)}</div> : null;
 }
 
 export type AccountHandle = {
@@ -39,7 +40,7 @@ export type AccountHandle = {
 };
 
 export function Account({ref}:{ref?:Ref<AccountHandle>}) {
-  const {t,locale}=useLanguage();
+  const {t,locale,translateResponse}=useLanguage();
   const regions=useMemo(()=>{
     const names=new Intl.DisplayNames([locale],{type:"region"});
     return countries.map(({code})=>({code,name:names.of(code)??code}))
@@ -170,37 +171,37 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
 
   return <>
     <button className="account-link" onClick={()=>{origin.current=null;show("login");}}>
-      {profile ? t("내 기록") : t("로그인")}
+      {profile ? t("auth.records") : t("auth.login")}
     </button>
-    <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : preview ? t("내 기록 미리보기") : signup ? t("회원가입") : t("로그인")}
-      titleRef={title} aria-label={t("회원 계정")} closeLabel={t("닫기")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
+    <Dialog className="account-box" barClassName="account-top" ref={dialog} title={profile ? profile.nick : preview ? t("auth.preview") : signup ? t("auth.signup") : t("auth.login")}
+      titleRef={title} aria-label={t("auth.account")} closeLabel={t("auth.close")} closeDisabled={busy} onCloseClick={()=>dialog.current?.close()}
       onClose={()=>{tracking.abandon("close");setVisible(false);setOpen(false);}} onCancel={e=>{if(busy)e.preventDefault();}}>
       {profile || preview ? <>
         {profile && <p>@{profile.username} · {regions.find(c=>c.code===profile.country)?.name}</p>}
         {open && <RecordCoin key={learned} learned={learned} downloadable={!!profile}
           onSaveRequest={profile ? undefined : ()=>join("coin_save")}/>}
-        <h3>{t("학습한 알파벳")} {learned.length} / 26</h3>
+        <h3>{t("coin.learned")} {learned.length} / 26</h3>
         <Meter value={learned.length} max={26} />
-        <p className="coin-rule">{t("레슨 정답률이 {score}% 이상일 때만 맞힌 알파벳이 동전에 새겨져요.").replace("{score}",String(coinThreshold))}</p>
-        <p>{t("최근 레슨")} {history[0] ? history[0].level+" · "+history[0].score+"%" : t("기록 없음")}</p>
+        <p className="coin-rule">{t("coin.threshold",{score:coinThreshold})}</p>
+        <p>{t("auth.recent")} {history[0] ? history[0].level+" · "+history[0].score+"%" : t("auth.noRecords")}</p>
         {open && <Streak location="record"/>}
-        <Link href="/lesson" onClick={()=>dialog.current?.close()}>{t("레슨 기록 보기 →")}</Link>
-        {profile ? <Button variant="metal" className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("로그아웃")}</Button> :
+        <Link href="/lesson" onClick={()=>dialog.current?.close()}>{t("auth.viewRecords")}</Link>
+        {profile ? <Button variant="metal" className="account-main" onClick={()=>logout().catch(()=>setError("로그아웃에 실패했습니다."))}>{t("auth.logout")}</Button> :
           <>
-            <p className="coin-rule">{t("가입하면 이 기기의 기록을 이어받고 동전 이미지를 저장할 수 있어요.")}</p>
+            <p className="coin-rule">{t("auth.benefits")}</p>
             {open && <GuestPrompt source="record_preview" onJoin={()=>join("record_preview")}/>}
           </>}
       </> : <form onSubmit={submit} key={open && signup?"signup":"login"}
         onChange={e=>tracking.change(e.target)} onBlur={e=>tracking.complete(e.target)}
         onInvalidCapture={e=>tracking.nativeError(e.target)}>
-        <Field label={t("아이디")}><input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("영문, 숫자, 밑줄 3~20자")}/></Field>
-        <Field label={t("비밀번호")} htmlFor="account-password">
+        <Field label={t("auth.username")}><input name="username" required minLength={3} maxLength={20} autoCapitalize="none" autoComplete="username" placeholder={t("auth.usernameHint")}/></Field>
+        <Field label={t("auth.password")} htmlFor="account-password">
           <div className="relative" data-sentry-block="">
             <input id="account-password" name="password" type={signup && visible?"text":"password"} required minLength={8} maxLength={72}
               style={signup?{paddingRight:48}:undefined} autoCapitalize="none" spellCheck={false}
-              autoComplete={signup?"new-password":"current-password"} placeholder={t("8자 이상")}/>
+              autoComplete={signup?"new-password":"current-password"} placeholder={t("auth.passwordHint")}/>
             {signup && <button type="button" className="absolute right-0 top-0 h-full w-11 grid place-items-center p-0"
-              aria-label={t("비밀번호 표시")} aria-pressed={visible} onClick={()=>{tracking.toggle(!visible);setVisible(!visible);}}>
+              aria-label={t("auth.showPassword")} aria-pressed={visible} onClick={()=>{tracking.toggle(!visible);setVisible(!visible);}}>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>
                 {visible && <path d="M3 3L21 21"/>}
@@ -209,22 +210,28 @@ export function Account({ref}:{ref?:Ref<AccountHandle>}) {
           </div>
         </Field>
         {signup && <>
-          <Field label={t("닉네임")}><input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("대결에서 사용할 이름")}/></Field>
-          <Field label={t("나라")}><select name="country" required defaultValue="KR">{regions.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></Field>
-          <p>{t("현재 기기의 학습 기록과 익명 대결 점수를 이어받아요. 이메일 없이 가입하므로 비밀번호를 잊으면 복구할 수 없어요.")}</p>
+          <Field label={t("auth.nickname")}><input name="nick" required minLength={2} maxLength={12} autoComplete="nickname" placeholder={t("auth.nicknameHint")}/></Field>
+          <Field label={t("auth.country")} htmlFor="account-country" className="relative">
+            <button type="button" className="country-help" aria-label={t("guide.country")} aria-describedby="country-tip"
+              onClick={e=>e.currentTarget.focus()}
+              onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.blur();}}}>?</button>
+            <span id="country-tip" role="tooltip">{t("auth.countryTooltip")}</span>
+            <CountryPicker regions={regions} onChange={tracking.change}/>
+          </Field>
+          <p>{t("auth.transfer")}</p>
         </>}
-        {!configured && <p>{t("Supabase 연결 후 이용할 수 있습니다.")}</p>}
-        <Button variant="metal" className="account-main" onClick={tracking.click} disabled={busy || !configured}>{busy?t("처리 중…"):signup?t("가입하기"):t("로그인")}</Button>
+        {!configured && <p>{t("auth.setup")}</p>}
+        <Button variant="metal" className="account-main" onClick={tracking.click} disabled={busy || !configured}>{busy?t("auth.busy"):signup?t("auth.register"):t("auth.login")}</Button>
         <Button type="button" disabled={busy} onClick={()=>{
           if (!signup) tracking.begin(origin.current??"header");
           else tracking.abandon("login");
           setVisible(false);
           setSignup(!signup);setError("");
-        }}>{signup?t("이미 계정이 있어요 · 로그인"):t("처음이에요 · 회원가입")}</Button>
-        {!signup && variant==="B" && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("내 기록 미리보기")}</Button>}
+        }}>{signup?t("auth.existing"):t("auth.newAccount")}</Button>
+        {!signup && variant==="B" && <Button type="button" disabled={busy} onClick={()=>showPreview("header")}>{t("auth.preview")}</Button>}
       </form>}
-      {warning && <Button onClick={()=>void logout()}>{t("로그아웃")}</Button>}
-      {error && <p role="alert">{t(error)}</p>}
+      {warning && <Button onClick={()=>void logout()}>{t("auth.logout")}</Button>}
+      {error && <p role="alert">{translateResponse(error)}</p>}
     </Dialog>
   </>;
 }

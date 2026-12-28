@@ -1,5 +1,6 @@
 import { gaClient } from "./analytics";
-import { counts, offset, seoulToday } from "./signup";
+import { counts } from "./signup";
+import { offset, seoulToday } from "@/lib/reportDates";
 
 type Mode="duel"|"chat";
 type Period={startDate:string;endDate:string};

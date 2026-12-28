@@ -3,25 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { create } from "zustand";
-import { translations } from "@/lib/translations";
+import { initialLanguage, languages, loadLanguage, locales, preferredLocale, type Locale, type MessageKey } from "@/i18n/config";
 import { useQueue } from "@/lib/matchQueue";
 import "./language.css";
+import "flag-icons/css/flag-icons.min.css";
 
-const languages = { ko:"한국어", en:"English", ja:"日本語", "zh-CN":"简体中文" };
-type Locale = keyof typeof languages;
-const locales = Object.keys(languages) as Locale[];
 const key = "morse-coin.language";
-const useLocale = create<Locale>(()=>"ko");
+const publicPages = new Set(["/", "/lesson", "/practice", "/duel", "/chat", "/guide", "/updates", "/privacy", "/terms", "/licenses"]);
+export const useLanguage = create(() => initialLanguage);
+let selection = 0;
 
-export function useLanguage() {
-  const locale = useLocale();
-  const column = locales.indexOf(locale)-1;
-  function t(source:string):string {
-    if (locale==="ko") return source;
-    const text = translations[source.trim()]?.[column];
-    return text === undefined ? source : source.replace(source.trim(),text);
-  }
-  return {locale,t};
+async function selectLocale(locale: Locale) {
+  const id = ++selection;
+  const language = await loadLanguage(locale).catch(() => loadLanguage("en"));
+  if (id === selection) useLanguage.setState(language);
 }
 
 export function LanguageSync() {
@@ -29,24 +24,38 @@ export function LanguageSync() {
   const path=usePathname();
   const duel=useQueue("duel");
   const chat=useQueue("chat");
-  const alert=duel?.startsWith("live:") || chat?.startsWith("live:") ? t("상대가 연결됐어요") : "";
-  const legal:Record<string,string>={"/privacy":"개인정보처리방침","/terms":"이용약관","/licenses":"라이선스"};
-  const title=t(legal[path] ?? (path.startsWith("/coin/")?"친구의 모스 동전":"모스 부호 연습"));
+  const alert=duel?.startsWith("live:") || chat?.startsWith("live:") ? t("match.found") : "";
+  const titles:Record<string,MessageKey>={"/updates":"updates.history","/privacy":"legal.privacy","/terms":"legal.terms","/licenses":"legal.licenses"};
+  const title=t(titles[path] ?? (path.startsWith("/coin/")?"coin.shared":"common.title"));
   useEffect(()=>{
-    try {
-      const saved=localStorage.getItem(key);
-      const selected=locales.find(code=>code===saved);
-      if (selected) useLocale.setState(selected);
-    } catch { /* The menu still works with storage disabled. */ }
+    function urlLocale() {
+      const requested = new URLSearchParams(location.search).get("lang");
+      return locales.find(code => code === requested);
+    }
+    function onPopState() {
+      const requested = urlLocale();
+      if (requested) void selectLocale(requested);
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch { /* Storage disabled. */ }
+    void selectLocale(urlLocale() ?? preferredLocale(saved, navigator.languages));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   },[]);
   useEffect(()=>{
     document.documentElement.lang=locale;
     document.title=alert ? alert+" · Morse Coin" : "Morse Coin | "+title;
   },[locale,title,path,alert]);
-  return null;
+  if (!publicPages.has(path)) return null;
+  const url = "https://morse-coin.vercel.app" + path;
+  return <>
+    <link rel="alternate" hrefLang="x-default" href={url}/>
+    {locales.map(code => <link key={code} rel="alternate" hrefLang={code} href={url+"?lang="+code}/>)}
+  </>;
 }
 
 function Flag({locale}:{locale:Locale}) {
+  if (!["ko","ja","zh-CN","en"].includes(locale)) return <i className={"fi fi-"+languages[locale][1]} aria-hidden="true"/>;
   return <svg width="27" height="18" viewBox="0 0 90 60" aria-hidden="true">
     <rect width="90" height="60" fill="white"/>
     {locale==="ja" && <circle cx="45" cy="30" r="18" fill="#bc002d"/>}
@@ -95,20 +104,25 @@ export function LanguageMenu() {
   }} onKeyDown={e=>{
     if (e.key==="Escape") { setOpen(false); toggle.current?.focus(); }
   }}>
-    <button ref={toggle} type="button" aria-label={t("언어 선택")+" · "+languages[locale]}
-      title={t("언어 선택")} aria-expanded={open} onClick={()=>setOpen(!open)}>
+    <button id="language" ref={toggle} type="button" aria-label={t("common.language")+" · "+languages[locale][0]}
+      title={t("common.language")} aria-expanded={open} onClick={()=>setOpen(!open)}>
       <Flag locale={locale}/>
       <svg width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor"/></svg>
     </button>
     {open && <div className="language-list">
       {locales.map(code=><button type="button" lang={code} key={code} aria-pressed={locale===code}
         onClick={()=>{
-          useLocale.setState(code);
+          void selectLocale(code);
+          const url = new URL(location.href);
+          if (url.searchParams.has("lang")) {
+            url.searchParams.set("lang", code);
+            history.replaceState(null, "", url);
+          }
           try { localStorage.setItem(key,code); } catch { /* Session only. */ }
           setOpen(false);
           toggle.current?.focus();
         }}>
-        <Flag locale={code}/>{languages[code]}
+        <Flag locale={code}/>{languages[code][0]}
       </button>)}
     </div>}
   </div>;

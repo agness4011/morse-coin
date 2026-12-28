@@ -11,8 +11,8 @@ export function PlayerName({nick,country,bot}:{nick:string|null;country?:string;
     <span title={nick ?? undefined}>{nick}</span>
     {code && <i className={"fi fi-"+code.toLowerCase()} role="img" aria-label={name} title={name}/>}
     {bot && <svg className="shrink-0 text-brass" width="18" height="18" viewBox="0 0 24 24"
-      role="img" aria-label={t("AI 봇")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <title>{t("AI 봇")}</title>
+      role="img" aria-label={t("duel.bot")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <title>{t("duel.bot")}</title>
       <path d="M12 4v3M2 12v4m20-4v4"/>
       <circle cx="12" cy="3" r="1" fill="currentColor"/>
       <rect x="4" y="7" width="16" height="14" rx="4"/>

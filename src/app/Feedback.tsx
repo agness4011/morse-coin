@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { useLanguage } from "./Language";
 import { Button, Dialog } from "@/components/ui";
-import { Updates } from "./Updates";
+import { latestVersion } from "@/lib/releases";
 import "./feedback.css";
 
 const contact = "morsecoin.contact@gmail.com";
@@ -20,7 +20,7 @@ function subscribeYear(refresh:()=>void) {
   return ()=>window.removeEventListener("focus",refresh);
 }
 const currentYear = () => new Date().getFullYear();
-const categories = {issue:"불편 사항", suggestion:"개선 제안"};
+const categories = {issue:"feedback.issue", suggestion:"feedback.suggestion"} as const;
 
 export function Feedback() {
   const year=useSyncExternalStore(subscribeYear,currentYear,()=>null);
@@ -101,23 +101,24 @@ export function Feedback() {
   return <footer className="site-footer">
     <div className="footer-brand">
       <small>© {year} Morse Coin</small>
-      <Updates contact={contact} />
+      <span className="site-version">{latestVersion}</span>
     </div>
-    <nav aria-label={t("서비스 안내")}>
-      <Link href="/privacy" aria-current={path==="/privacy" ? "page" : undefined}>{t("개인정보처리방침")}</Link>
-      <Link href="/terms" aria-current={path==="/terms" ? "page" : undefined}>{t("이용약관")}</Link>
-      <Link href="/licenses" aria-current={path==="/licenses" ? "page" : undefined}>{t("라이선스")}</Link>
+    <nav aria-label={t("legal.info")}>
+      <Link href="/updates" aria-current={path==="/updates" ? "page" : undefined}>{t("updates.history")}</Link>
+      <Link href="/privacy" aria-current={path==="/privacy" ? "page" : undefined}>{t("legal.privacy")}</Link>
+      <Link href="/terms" aria-current={path==="/terms" ? "page" : undefined}>{t("legal.terms")}</Link>
+      <Link href="/licenses" aria-current={path==="/licenses" ? "page" : undefined}>{t("legal.licenses")}</Link>
     </nav>
-    <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("문의 메일")} <span>{contact}</span></a>
+    <a onClick={()=>track("contact_click")} href={`mailto:${contact}`}>{t("feedback.contact")} <span>{contact}</span></a>
     <button onClick={()=>{
       if (status==="sent") setStatus("idle");
       dialog.current?.showModal();
-    }}>{t("의견 남기기")} ↗</button>
+    }}>{t("feedback.leave")} ↗</button>
     <Dialog ref={dialog} className="feedback" barClassName="feedback-title border-b border-solid border-x-0 border-t-0"
-      title={t("의견 남기기")} titleId="feedback-title" closeLabel={t("닫기")} closeDisabled={busy}
+      title={t("feedback.leave")} titleId="feedback-title" closeLabel={t("auth.close")} closeDisabled={busy}
       onCloseClick={()=>dialog.current?.close()} onClose={stopMessage} aria-labelledby="feedback-title"
       onCancel={e=>{if(busy) e.preventDefault();}}>
-      {status==="sent" ? <p role="status">{t("의견을 접수했습니다. 감사합니다!")}</p> :
+      {status==="sent" ? <p role="status">{t("feedback.received")}</p> :
         <form onSubmit={submit}>
           <fieldset disabled={busy}>
             {(Object.keys(categories) as Array<keyof typeof categories>).map(key=>
@@ -127,47 +128,47 @@ export function Feedback() {
               </label>)}
           </fieldset>
           <div className="feedback-mode">
-            <button type="button" disabled={busy} aria-pressed={!morse} onClick={()=>setMorse(false)}>{t("일반 입력")}</button>
-            <button type="button" disabled={busy} aria-pressed={morse} onClick={()=>setMorse(true)}>{t("모스부호로 의견 남기기")}</button>
+            <button type="button" disabled={busy} aria-pressed={!morse} onClick={()=>setMorse(false)}>{t("feedback.plain")}</button>
+            <button type="button" disabled={busy} aria-pressed={morse} onClick={()=>setMorse(true)}>{t("feedback.morse")}</button>
           </div>
           <div className="feedback-editor">
           {morse ? <>
-            <textarea ref={input} aria-label={t("모스 신호")} value={signals} rows={3}
+            <textarea ref={input} aria-label={t("converter.signal")} value={signals} rows={3}
               disabled={busy} maxLength={1000} spellCheck={false} placeholder="... --- ... / .----"
               onChange={e=>setSignals(e.target.value)}/>
             <div className="feedback-keys">
-              <button type="button" disabled={busy} onClick={()=>editSignal(".")}>{t("• 점")}</button>
-              <button type="button" disabled={busy} onClick={()=>editSignal("-")}>{t("− 선")}</button>
-              <button type="button" disabled={busy} onClick={()=>editSignal(" ")}>{t("글자 구분")}</button>
-              <button type="button" disabled={busy} onClick={()=>editSignal(" / ")}>{t("띄어쓰기")}</button>
-              <button type="button" disabled={busy} aria-label={t("지우기")} onClick={()=>editSignal("")}>⌫</button>
+              <button type="button" disabled={busy} onClick={()=>editSignal(".")}>{t("pad.dot")}</button>
+              <button type="button" disabled={busy} onClick={()=>editSignal("-")}>{t("pad.dash")}</button>
+              <button type="button" disabled={busy} onClick={()=>editSignal(" ")}>{t("feedback.separator")}</button>
+              <button type="button" disabled={busy} onClick={()=>editSignal(" / ")}>{t("pad.space")}</button>
+              <button type="button" disabled={busy} aria-label={t("pad.clear")} onClick={()=>editSignal("")}>⌫</button>
             </div>
-            <output className="feedback-decoded">{decoded || t("글자는 공백으로, 단어는 / 로 구분하세요.")}</output>
+            <output className="feedback-decoded">{decoded || t("feedback.instructions")}</output>
           </> :
           <textarea aria-label={t(categories[category])} value={message}
             disabled={busy} required maxLength={1000} rows={6}
-            placeholder={t("어떤 점이 불편했거나 어떻게 개선되면 좋을지 알려주세요.")}
+            placeholder={t("feedback.prompt")}
             onChange={e=>setMessage(e.target.value)}/>}
           </div>
           <div className="feedback-count">
-            {morse && <span>{t("원문과 해독문 함께 전송")} · </span>}
+            {morse && <span>{t("feedback.includeDecoded")} · </span>}
             {morse ? payload.length : message.length} / 1000
           </div>
-          {invalid && <p role="alert">{t("변환할 수 없는 부분은 □로 표시됩니다.")}</p>}
-          {payload.length>1000 && <p role="alert">{t("전송할 내용을 1,000자 이내로 줄여 주세요.")}</p>}
-          <p>{t("개인정보는 적지 마세요. 답변이 필요하면 문의 메일을 이용해 주세요.")}</p>
+          {invalid && <p role="alert">{t("converter.unknown")}</p>}
+          {payload.length>1000 && <p role="alert">{t("feedback.limit")}</p>}
+          <p>{t("feedback.privacy")}</p>
           <p className="creator-message">
             <button type="button" onClick={toggleMessage} disabled={busy}
-              aria-label={tone ? t("정지") : t("제작자의 모스부호 메시지 재생")}>
+              aria-label={tone ? t("lesson.stop") : t("feedback.playCreator")}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
                 <path d={tone ? "M2 2h12v12H2z" : "M3 1v14l12-7z"}/>
               </svg>
             </button>
-            {t("제작자의 한 마디입니다.")}
+            {t("feedback.creator")}
           </p>
-          {status==="limited" && <p role="alert">{t("이전 접수 후 30초가 지나면 다시 보낼 수 있어요.")}</p>}
-          {status==="error" && <p role="alert">{t("접수하지 못했습니다. 다시 시도하거나 메일로 보내주세요.")} <a href={`mailto:${contact}`}>{contact}</a></p>}
-          <Button variant="primary" disabled={busy || !canSend}>{busy?t("보내는 중…"):t("보내기")}</Button>
+          {status==="limited" && <p role="alert">{t("feedback.cooldown")}</p>}
+          {status==="error" && <p role="alert">{t("feedback.failure")} <a href={`mailto:${contact}`}>{contact}</a></p>}
+          <Button variant="primary" disabled={busy || !canSend}>{busy?t("feedback.sending"):t("chat.send")}</Button>
         </form>}
     </Dialog>
   </footer>;

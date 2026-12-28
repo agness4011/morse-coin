@@ -7,8 +7,6 @@
   @apply flex-1 overflow-y-auto pr-2;
   min-height: min(240px, 55dvh);
   contain: size;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule) transparent;
 }
 .guide-results:focus-visible { outline:1px solid var(--brass); outline-offset:-1px; }
 .guide > div { align-self:start; @apply sticky top-7.5; }
@@ -48,6 +46,8 @@
 .guide-step strong { @apply block mt-4.5 font-medium; }
 .guide-links a { line-height:40px; }
 .region-select { font-size:22px; @apply mb-5; border-bottom:1px solid var(--ink); }
+.region-select select:focus { outline:none; }
+.region-select:has(select:focus-visible) { border-color:var(--brass); box-shadow:0 1px var(--brass); }
 .region-select + p { @apply mb-6; font-size:14px; }
 @media (max-width:900px) {
   .glossary-page > .guide { @apply flex flex-col w-full gap-0; }

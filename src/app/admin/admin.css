@@ -36,6 +36,13 @@
 .ops .match-impact th:last-child {width:26%}
 .ops .match-impact td {font-size:clamp(13px,1.15vw,17px)}
 .ops .match-impact td small {display:block;font-size:12px}
+.ops .version-analysis .ops-tabs { justify-content:flex-start; }
+.version-analysis select { @apply bg-paper text-inherit p-1; border:1px solid var(--rule); }
+.version-analysis input[type=number] { width:5em; }
+.version-analysis summary { @apply py-3 cursor-pointer; border-top:1px solid var(--rule); }
+.version-analysis th small { display:block; }
+.version-rate { display:block; height:4px; margin:5px 0 5px 12%; background:var(--track); }
+.version-rate i { display:block; height:100%; background:var(--brass); }
 .signup-days { @apply flex h-28 my-2 gap-0.5; border-bottom:1px solid var(--rule); }
 .ops .signup-days button { @apply flex items-end flex-1 min-w-0; padding:0; background:var(--track); }
 .signup-days i { @apply w-full bg-brass; }

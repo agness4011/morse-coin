@@ -7,6 +7,7 @@ import { visitorPages, type LiveCounts, type Audience } from "@/lib/presence";
 import type { Point, Range, Snapshot } from "./types";
 import { Button } from "@/components/ui";
 import { SignupAnalysis } from "./SignupAnalysis";
+import { VersionAnalysis } from "./VersionAnalysis";
 import { MatchImpactAnalysis } from "./MatchImpactAnalysis";
 import { NewsAnalysis } from "./NewsAnalysis";
 
@@ -276,6 +277,7 @@ export default function Dashboard(){
         <span>{clock(data.time)} · 30초 갱신</span>
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
+      <VersionAnalysis token={key}/>
       <SignupAnalysis token={key}/>
       <MatchImpactAnalysis token={key}/>
       <NewsAnalysis token={key} refresh={refresh}/>

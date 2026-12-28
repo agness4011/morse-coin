@@ -82,37 +82,37 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
   return <>
     <div className="radio-row">
       <small>{preview?"Standby":state.bot?"Practice":"Online"}</small>
-      {!preview && (partner ? <PlayerName {...partner} bot={state.bot}/> : <small>{t("1:1 연결됨")}</small>)}
-      <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>{t("해독")} {translate?t("켜짐"):t("꺼짐")}</button>
+      {!preview && (partner ? <PlayerName {...partner} bot={state.bot}/> : <small>{t("chat.connected")}</small>)}
+      <button aria-pressed={translate} onClick={()=>setTranslate(!translate)}>{t("chat.decode")} {translate?t("chat.on"):t("chat.off")}</button>
     </div>
-    <div className="conversation overflow-y-auto px-5.5 font-mono text-[18px] font-medium" ref={log} role="log" aria-label={t("모스 대화")}>
+    <div className="conversation overflow-y-auto px-5.5 font-mono text-[18px] font-medium" ref={log} role="log" aria-label={t("chat.conversation")}>
       {preview && <div className="sample" data-active={playing==="sample"}>
-        <button onClick={()=>monitor("CQ","sample")} aria-label={t("메시지 신호음 듣기")}>▶</button>
-        <div><small>RX　/　{t("미리 듣기")}</small><Signal code="-.-. --.-"/>{translate && "CQ"}</div>
+        <button onClick={()=>monitor("CQ","sample")} aria-label={t("chat.play")}>▶</button>
+        <div><small>RX　/　{t("lesson.preview")}</small><Signal code="-.-. --.-"/>{translate && "CQ"}</div>
       </div>}
-      {!preview && !state.messages.length && <p>{t("상대와 연결됐어요. 점 4개와 점 2개를 각각 확정해 HI를 보내 보세요.")}</p>}
+      {!preview && !state.messages.length && <p>{t("chat.paired")}</p>}
       {state.messages.map(m=><div className={m.sender===state.side?"mine":""} key={m.id} data-active={playing===m.id}>
-        <button onClick={()=>monitor(read(m.code),m.id)} aria-label={t("메시지 신호음 듣기")}>▶</button>
-        <div><small>{m.sender===state.side?"TX":"RX"}　<PlayerName nick={state.participants?.[m.sender]?.nick ?? (m.sender===state.side?t("나"):t("상대"))}
+        <button onClick={()=>monitor(read(m.code),m.id)} aria-label={t("chat.play")}>▶</button>
+        <div><small>{m.sender===state.side?"TX":"RX"}　<PlayerName nick={state.participants?.[m.sender]?.nick ?? (m.sender===state.side?t("chat.me"):t("chat.partner"))}
           country={state.participants?.[m.sender]?.country} bot={state.bot && m.sender!==state.side}/></small>
           <Signal code={m.code}/>
           {translate && <div>{read(m.code)}</div>}
         </div>
       </div>)}
     </div>
-    <div className="radio-row draft" data-active={busy || playing==="preview"}><span>TX　{read(draft.join(" ")) || t("보낼 내용")}</span><span>{count} / 40</span></div>
-    <MorsePad input={input} change={setInput} reveal limit={full?0:6} label={preview?t("미리 듣기"):t("보내기")}
+    <div className="radio-row draft" data-active={busy || playing==="preview"}><span>TX　{read(draft.join(" ")) || t("chat.draft")}</span><span>{count} / 40</span></div>
+    <MorsePad input={input} change={setInput} reveal limit={full?0:6} label={preview?t("lesson.preview"):t("chat.send")}
       locked={busy} canSubmit={canSubmit} submit={submit} separate={separate}
       erase={()=>{const last=draft.at(-1);setDraft(draft.slice(0,-1));setInput(last==="/"?"":last??"");}}/>
-    <p>{full ? t("한 메시지에 최대 40자까지 보낼 수 있어요.") :
-      input && !valid ? t("아직 완성되지 않은 부호예요. 점이나 선을 추가하거나 지워 보세요.") :
-      preview ? t("연결 전에는 입력한 신호가 내 기기에서만 재생됩니다.") : t("점(.) · 선(-) · 글자 확정(Space) · 전송(Enter)")}</p>
+    <p>{full ? t("chat.limit") :
+      input && !valid ? t("chat.incomplete") :
+      preview ? t("common.waitForMatch") : t("chat.instructions")}</p>
   </>;
 }
 
 export default function Chat() {
   const mounted=useMatchPageMounted();
-  const {t}=useLanguage();
+  const {t,translateResponse}=useLanguage();
   const {profile,ready}=useStudy();
   const [state,setState]=useState<Conversation>();
   const [busy,setBusy]=useState(false);
@@ -198,26 +198,26 @@ export default function Chat() {
 
   return <main>
     {room || state?.bot ? <header><strong>Morse Coin</strong><LanguageMenu/><button className="match-action" disabled={busy} onClick={()=>request("leave")}>
-      {state?.phase==="waiting"?t("매칭 취소"):t("대화 종료")}
+      {state?.phase==="waiting"?t("match.cancel"):t("match.endChat")}
     </button></header> : <Header/>}
     <article className={state?.phase==="live"
       ? "chat-layout connected block py-[4vh]"
       : "chat-layout grid grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] items-start gap-[9%] px-[3%] py-[clamp(36px,11svh,144px)]"}>
       {state?.phase!=="live" && <div className="tuning">
         {state?.phase==="waiting" ? <MatchWait key={room} busy={busy} onLeave={()=>request("leave")}>
-          <p>{t("다른 사람이 참여하면 바로 대화가 시작됩니다.")}</p>
+          <p>{t("match.waiting")}</p>
         </MatchWait> : <>
-          <h1>{ended?t("대화가 끝났어요"):t("랜덤 채팅")}</h1>
+          <h1>{ended?t("chat.ended"):t("nav.chat")}</h1>
           {profile && <PlayerName nick={profile.nick} country={profile.country}/>}
-          <p>{t("점과 선으로 문장을 보내고 상대의 신호음을 들어보세요. 해독을 끄면 모스 부호만 보입니다.")}</p>
-          <p>{t("회원은 닉네임과 국기가 상대에게 표시됩니다. 비회원은 익명으로 참여합니다. 대화 종료 시 메시지가 삭제됩니다.")}</p>
-          <Button variant="primary" size="wide" disabled={busy || !ready} onClick={()=>request("join",profile?"profile":"")}>{ended?t("새 상대 찾기"):t("대화 상대 찾기")}</Button>
+          <p>{t("chat.instructionsShort")}</p>
+          <p>{t("chat.privacy")}</p>
+          <Button variant="primary" size="wide" disabled={busy || !ready} onClick={()=>request("join",profile?"profile":"")}>{ended?t("chat.another"):t("chat.find")}</Button>
         </>}
       </div>}
       <Panel className="chat-panel" as="div">
         <ChatRoom key={state?.phase==="live" ? room : "preview"} state={state ?? standby} busy={busy} send={value=>request("send",value)}/>
-      {error && <p role="alert">{t(error)}</p>}
-      {localMode && <small>{t("로컬 연습 · 시크릿 창으로 접속해 함께 연습하세요.")}</small>}
+      {error && <p role="alert">{translateResponse(error)}</p>}
+      {localMode && <small>{t("chat.local")}</small>}
       </Panel>
     </article>
   </main>;

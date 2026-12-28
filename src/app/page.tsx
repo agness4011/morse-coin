@@ -83,35 +83,35 @@ export default function Home() {
           <div className="stage relative mx-auto aspect-square w-[min(100%,max(480px,100svh_-_22vw_-_48px))]" data-colored={colored}>
             <Coin selected={selected} learned={learned} play={key=>play(key,null,"coin")} activate={()=>setColored(true)}/>
         </div>
-        <figcaption>⟷　{t("드래그하여 회전")}</figcaption>
+        <figcaption>⟷　{t("common.rotate")}</figcaption>
         </figure>
         <div className="lesson">
           <small>{String(alphabet.indexOf(selected)+1).padStart(2,"0")} / 26</small>
-          <h1>{t("모스 부호 듣기")}</h1>
-          <p>{t("알파벳을 눌러 신호음을 들어보세요.")}</p>
+          <h1>{t("coin.listen")}</h1>
+          <p>{t("coin.tap")}</p>
           <div className="readout" data-playing={playing}>
             <output aria-live="polite"><span className="letter">{selected}</span>
               <span className="marks" aria-label={letters[selected].code} role="img">
                 {[...letters[selected].code].map((c,i)=><i key={i} className={c==="."?"dot":"dash"}/>)}
               </span>
             </output>
-            <button className="play" aria-label={t("다시 듣기")} onClick={() => play(selected,null,"replay")}>
+            <button className="play" aria-label={t("coin.replay")} onClick={() => play(selected,null,"replay")}>
               <svg width="20" height="20" aria-hidden="true"><path d="M4 1v18L19 10Z" fill="currentColor"/></svg>
             </button>
           </div>
           <div className="keys">
             {alphabet.map(key => (
               <button key={key} className={learned.includes(key) ? "learned" : undefined}
-                aria-label={learned.includes(key) ? key+t(" 학습 완료") : key}
+                aria-label={learned.includes(key) ? key+" "+t("coin.mastered") : key}
                 aria-pressed={selected === key} onClick={() => play(key)}>{key}</button>
             ))}
-            {[-1,1].map(step=><button className="step-key" key={step} aria-label={step<0?t("이전 문자"):t("다음 문자")}
+            {[-1,1].map(step=><button className="step-key" key={step} aria-label={step<0?t("common.previous"):t("common.next")}
               onClick={()=>play(alphabet[(alphabet.indexOf(selected)+step+26)%26],null,step<0?"previous":"next")}>{step<0?"←":"→"}</button>)}
           </div>
           <div className="coin-progress">
-            <span>{learned.length===26 ? t("동전 완성!") : t("학습 진도")}</span>
+            <span>{learned.length===26 ? t("coin.complete") : t("coin.progress")}</span>
             <span>{ready ? learned.length : "…"} / 26</span>
-            <div role="progressbar" aria-label={t("학습한 알파벳")} aria-valuenow={learned.length} aria-valuemax={26}>
+            <div role="progressbar" aria-label={t("coin.learned")} aria-valuenow={learned.length} aria-valuemax={26}>
               {alphabet.map((key,i)=><i key={key} data-filled={i<learned.length}/>)}
             </div>
           </div>

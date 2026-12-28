@@ -8,10 +8,10 @@ export function Shared({learned}:{learned:string}) {
   return <main className="shared-coin">
     <LanguageMenu/>
     <small>MORSE COIN</small>
-    <h1>{t("친구의 모스 동전")}</h1>
+    <h1>{t("coin.shared")}</h1>
     <RecordCoin learned={learned}/>
-    <h2>{t("학습한 알파벳")} {learned.length} / 26</h2>
-    <p>{t("모스 부호를 하나씩 익히고 동전을 완성해 보세요.")}</p>
-    <Link href="/">{t("내 동전 만들기 →")}</Link>
+    <h2>{t("coin.learned")} {learned.length} / 26</h2>
+    <p>{t("coin.description")}</p>
+    <Link href="/">{t("coin.create")}</Link>
   </main>;
 }

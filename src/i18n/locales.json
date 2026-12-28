@@ -1,0 +1,12 @@
+{
+  "ko": ["한국어", "kr"],
+  "en": ["English", "us"],
+  "ja": ["日本語", "jp"],
+  "zh-CN": ["简体中文", "cn"],
+  "ru": ["Русский", "ru"],
+  "de": ["Deutsch", "de"],
+  "it": ["Italiano", "it"],
+  "pl": ["Polski", "pl"],
+  "es": ["Español", "es"],
+  "cs": ["Čeština", "cz"]
+}

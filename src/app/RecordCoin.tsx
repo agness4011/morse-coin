@@ -53,18 +53,18 @@ export function RecordCoin({learned, downloadable=false,onSaveRequest}:{learned:
   }
 
   const coin=<canvas ref={canvas} className="record-coin" width={1200} height={1200}
-    role="img" aria-label={learned ? t("학습한 알파벳 ")+[...learned].sort().join(", ") : t("아직 학습한 알파벳이 없는 동전")}/>;
+    role="img" aria-label={learned ? t("coin.learned")+" "+[...learned].sort().join(", ") : t("coin.empty")}/>;
 
   if (!downloadable && !onSaveRequest) return coin;
   return <>
     <div className="coin-preview relative">
       {coin}
-      <button ref={saveRef} type="button" className="coin-save" onClick={onSaveRequest ?? save} aria-label={t("동전 이미지 저장")} title={t("동전 이미지 저장")}>
+      <button ref={saveRef} type="button" className="coin-save" onClick={onSaveRequest ?? save} aria-label={t("coin.save")} title={t("coin.save")}>
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
         </svg>
       </button>
     </div>
-    {failed && <p role="alert">{t("저장할 수 없습니다. 다시 시도해 주세요.")}</p>}
+    {failed && <p role="alert">{t("coin.saveError")}</p>}
   </>;
 }
