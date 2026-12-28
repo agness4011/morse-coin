@@ -1,12 +1,12 @@
 "use client";
 
-import { track } from "@/lib/analytics";
+import { track, trackHumanMatch } from "@/lib/analytics";
 
 import { LanguageMenu, useLanguage } from "@/app/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { conversation, localMode, roomUpdates, type Conversation } from "@/lib/duel";
-import { recordQueue, usePracticeFallback } from "@/lib/matchQueue";
+import { recordQueue, useMatchPageMounted, usePracticeFallback } from "@/lib/matchQueue";
 import { practiceChat } from "@/lib/practiceBot";
 import { releaseWaiting } from "@/lib/duel";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -111,6 +111,7 @@ function ChatRoom({state,busy,send}:{state:Conversation;busy:boolean;send:(value
 }
 
 export default function Chat() {
+  const mounted=useMatchPageMounted();
   const {t}=useLanguage();
   const {profile,ready}=useStudy();
   const [state,setState]=useState<Conversation>();
@@ -139,16 +140,19 @@ export default function Chat() {
       }
       const op=action==="fallback"?"status":action;
       const data=bot.current?bot.current(op,val):await conversation(op,current.current?.room??null,val);
+      if (!mounted.current) return false;
       if (action==="leave") bot.current=null;
       if (data.feedback) {setError(data.feedback);return false;}
-      if (action==="fallback" || !current.current?.bot) recordQueue("chat",data);
+      if (action==="fallback" || !current.current?.bot) recordQueue("chat",data,document.hidden);
       if (action!=="status" || data.phase==="idle") setError("");
       if (action==="send" || action==="leave") channel.current?.notify();
       const prev=current.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       if (joining) track("chat_start");
-      if (data.phase==="live" && (joining || prev?.phase==="waiting"))
-        track(data.bot?"chat_ai_match":"chat_match");
+      if (data.phase==="live" && (joining || prev?.phase==="waiting")) {
+        if (data.bot) track("chat_ai_match");
+        else trackHumanMatch(data);
+      }
       if (action==="leave" && prev?.phase==="waiting") track("chat_cancel");
       if (action==="send" && data.phase==="live") track(data.bot?"chat_ai_send":"chat_send");
       setEnded(action==="status" && data.phase==="idle" && !!current.current?.room);
@@ -165,7 +169,7 @@ export default function Chat() {
       if (action==="status") querying.current=false;
       else setBusy(false);
     }
-  },[]);
+  },[mounted]);
 
   usePracticeFallback("chat",state?.phase==="waiting"?room:null,busy,request);
 

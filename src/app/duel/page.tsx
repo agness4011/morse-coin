@@ -1,7 +1,7 @@
 "use client";
 
-import { track } from "@/lib/analytics";
-import { recordQueue, usePracticeFallback } from "@/lib/matchQueue";
+import { track, trackHumanMatch } from "@/lib/analytics";
+import { recordQueue, useMatchPageMounted, usePracticeFallback } from "@/lib/matchQueue";
 import { opponent } from "@/lib/practiceBot";
 
 import { LanguageMenu, useLanguage } from "@/app/Language";
@@ -43,6 +43,7 @@ function WordProgress({match,word}:{match:Match;word:string}) {
 }
 
 export default function Duel() {
+  const mounted=useMatchPageMounted();
   const {locale,t}=useLanguage();
   const [match, setMatch] = useState<Match>();
   const [difficulty,setDifficulty]=useState<Difficulty>("easy");
@@ -85,17 +86,20 @@ export default function Duel() {
       } else {
         data=await duel(action,val,current,level);
       }
+      if (!mounted.current) return;
       if ("error" in data) {
         setMessage(String(data.error));
         return;
       }
-      if (!data.bot || action==="fallback") recordQueue("duel",data);
+      if (!data.bot || action==="fallback") recordQueue("duel",data,document.hidden && !data.bot);
       const prev = latest.current;
       const joining=action==="join" && (data.phase==="waiting" || data.phase==="live");
       const difficulty=data.difficulty ?? prev?.difficulty ?? level;
       if (joining && prev?.phase!=="waiting") track("duel_start",{difficulty:level});
-      if (data.phase==="live" && (joining || prev?.phase==="waiting"))
-        track(data.bot?"duel_ai_match":"duel_match",{difficulty});
+      if (data.phase==="live" && (joining || prev?.phase==="waiting")) {
+        if (data.bot) track("duel_ai_match",{difficulty});
+        else trackHumanMatch(data);
+      }
       if (action==="leave" && prev?.phase==="waiting") track("duel_cancel",{difficulty});
       if (data.phase==="done" && prev?.phase==="live" && prev.room===data.room)
         track(data.bot?"duel_ai_complete":"duel_complete",{difficulty,outcome:data.won?"win":"loss"});
@@ -126,7 +130,7 @@ export default function Duel() {
       if (action==="fallback") switching.current=false;
       if (action !== "status") setBusy(false);
     }
-  }, []);
+  }, [mounted]);
 
   usePracticeFallback("duel",phase==="waiting"?match?.room:null,busy,send);
 

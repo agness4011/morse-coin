@@ -12,7 +12,7 @@ export async function localDuel() {
     create table auth.users(id uuid primary key, is_anonymous boolean default true,raw_app_meta_data jsonb);
     create function auth.jwt() returns jsonb language sql as $$ select '{"is_anonymous":false}'::jsonb $$;
   `);
-  for (const name of ["001_duel","002_accounts","003_chat","004_player_flags","005_duel_difficulty","008_duel_answers_only","013_quiz_bank","022_quick_match","023_chat_resume","024_match_grace","026_release_waiting","027_practice_score"]) {
+  for (const name of ["001_duel","002_accounts","003_chat","004_player_flags","005_duel_difficulty","008_duel_answers_only","013_quiz_bank","022_quick_match","023_chat_resume","024_match_grace","026_release_waiting","027_practice_score","028_practice_recovery"]) {
     await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
   }
   return {

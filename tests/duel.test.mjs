@@ -29,21 +29,48 @@ test("AI 대결은 최종 승리만 3점 지급하며 패배, 취소, 중복 제
       assert.equal(result.phase,"done");
       assert.equal(result.points,3);
       assert.equal(result.board[0].points,3);
+      assert.deepEqual(await play("status",2),result);
     }
   }
   assert.equal(await play("answer",2,"."),null);
+  assert.equal((await play("status")).points,3);
   assert.equal(await score(),3);
+  await db.exec("update duel.practice_rounds set expires_at=now()-interval '1 second'");
+  assert.equal(await play("status"),null);
   const lose=await start("easy");
   for(let turn=0;turn<5;turn++){
     await unlock();
     if(turn>=2) await db.exec("update duel.practice_rounds set deadline=now()-interval '0.1 seconds'");
     const result=await lose("answer",turn,".");
-    if(turn===4) assert.deepEqual([result.phase,result.mine,result.theirs],["done",2,3]);
+    if(turn===4) {
+      assert.deepEqual([result.phase,result.mine,result.theirs],["done",2,3]);
+      assert.deepEqual(await lose("status"),result);
+    }
     assert.equal(await score(),3);
   }
   const medium=await start("medium");
   await db.exec("update duel.practice_rounds set ready_at=now(),question_id=(select id from duel.questions where difficulty='medium' and answer='SUN')");
   assert.equal((await medium("answer",0,"...")).myProgress.count,1);
+  await db.exec("update duel.practice_rounds set last_input=null");
+  await medium("answer",0,".",1);
+  await db.exec("update duel.practice_rounds set ready_at=now()-interval '5 seconds',deadline=now()-interval '1 second'");
+  const missed=await medium("status");
+  assert.equal(missed.solution,"SUN");
+  assert.deepEqual(missed.myProgress,{count:1,wrong:true});
+  assert.deepEqual((await medium("status")).myProgress,missed.myProgress);
+  assert.equal(missed.theirProgress.count,3);
+  await db.exec("update duel.practice_rounds set ready_at=now(),last_input=null,question_id=(select id from duel.questions where difficulty='medium' and answer='SUN')");
+  const next=await medium("status");
+  assert.equal(next.solution,null);
+  assert.deepEqual(next.myProgress,{count:0,wrong:false});
+  await medium("answer",1,"...");
+  await db.exec("update duel.practice_rounds set last_input=null");
+  await medium("answer",1,"..-",1);
+  await db.exec("update duel.practice_rounds set last_input=null");
+  const correct=await medium("answer",1,"-.",2);
+  assert.equal(correct.solution,"SUN");
+  assert.deepEqual(correct.myProgress,{count:3,wrong:false});
+  assert.deepEqual((await medium("status")).myProgress,correct.myProgress);
   await medium("leave");
   const hard=await start("hard");
   await db.exec("update duel.practice_rounds set ready_at=now(),question_id=(select id from duel.questions where difficulty='hard' and answer='MOON')");

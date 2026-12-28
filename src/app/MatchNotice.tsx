@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { conversation, duel, roomUpdates } from "@/lib/duel";
 import { queuedRoom, recordQueue, useQueue, type Mode } from "@/lib/matchQueue";
-import { track } from "@/lib/analytics";
+import { trackHumanMatch } from "@/lib/analytics";
 import { useLanguage } from "./Language";
 
 function visibility(notify:()=>void) {
@@ -39,10 +39,7 @@ function Search({mode}:{mode:Mode}) {
       if (closed || queuedRoom(mode)!==entry) return true;
       if ("error" in result || ("feedback" in result && result.feedback)) return false;
       recordQueue(mode,result,true);
-      if (result.phase==="live") {
-        if ("difficulty" in result && result.difficulty) track("duel_match",{difficulty:result.difficulty});
-        else if (mode==="chat") track("chat_match");
-      }
+      if (result.phase==="live") trackHumanMatch(result);
       return true;
     },()=>document.hidden?8000:4000,true,true);
     return ()=>{closed=true;updates.close();};

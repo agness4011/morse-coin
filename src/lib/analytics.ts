@@ -1,5 +1,5 @@
 import { useMembership } from "./study";
-import type { Difficulty } from "./duel";
+import type { Conversation, Difficulty, Match } from "./duel";
 
 export const exclusionKey = "morse-coin.analytics-off";
 export const exclusionPath = "/analytics-off";
@@ -98,6 +98,32 @@ type SimpleEvent = "coin_download"|"cw_settings_open"|"lesson_replay"|"practice_
   |"page_view"|"signup_exposure_a"|"signup_exposure_b"
   |"chat_start"|"chat_match"|"chat_ai_match"|"chat_ai_send"|"chat_cancel"|"chat_send"|"chat_play"|"chat_preview"
   |"sign_up"|"login"|"guide_listen"|"guide_search"|"contact_click"|"creator_message_play";
+
+// The room page and background notice can both observe the same transition.
+// Distinguish the two seats without persisting names or forwarding IDs to GA.
+const reportedRooms=new Set<string>();
+export function trackHumanMatch(state:Match|Conversation) {
+  const room=state.room;
+  if (!room || state.bot || state.phase!=="live") return;
+  if (process.env.NODE_ENV!=="production" || !canMeasure() || !audienceContext()) return;
+  // Chat supplies a seat. Duel nicknames are unique and stable within the room.
+  const seat="side" in state ? "chat:"+state.side : "duel:"+((state.nick??"")<state.opponent?"a":"b");
+  const id=seat+":"+room;
+  const report=()=>{
+    if (reportedRooms.has(id)) return;
+    const key="morse-coin.last-match."+seat;
+    try {
+      if (localStorage.getItem(key)===room) return;
+      localStorage.setItem(key,room);
+    } catch { /* The in-memory guard still covers page transitions. */ }
+    reportedRooms.add(id);
+    if (reportedRooms.size>64) reportedRooms.delete(reportedRooms.values().next().value!);
+    if ("side" in state) track("chat_match");
+    else if (state.difficulty) track("duel_match",{difficulty:state.difficulty});
+  };
+  if (navigator.locks) void navigator.locks.request(id,report).catch(report);
+  else report();
+}
 
 // Only predefined, non-content parameters. Never forward form or chat values.
 export function track(name:SimpleEvent):void;
