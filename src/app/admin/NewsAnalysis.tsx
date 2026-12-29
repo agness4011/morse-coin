@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type Usage={model:string;inputs:number;outputs:number};
-type Draft={body:string;model:string;prompt_version:string;created_at:string;body_source:string};
+type Draft={body:string;original:string;edited_at:string|null;model:string;prompt_version:string;created_at:string;body_source:string};
 type Article={
   draft_id:string|null;decision:"approved"|"rejected"|null;revision:string|null;reviewed_at:string|null;
   drafts:Partial<Record<"ko"|"en",Draft>>|null;
@@ -64,18 +64,19 @@ function Summary({data}:{data:Report}){
   </>;
 }
 
-function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:()=>void}){
+function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:(edited:boolean)=>void}){
+  const [edit,setEdit]=useState<{lang:"ko"|"en";text:string;draft:string|null;revision:string|null}>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  async function review(action:"approved"|"rejected"){
-    if(!window.confirm(a.title+"\n이 기사를 "+filters[action]+"하시겠습니까?")) return;
+  async function review(action:"approved"|"rejected"|"edit"){
+    if(action!=="edit" && !window.confirm(a.title+"\n이 기사를 "+filters[action]+"하시겠습니까?")) return;
     setBusy(true);
     setError("");
     try {
       const res=await fetch("/api/admin",{method:"POST",signal:AbortSignal.timeout(12000),
         headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-        body:JSON.stringify({url:a.url,draft:a.draft_id,revision:a.revision,action})});
-      if(res.ok) onSaved();
+        body:JSON.stringify({url:a.url,draft:a.draft_id,revision:a.revision,action,...edit})});
+      if(res.ok) onSaved(action==="edit");
       else if(res.status===409) setError("초안 또는 검토 상태가 변경됐습니다. 다시 조회해 주세요.");
       else throw Error();
     } catch { setError("저장 결과를 확인할 수 없습니다. 다시 조회해 주세요."); }
@@ -104,7 +105,24 @@ function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:()
         return <div key={lang} className="min-w-0 [overflow-wrap:anywhere]">
           <h4>{lang==="ko"?"한국어":"영어"} 요약 초안</h4>
           {draft ? <>
-            <p lang={lang} className="my-2 whitespace-pre-wrap text-sm leading-6">{draft.body}</p>
+            {edit?.lang===lang ? <>
+              <textarea lang={lang} aria-label={lang==="ko"?"한국어 요약 수정":"영어 요약 수정"}
+                className="my-2 w-full resize-y border border-current/40 bg-transparent p-3 text-sm leading-6"
+                rows={9} value={edit.text} disabled={busy}
+                onChange={e=>setEdit({...edit,text:e.target.value})}/>
+              <small>{Array.from(edit.text).length} / 600 · 저장하면 검토 대기로 돌아갑니다.</small>
+              <div className="flex flex-wrap gap-3">
+                <button disabled={busy || !edit.text.trim() || Array.from(edit.text).length>600 || edit.text.trim()===draft.body}
+                  onClick={()=>review("edit")}>수정 저장</button>
+                <button disabled={busy} onClick={()=>setEdit({...edit,text:draft.original})}>AI 원본 불러오기</button>
+                <button disabled={busy} onClick={()=>{setEdit(undefined);setError("");}}>취소</button>
+              </div>
+            </> : <>
+              <p lang={lang} className="my-2 whitespace-pre-wrap text-sm leading-6">{draft.body}</p>
+              {draft.edited_at && <details><summary className="cursor-pointer">AI 원본 보기 · {new Date(draft.edited_at).toLocaleString("ko-KR")} 수정</summary>
+                <p lang={lang}>{draft.original}</p></details>}
+              <button disabled={busy || !!edit} onClick={()=>setEdit({lang,text:draft.body,draft:a.draft_id,revision:a.revision})}>요약 수정</button>
+            </>}
             <small>{draft.created_at.slice(0,10)} · {draft.body_source==="rss"?"RSS":"허가 원문"} · {draft.model} / {draft.prompt_version}</small>
           </> : <small>아직 생성된 초안이 없습니다.</small>}
         </div>;
@@ -114,7 +132,7 @@ function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:()
       <small>{a.reviewed_at && new Date(a.reviewed_at).toLocaleString("ko-KR")+" · "}승인해도 자동으로 공개되지 않습니다.</small>
       <div className="flex gap-3">
         {(["approved","rejected"] as const).map(action=>
-          <button type="button" key={action} disabled={busy || action===a.decision}
+          <button type="button" key={action} disabled={busy || !!edit || action===a.decision}
             onClick={()=>review(action)}>{filters[action]}</button>)}
       </div>
       {busy && <small role="status">저장 중…</small>}
@@ -163,9 +181,9 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
         !data?<p role="alert">뉴스 분석을 불러오지 못했습니다.</p>:<>
           <small>{count(data.total)}건 · 중요도 높은 순</small>
           {!data.items.length && <p className="my-4">해당 기사가 없습니다.</p>}
-          {data.items.map(item=><ArticleRow key={item.url} item={item} token={token} onSaved={()=>{
+          {data.items.map(item=><ArticleRow key={item.url} item={item} token={token} onSaved={edited=>{
             setResult(undefined);
-            if(page>0 && data.items.length===1 && ["approved","rejected","unreviewed"].includes(filter)){
+            if(page>0 && data.items.length===1 && (["approved","rejected"].includes(filter) || (!edited && filter==="unreviewed"))){
               setView(current=>current.filter===filter && current.page===page
                 ? {filter,page:page-1} : current);
             }

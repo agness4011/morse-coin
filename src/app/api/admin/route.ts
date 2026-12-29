@@ -81,9 +81,13 @@ export async function POST(req:Request) {
       !/^[a-f0-9]{64}$/.test(body.draft) ||
       !(body.revision===null || (typeof body.revision==="string" &&
         /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(body.revision))) ||
-      !["approved","rejected"].includes(body.action)) return reply(null,400);
-  const saved=await rest("rpc/morse_review_news",{method:"POST",body:JSON.stringify({
-    article_url:body.url,expected_draft:body.draft,expected_revision:body.revision,action:body.action
+      !["approved","rejected","edit"].includes(body.action)) return reply(null,400);
+  const edit=body.action==="edit";
+  if(edit && (!["ko","en"].includes(body.lang) || typeof body.text!=="string" ||
+      !body.text.trim() || Array.from(body.text).length>600)) return reply(null,400);
+  const saved=await rest(edit?"rpc/morse_edit_news":"rpc/morse_review_news",{method:"POST",body:JSON.stringify({
+    article_url:body.url,expected_draft:body.draft,expected_revision:body.revision,
+    ...(edit?{target_lang:body.lang,new_body:body.text.trim()}:{action:body.action})
   })}).catch(()=>null);
   return reply(saved,saved===true?200:saved===false?409:503);
 }
