@@ -74,6 +74,20 @@ async function issues() {
   return rows.map(r=>({title:r.title,count:r.count,url:"https://agness4011.sentry.io/issues/"+r.id+"/"}));
 }
 
+export async function POST(req:Request) {
+  if (!authorized(req)) return reply(null,401);
+  const body=await req.json().catch(()=>null);
+  if (typeof body?.url!=="string" || typeof body.draft!=="string" ||
+      !/^[a-f0-9]{64}$/.test(body.draft) ||
+      !(body.revision===null || (typeof body.revision==="string" &&
+        /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(body.revision))) ||
+      !["approved","rejected"].includes(body.action)) return reply(null,400);
+  const saved=await rest("rpc/morse_review_news",{method:"POST",body:JSON.stringify({
+    article_url:body.url,expected_draft:body.draft,expected_revision:body.revision,action:body.action
+  })}).catch(()=>null);
+  return reply(saved,saved===true?200:saved===false?409:503);
+}
+
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
@@ -94,7 +108,7 @@ export async function GET(req:Request) {
     const start=Number(params.get("offset")??0);
     const selection=params.get("selection")??"all";
     if (!Number.isInteger(start) || start<0 || start>2147483647 ||
-        !["all","recommended","pending","drafts"].includes(selection)) return reply(null,400);
+        !["all","recommended","pending","drafts","unreviewed","approved","rejected"].includes(selection)) return reply(null,400);
     const report=await rest("rpc/morse_admin_news",{
       method:"POST",body:JSON.stringify({start_at:start,selection})
     }).catch(()=>null);
