@@ -94,7 +94,7 @@ export async function GET(req:Request) {
     const start=Number(params.get("offset")??0);
     const selection=params.get("selection")??"all";
     if (!Number.isInteger(start) || start<0 || start>2147483647 ||
-        !["all","recommended","pending"].includes(selection)) return reply(null,400);
+        !["all","recommended","pending","drafts"].includes(selection)) return reply(null,400);
     const report=await rest("rpc/morse_admin_news",{
       method:"POST",body:JSON.stringify({start_at:start,selection})
     }).catch(()=>null);
