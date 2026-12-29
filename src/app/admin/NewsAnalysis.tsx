@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 type Usage={model:string;inputs:number;outputs:number};
+type Draft={body:string;model:string;prompt_version:string;created_at:string;body_source:string};
 type Article={
+  drafts:Partial<Record<"ko"|"en",Draft>>|null;
   url:string;source:string;title:string;published_at:string|null;
   model:string|null;prompt_version:string|null;category:string|null;
   relevance:number|null;importance:number|null;recommended:boolean|null;
@@ -14,7 +16,7 @@ type Report={
   sources:Record<string,number>|null;categories:Record<string,number>|null;
   usage:Usage[];items:Article[];
 };
-const filters={all:"전체",recommended:"추천",pending:"미분석"};
+const filters={all:"전체",recommended:"추천",drafts:"요약 초안",pending:"미분석"};
 const categories=new Map(Object.entries({
   amateur_radio:"아마추어 무선",satellite:"위성통신",policy:"정책",technology:"기술",
   morse:"모스부호",other:"기타"
@@ -53,7 +55,7 @@ function Summary({data}:{data:Report}){
     {data.usage.map(u=><div className="ops-row" key={u.model}>
       <b>{u.model}</b><small>입력 {count(u.inputs)} · 출력 {count(u.outputs)} 토큰 · {usd(estimate(u))}</small>
     </div>)}
-    <p className="my-4 text-muted">추천률과 분류는 기사별 최신 분석 기준입니다. 비용은 동기화된 모든 성공 결과의 추정치이며 실패 요청은 제외됩니다.</p>
+    <p className="my-4 text-muted">추천률과 분류는 기사별 최신 분석 기준입니다. 비용은 동기화된 분류와 요약의 추정치이며 실패 요청은 제외됩니다.</p>
     <div className="ops-grid">
       <Distribution title="카테고리별 분석" total={data.analyzed} values={data.categories}/>
       <Distribution title="매체별 수집" total={data.articles} values={data.sources}/>
@@ -66,6 +68,7 @@ function ArticleRow({item:a}:{item:Article}){
     <summary className="cursor-pointer">
       <small>{a.source.toUpperCase()} · {a.published_at?.slice(0,10)??"날짜 미상"} · </small>
       <span className={a.recommended?"text-brass":""}>{!a.model?"미분석":a.recommended?"추천":"미추천"}</span>
+      {a.drafts && <small> · 요약 {a.drafts.ko && "KO"}{a.drafts.ko && a.drafts.en && " / "}{a.drafts.en && "EN"}</small>}
       <span className="mt-1 block text-base">{a.title}</span>
       {a.category && <small>{categories.get(a.category)??a.category} · 관련성 {a.relevance} · 중요도 {a.importance}</small>}
     </summary>
@@ -77,6 +80,18 @@ function ArticleRow({item:a}:{item:Article}){
       }))}</small>
     </>}
     {/^https?:\/\//i.test(a.url) && <a className="mt-2 block text-brass" href={a.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>}
+    {a.drafts ? <div className="mt-4 grid gap-5 border-t border-current/20 pt-4 md:grid-cols-2">
+      {(["ko","en"] as const).map(lang=>{
+        const draft=a.drafts?.[lang];
+        return <div key={lang} className="min-w-0 [overflow-wrap:anywhere]">
+          <h4>{lang==="ko"?"한국어":"영어"} 요약 초안</h4>
+          {draft ? <>
+            <p lang={lang} className="my-2 whitespace-pre-wrap text-sm leading-6">{draft.body}</p>
+            <small>{draft.created_at.slice(0,10)} · {draft.body_source==="rss"?"RSS":"허가 원문"} · {draft.model} / {draft.prompt_version}</small>
+          </> : <small>아직 생성된 초안이 없습니다.</small>}
+        </div>;
+      })}
+    </div> : <small className="mt-2 block">요약 초안 없음</small>}
   </details>;
 }
 
@@ -106,7 +121,7 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
   const data=result?.data;
   return <section className="ops-ga signup-analysis">
     <h2><button className="signup-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
-      AI 뉴스 분석 <small>{open?"접기 −":"수집 현황 · 추천 기사 · 비용 ＋"}</small>
+      AI 뉴스 분석 <small>{open?"접기 −":"수집 현황 · 추천 기사 · 요약 초안 · 비용 ＋"}</small>
     </button></h2>
     {open && <>
       {data && <Summary data={data}/>}
