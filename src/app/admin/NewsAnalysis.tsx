@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 type Usage={model:string;inputs:number;outputs:number};
 type Draft={body:string;model:string;prompt_version:string;created_at:string;body_source:string};
 type Article={
+  draft_id:string|null;decision:"approved"|"rejected"|null;revision:string|null;reviewed_at:string|null;
   drafts:Partial<Record<"ko"|"en",Draft>>|null;
   url:string;source:string;title:string;published_at:string|null;
   model:string|null;prompt_version:string|null;category:string|null;
@@ -16,7 +17,7 @@ type Report={
   sources:Record<string,number>|null;categories:Record<string,number>|null;
   usage:Usage[];items:Article[];
 };
-const filters={all:"전체",recommended:"추천",drafts:"요약 초안",pending:"미분석"};
+const filters={all:"전체",recommended:"추천",pending:"미분석",drafts:"요약 초안",unreviewed:"검토 대기",approved:"승인",rejected:"반려"};
 const categories=new Map(Object.entries({
   amateur_radio:"아마추어 무선",satellite:"위성통신",policy:"정책",technology:"기술",
   morse:"모스부호",other:"기타"
@@ -63,9 +64,26 @@ function Summary({data}:{data:Report}){
   </>;
 }
 
-function ArticleRow({item:a}:{item:Article}){
+function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:()=>void}){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  async function review(action:"approved"|"rejected"){
+    if(!window.confirm(a.title+"\n이 기사를 "+filters[action]+"하시겠습니까?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res=await fetch("/api/admin",{method:"POST",signal:AbortSignal.timeout(12000),
+        headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+        body:JSON.stringify({url:a.url,draft:a.draft_id,revision:a.revision,action})});
+      if(res.ok) onSaved();
+      else if(res.status===409) setError("초안 또는 검토 상태가 변경됐습니다. 다시 조회해 주세요.");
+      else throw Error();
+    } catch { setError("저장 결과를 확인할 수 없습니다. 다시 조회해 주세요."); }
+    finally { setBusy(false); }
+  }
   return <details className="border-b border-current/20 py-3">
     <summary className="cursor-pointer">
+      {a.draft_id && <strong>{filters[a.decision??"unreviewed"]} · </strong>}
       <small>{a.source.toUpperCase()} · {a.published_at?.slice(0,10)??"날짜 미상"} · </small>
       <span className={a.recommended?"text-brass":""}>{!a.model?"미분석":a.recommended?"추천":"미추천"}</span>
       {a.drafts && <small> · 요약 {a.drafts.ko && "KO"}{a.drafts.ko && a.drafts.en && " / "}{a.drafts.en && "EN"}</small>}
@@ -92,13 +110,22 @@ function ArticleRow({item:a}:{item:Article}){
         </div>;
       })}
     </div> : <small className="mt-2 block">요약 초안 없음</small>}
+    {a.draft_id && <div className="ops-row mt-4">
+      <small>{a.reviewed_at && new Date(a.reviewed_at).toLocaleString("ko-KR")+" · "}승인해도 자동으로 공개되지 않습니다.</small>
+      <div className="flex gap-3">
+        {(["approved","rejected"] as const).map(action=>
+          <button type="button" key={action} disabled={busy || action===a.decision}
+            onClick={()=>review(action)}>{filters[action]}</button>)}
+      </div>
+      {busy && <small role="status">저장 중…</small>}
+      {error && <small role="alert">{error}</small>}
+    </div>}
   </details>;
 }
 
 export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
   const [open,setOpen]=useState(false);
-  const [filter,setFilter]=useState("all");
-  const [page,setPage]=useState(0);
+  const [{filter,page},setView]=useState({filter:"all",page:0});
   const [revision,reload]=useState(0);
   const [result,setResult]=useState<{query:string;data:Report|null}>();
   const query="news=1&selection="+filter+"&offset="+page*10;
@@ -128,7 +155,7 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
       <div className="ops-bar my-4">
         <div className="ops-tabs" role="group" aria-label="기사 필터">
           {Object.entries(filters).map(([id,label])=><button key={id} aria-pressed={filter===id}
-            onClick={()=>{setPage(0);setFilter(id);}}>{label}</button>)}
+            onClick={()=>setView({filter:id,page:0})}>{label}</button>)}
         </div>
         <button onClick={()=>{setResult(undefined);reload(v=>v+1);}}>다시 조회 ↻</button>
       </div>
@@ -136,11 +163,18 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
         !data?<p role="alert">뉴스 분석을 불러오지 못했습니다.</p>:<>
           <small>{count(data.total)}건 · 중요도 높은 순</small>
           {!data.items.length && <p className="my-4">해당 기사가 없습니다.</p>}
-          {data.items.map(item=><ArticleRow key={item.url} item={item}/>)}
+          {data.items.map(item=><ArticleRow key={item.url} item={item} token={token} onSaved={()=>{
+            setResult(undefined);
+            if(page>0 && data.items.length===1 && ["approved","rejected","unreviewed"].includes(filter)){
+              setView(current=>current.filter===filter && current.page===page
+                ? {filter,page:page-1} : current);
+            }
+            reload(v=>v+1);
+          }}/>)}
           {(page>0 || data.total>10) && <div className="ops-row mt-4">
-            <button disabled={!page} onClick={()=>setPage(page-1)}>← 이전</button>
+            <button disabled={!page} onClick={()=>setView({filter,page:page-1})}>← 이전</button>
             <small>{page+1} / {Math.ceil(data.total/10)}</small>
-            <button disabled={(page+1)*10>=data.total} onClick={()=>setPage(page+1)}>다음 →</button>
+            <button disabled={(page+1)*10>=data.total} onClick={()=>setView({filter,page:page+1})}>다음 →</button>
           </div>}
         </>}
     </>}
