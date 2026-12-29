@@ -125,8 +125,7 @@ function ArticleRow({item:a,token,onSaved}:{item:Article;token:string;onSaved:()
 
 export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
   const [open,setOpen]=useState(false);
-  const [filter,setFilter]=useState("all");
-  const [page,setPage]=useState(0);
+  const [{filter,page},setView]=useState({filter:"all",page:0});
   const [revision,reload]=useState(0);
   const [result,setResult]=useState<{query:string;data:Report|null}>();
   const query="news=1&selection="+filter+"&offset="+page*10;
@@ -156,7 +155,7 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
       <div className="ops-bar my-4">
         <div className="ops-tabs" role="group" aria-label="기사 필터">
           {Object.entries(filters).map(([id,label])=><button key={id} aria-pressed={filter===id}
-            onClick={()=>{setPage(0);setFilter(id);}}>{label}</button>)}
+            onClick={()=>setView({filter:id,page:0})}>{label}</button>)}
         </div>
         <button onClick={()=>{setResult(undefined);reload(v=>v+1);}}>다시 조회 ↻</button>
       </div>
@@ -166,13 +165,16 @@ export function NewsAnalysis({token,refresh}:{token:string;refresh:number}){
           {!data.items.length && <p className="my-4">해당 기사가 없습니다.</p>}
           {data.items.map(item=><ArticleRow key={item.url} item={item} token={token} onSaved={()=>{
             setResult(undefined);
-            if(page>0 && data.items.length===1 && ["approved","rejected","unreviewed"].includes(filter)) setPage(page-1);
+            if(page>0 && data.items.length===1 && ["approved","rejected","unreviewed"].includes(filter)){
+              setView(current=>current.filter===filter && current.page===page
+                ? {filter,page:page-1} : current);
+            }
             reload(v=>v+1);
           }}/>)}
           {(page>0 || data.total>10) && <div className="ops-row mt-4">
-            <button disabled={!page} onClick={()=>setPage(page-1)}>← 이전</button>
+            <button disabled={!page} onClick={()=>setView({filter,page:page-1})}>← 이전</button>
             <small>{page+1} / {Math.ceil(data.total/10)}</small>
-            <button disabled={(page+1)*10>=data.total} onClick={()=>setPage(page+1)}>다음 →</button>
+            <button disabled={(page+1)*10>=data.total} onClick={()=>setView({filter,page:page+1})}>다음 →</button>
           </div>}
         </>}
     </>}
