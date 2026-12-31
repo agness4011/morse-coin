@@ -1,7 +1,10 @@
 export function hanmadiArrival(search:string, referrer:string, navigation?:string) {
   if (navigation==="reload" || navigation==="back_forward") return null;
-  const source=new URLSearchParams(search).get("utm_source")?.trim().toLowerCase();
-  if (source) return source==="1madi" ? "utm" : null;
+  const params=new URLSearchParams(search);
+  if (params.get("utm_source")?.trim().toLowerCase()==="1madi") return "utm";
+  for (const key of params.keys()) {
+    if (key.toLowerCase().startsWith("utm_")) return null;
+  }
   if (!referrer) return null;
   try {
     const url=new URL(referrer);
