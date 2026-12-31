@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMembership } from "@/lib/study";
 import { latestVersion } from "@/lib/releases";
+import { hanmadiArrival } from "@/lib/hanmadi";
 import { versionEvent } from "@/lib/versionFunnels";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
@@ -58,6 +59,10 @@ export function Analytics({gaId}:{gaId:string}) {
     };
   },[gaId]);
   const firstView=context?{...context,page_group:pageGroup(pathname)}:null;
+  const arrival=enabled && firstView ? hanmadiArrival(
+    window.location.search,document.referrer,
+    (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type,
+  ) : null;
   return enabled && context && firstView ?
     <Script id="ga-init" strategy="afterInteractive">{`
       window.dataLayer = window.dataLayer || [];
@@ -70,6 +75,8 @@ export function Analytics({gaId}:{gaId:string}) {
       view.page_title = document.title;
       view.page_location = location.href;
       gtag("event", "page_view", view);
+      var arrival = ${JSON.stringify(arrival)};
+      if (arrival) gtag("event", "hanmadi_arrival", {...view, detection_method: arrival});
       gtag("event", ${JSON.stringify(versionEvent(latestVersion,"page_view"))}, view);
       if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
         var tag = document.createElement("script");
