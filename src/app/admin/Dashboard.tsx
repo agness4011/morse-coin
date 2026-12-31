@@ -11,6 +11,7 @@ import { SignupAnalysis } from "./SignupAnalysis";
 import { VersionAnalysis } from "./VersionAnalysis";
 import { MatchImpactAnalysis } from "./MatchImpactAnalysis";
 import { NewsAnalysis } from "./NewsAnalysis";
+import { QueryPerformance } from "./QueryPerformance";
 
 const clock=(t:number)=>new Date(t).toLocaleTimeString("ko-KR",{hour12:false,hour:"2-digit",minute:"2-digit"});
 const date=(t:number)=>new Date(t).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+clock(t);
@@ -347,6 +348,7 @@ export default function Dashboard(){
       </div>
       <VersionAnalysis token={key}/>
       <ApiPerformance token={key}/>
+      <QueryPerformance token={key}/>
       <SignupAnalysis token={key} live={live}/>
       <MatchImpactAnalysis token={key} live={live}/>
       <NewsAnalysis token={key} refresh={refresh}/>

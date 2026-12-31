@@ -4,6 +4,42 @@ import {randomUUID} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {localDuel} from "../src/lib/local-duel.mjs";
 
+test("RPC 실행 통계는 앱 호출만 가중 집계하고 SQL과 입력값을 숨긴다",async t=>{
+  const {db}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec(`create role service_role;
+    create schema extensions;
+    create table extensions.pg_stat_statements (
+      dbid oid, userid oid, toplevel boolean, stats_since timestamptz, query text,
+      calls bigint, total_exec_time float8, max_exec_time float8, shared_blks_hit bigint,
+      shared_blks_read bigint, temp_blks_written bigint
+    );`);
+  await db.exec(await readFile("supabase/migrations/037_query_performance.sql","utf8"));
+  const read=async()=>(await db.query("select morse_query_performance() as data")).rows[0].data.queries;
+  for(const role of ["anon","authenticated"]){
+    await db.exec("set role "+role);
+    await assert.rejects(read(),{code:"42501"});
+    await db.exec("reset role");
+  }
+  assert.deepEqual(await read(),[]);
+  await db.exec(`insert into extensions.pg_stat_statements
+    select (select oid from pg_database where datname=current_database()),'authenticated'::regrole,
+      active,now(),statement,n,ms,peak,hits,reads,1 from (values
+      (true,'select "public"."morse_chat"(''private'')',3,9,4,6,2),
+      (true,'select public.morse_chat($1)',1,11,11,2,0),
+      (true,'select public.morse_duel()',1,2,2,0,0),
+      (true,'select public.unknown()',1,100,100,0,0),
+      (false,'select public.morse_chat()',1,100,100,0,0)
+    ) as v(active,statement,n,ms,peak,hits,reads);
+    set role service_role;`);
+  const rows=await read();
+  assert.equal(rows.length,2);
+  assert.deepEqual(rows[0],{rpc:"morse_chat",since:rows[0].since,calls:4,total_ms:20,
+    mean_ms:5,max_ms:11,hit_pct:80,temp_blocks:2});
+  assert.equal(rows[1].hit_pct,null);
+  assert.doesNotMatch(JSON.stringify(rows),/private|select/i);
+});
+
 test("API 성능 지표 권한, 기간, 백분위수, 오류 분리 및 만료",async t=>{
   const {db}=await localDuel();
   t.after(()=>db.close());

@@ -95,6 +95,10 @@ export async function POST(req:Request) {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.get("queries")==="1") {
+    const data=await rest("rpc/morse_query_performance",{method:"POST",body:"{}"}).catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.has("performance")) {
     const hours=Number(params.get("performance"));
     if (![1,24,168].includes(hours)) return reply(null,400);
