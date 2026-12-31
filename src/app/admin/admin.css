@@ -27,6 +27,7 @@
 .signup-analysis .signup-toggle small { letter-spacing:normal; }
 .signup-analysis:has(.signup-toggle[aria-expanded=false]) { padding-bottom:0; }
 .signup-analysis table th:first-child { width:26%; }
+.ops .query-performance td { font-size:14px; }
 .signup-analysis input { @apply bg-transparent text-inherit p-1; border:1px solid var(--rule); }
 .signup-analysis .ops-stats { @apply mt-4; }
 .signup-analysis .ops-stats b {font-size:clamp(24px,3vw,40px)}
