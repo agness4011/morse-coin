@@ -4,6 +4,38 @@ import {randomUUID} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {localDuel} from "../src/lib/local-duel.mjs";
 
+test("API 성능 지표 권한, 기간, 백분위수, 오류 분리 및 만료",async t=>{
+  const {db}=await localDuel();
+  t.after(()=>db.close());
+  await db.exec("create role service_role");
+  await db.exec(await readFile("supabase/migrations/036_api_performance.sql","utf8"));
+  const report=async hours=>(await db.query("select api_performance($1) as stats",[hours])).rows[0].stats;
+  for(const role of ["anon","authenticated"]) {
+    await db.exec("set role "+role);
+    await assert.rejects(report(1),{code:"42501"});
+    await assert.rejects(db.query("select record_api_sample('health',200,1,1)"),{code:"42501"});
+    await db.exec("reset role");
+  }
+  assert.deepEqual(await report(1),{routes:[],trend:[]});
+  await db.exec(`insert into duel.api_samples values
+    (now()-interval '31 days','health',200,1,1),
+    (now()-interval '2 hours','register',400,1,null);
+    set role service_role;
+    select record_api_sample('health',200,1,1);
+    select record_api_sample('presence',case i when 1 then 403 when 2 then 503 else 204 end,i,
+      case when i>1 then 5 end) from generate_series(1,100) i;`);
+  const {routes,trend}=await report(1);
+  assert.equal(routes.length,2);
+  assert.deepEqual(routes[0].latency,[50,95,99]);
+  assert.equal(routes[0].db_p95,5);
+  assert.equal(routes[0].failures,1);
+  assert.equal(routes[0].client_errors,1);
+  assert.equal(trend.reduce((sum,row)=>sum+row.requests,0),101);
+  assert.equal((await report(24)).routes.length,3);
+  await db.exec("reset role");
+  assert.equal((await db.query("select count(*)::int as n from duel.api_samples")).rows[0].n,102);
+});
+
 test("접속자 탭 중복 제거, 페이지 이동, 종료 순서, 만료와 KST 최고치",async t=>{
   const {db}=await localDuel();
   t.after(()=>db.close());

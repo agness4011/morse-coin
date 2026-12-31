@@ -95,6 +95,14 @@ export async function POST(req:Request) {
 export async function GET(req:Request) {
   if (!authorized(req)) return reply(null,401);
   const params=new URL(req.url).searchParams;
+  if (params.has("performance")) {
+    const hours=Number(params.get("performance"));
+    if (![1,24,168].includes(hours)) return reply(null,400);
+    const data=await rest("rpc/api_performance",{
+      method:"POST",body:JSON.stringify({hours}),
+    }).catch(()=>null);
+    return reply(data,data?200:503);
+  }
   if (params.get("versions")==="1") {
     const windows=comparisonWindows(params);
     if (!windows) return reply(null,400);

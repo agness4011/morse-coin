@@ -1,3 +1,4 @@
+import { measureApi } from "@/app/api/performance";
 import { timingSafeEqual } from "node:crypto";
 import { generateText, Output } from "ai";
 import { z } from "zod";
@@ -20,8 +21,8 @@ function valid(q:Question) {
       !/[<>\r\n]|https?:/i.test(text) && !new RegExp("\\b"+q.answer+"\\b","i").test(text));
 }
 
-async function rpc(name:string,body:object) {
-  const res=await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+"/rest/v1/rpc/"+name,{
+async function rpc(dbFetch:typeof fetch,name:string,body:object) {
+  const res=await dbFetch(process.env.NEXT_PUBLIC_SUPABASE_URL+"/rest/v1/rpc/"+name,{
     method:"POST",headers:{apikey:process.env.SUPABASE_SECRET_KEY!,"Content-Type":"application/json"},
     body:JSON.stringify(body),signal:AbortSignal.timeout(5000),cache:"no-store",redirect:"error",
   });
@@ -29,7 +30,11 @@ async function rpc(name:string,body:object) {
   return res.json();
 }
 
-export async function GET(request:Request) {
+export function GET(request:Request) {
+  return measureApi("cron/quiz",dbFetch=>handle(request,dbFetch));
+}
+
+async function handle(request:Request,dbFetch:typeof fetch) {
   const secret=process.env.CRON_SECRET;
   const expected=Buffer.from("Bearer "+secret);
   const actual=Buffer.from(request.headers.get("authorization")??"");
@@ -38,7 +43,7 @@ export async function GET(request:Request) {
   if(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY)
     return new Response(null,{status:503});
   try {
-    const batch:{day:string;used:string[]}|null=await rpc("claim_quiz_batch",{});
+    const batch:{day:string;used:string[]}|null=await rpc(dbFetch,"claim_quiz_batch",{});
     if(!batch) return Response.json({skipped:true});
     const start=Math.floor(Math.random()*topics.length);
     const subjects=[0,1,2,3,4].map(i=>topics[(start+i)%topics.length]);
@@ -68,7 +73,7 @@ ${JSON.stringify(candidates.map(q=>[q.ko,q.en,q.ja,q.zh]))}`,
       if(check.answers.length===candidates.length)
         items=candidates.filter((q,i)=>q.answer===check.answers[i]);
     }
-    const added=await rpc("save_quiz_batch",{batch_day:batch.day,items});
+    const added=await rpc(dbFetch,"save_quiz_batch",{batch_day:batch.day,items});
     return Response.json({added});
   }catch{
     console.error("Quiz generation failed. Check AI Gateway and quiz migrations.");

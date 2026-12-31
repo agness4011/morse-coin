@@ -19,11 +19,77 @@ const periods={"1h":"1시간","24h":"24시간","7d":"7일"};
 const pages:Record<string,string>={"/":"홈","/lesson":"레슨","/practice":"입력 연습","/duel":"대결","/chat":"랜덤 채팅","/guide":"가이드","/coin":"동전"};
 const missing="연결 확인 필요";
 
+type PerformanceReport={
+  routes:{endpoint:string;requests:number;client_errors:number;failures:number;
+    latency:number[];db_p95:number|null}[];
+  trend:(Point & {requests:number})[];
+};
+
+function ApiPerformance({token}:{token:string}) {
+  const [open,setOpen]=useState(false);
+  const [hours,setHours]=useState(1);
+  const [revision,setRevision]=useState(0);
+  return <section className="ops-ga signup-analysis">
+    <h2><button className="signup-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      API 성능 <small>{open?"접기 −":"응답 시간 · 처리량 · 오류율 ＋"}</small>
+    </button></h2>
+    {open && <>
+      <div className="ops-bar">
+        <div className="ops-tabs">{[1,24,168].map(h=><button key={h} aria-pressed={hours===h}
+          onClick={()=>setHours(h)}>{h===168?"7일":h+"시간"}</button>)}</div>
+        <button onClick={()=>setRevision(v=>v+1)}>다시 조회 ↻</button>
+      </div>
+      <ApiResults key={hours+"-"+revision} token={token} hours={hours}/>
+    </>}
+  </section>;
+}
+
+function ApiResults({token,hours}:{token:string;hours:number}) {
+  const [data,setData]=useState<PerformanceReport|null>();
+  const [rate,setRate]=useState(false);
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch("/api/admin?performance="+hours,{
+      headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal,
+    }).then(r=>r.ok?r.json():null).then(setData).catch(()=>{
+      if (!controller.signal.aborted) setData(null);
+    });
+    return ()=>controller.abort();
+  },[hours,token]);
+  if (!data) return <p role="status">{data===null?"성능 지표 조회에 실패했습니다. 다시 조회해 주세요.":"성능 지표 조회 중…"}</p>;
+  if (!data.routes.length) return <p>선택한 기간에 기록된 API 요청이 없습니다.</p>;
+  const seconds=hours===1?60:hours===24?1800:10800;
+  return <>
+    <div className="ops-tabs">
+      <button aria-pressed={!rate} onClick={()=>setRate(false)}>전체 p95</button>
+      <button aria-pressed={rate} onClick={()=>setRate(true)}>초당 요청</button>
+    </div>
+    <Plot key={String(rate)} points={rate?data.trend.map(p=>({...p,value:p.requests/seconds})):data.trend}
+      unit={rate?"RPS":"ms"} empty="기록 없음"/>
+    <small>{seconds/60}분 단위 · 기록이 있는 구간만 표시 · 구간 시작 시각 기준</small>
+    <div className="overflow-x-auto">
+      <table className="min-w-[760px]" aria-label="API별 서버 처리 시간과 오류율">
+        <thead><tr>{["API","요청","평균 RPS","p50","p95","p99","DB p95","4xx","5xx","5xx 비율"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{data.routes.map(r=><tr key={r.endpoint}>
+          <th scope="row">/api/{r.endpoint}</th><td>{n(r.requests)}</td>
+          <td>{(r.requests/(3600*hours)).toFixed(4)}</td>
+          {r.latency.map((ms,i)=><td key={i}>{n(ms)}</td>)}
+          <td>{n(r.db_p95)}</td><td>{n(r.client_errors)}</td><td>{n(r.failures)}</td>
+          <td>{(100*r.failures/r.requests).toFixed(2)}%</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <small>시간 단위 ms · DB는 요청별 Supabase REST 왕복 시간 합계이며 인증 호출은 제외합니다.
+      평균 RPS는 선택 기간 전체 기준입니다. 수집 시작 전 기간도 포함됩니다.</small>
+  </>;
+}
+
 function Plot({points,unit,empty}:{points:Point[];unit:string;empty:string}) {
   const [hover,setHover]=useState<number>();
   if (!points.length) return <div className="ops-empty">{empty}</div>;
   const peak=Math.max(...points.map(p=>p.value));
-  const high=Math.max(peak,1);
+  const high=peak||1;
+  const format=unit==="RPS"?(value:number)=>value.toFixed(4):n;
   const first=points[0].time, last=points.at(-1)!.time;
   const x=(p:Point)=>last===first?500:1000*(p.time-first)/(last-first);
   const y=(p:Point)=>165-p.value/high*150;
@@ -31,8 +97,8 @@ function Plot({points,unit,empty}:{points:Point[];unit:string;empty:string}) {
   const line=points.map(p=>x(p)+","+y(p)).join(" ");
   const label=unit==="명"?(t:number)=>new Date(t).toTimeString().slice(0,8):last-first>86400000?date:clock;
   return <div className="ops-chart">
-    <div className="ops-row"><b>{n(focus.value)} {unit}</b><span>{unit==="명"?label(focus.time):date(focus.time)}</span></div>
-    <svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label={label(first)+"부터 "+label(last)+"까지 최대 "+n(peak)+unit}
+    <div className="ops-row"><b>{format(focus.value)} {unit}</b><span>{unit==="명"?label(focus.time):date(focus.time)}</span></div>
+    <svg viewBox="0 0 1000 175" preserveAspectRatio="none" role="img" aria-label={label(first)+"부터 "+label(last)+"까지 최대 "+format(peak)+unit}
       onPointerLeave={()=>setHover(undefined)} onPointerMove={e=>{
         const rect=e.currentTarget.getBoundingClientRect();
         const cursor=1000*(e.clientX-rect.left)/rect.width;
@@ -44,7 +110,7 @@ function Plot({points,unit,empty}:{points:Point[];unit:string;empty:string}) {
       <line x1={x(focus)} x2={x(focus)} y1="5" y2="165" stroke="currentColor" vectorEffect="non-scaling-stroke"/>
       <circle cx={x(focus)} cy={y(focus)} r="5" fill="currentColor"/>
     </svg>
-    <div className="ops-row"><span>{label(first)}</span><span>MAX {n(peak)} {unit}</span><span>{label(last)}</span></div>
+    <div className="ops-row"><span>{label(first)}</span><span>MAX {format(peak)} {unit}</span><span>{label(last)}</span></div>
   </div>;
 }
 
@@ -280,6 +346,7 @@ export default function Dashboard(){
         <button onClick={()=>setRefresh(v=>v+1)} disabled={pending}>{pending?"조회 중":"새로고침 ↻"}</button></div>
       </div>
       <VersionAnalysis token={key}/>
+      <ApiPerformance token={key}/>
       <SignupAnalysis token={key} live={live}/>
       <MatchImpactAnalysis token={key} live={live}/>
       <NewsAnalysis token={key} refresh={refresh}/>

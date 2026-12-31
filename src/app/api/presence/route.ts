@@ -1,9 +1,14 @@
+import { measureApi } from "@/app/api/performance";
 import type { NextRequest } from "next/server";
 import { browserCookie, visitorPages } from "@/lib/presence";
 
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
-export async function POST(req:NextRequest) {
+export function POST(req:NextRequest) {
+  return measureApi("presence",dbFetch=>handle(req,dbFetch));
+}
+
+async function handle(req:NextRequest,dbFetch:typeof fetch) {
   const browser=req.cookies.get(browserCookie)?.value;
   if (req.headers.get("sec-fetch-site")!=="same-origin" || !browser || !uuid.test(browser))
     return new Response(null,{status:403});
@@ -16,7 +21,7 @@ export async function POST(req:NextRequest) {
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
   const apikey=process.env.SUPABASE_SECRET_KEY;
   if (!url || !apikey) return new Response(null,{status:503});
-  const res=await fetch(url+"/rest/v1/rpc/morse_presence",{
+  const res=await dbFetch(url+"/rest/v1/rpc/morse_presence",{
     method:"POST",headers:{apikey,"Content-Type":"application/json"},redirect:"error",cache:"no-store",
     body:JSON.stringify({p_browser:browser,p_tab:body.tab,p_revision:body.revision,p_page:body.page,p_focus:body.focus,
       p_member:typeof body.member==="boolean"?body.member:null}),

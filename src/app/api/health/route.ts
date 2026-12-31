@@ -1,6 +1,11 @@
+import { measureApi } from "@/app/api/performance";
 import { logger } from "@sentry/nextjs";
 
-export async function GET() {
+export function GET() {
+  return measureApi("health",handle);
+}
+
+async function handle(dbFetch:typeof fetch) {
   const started = performance.now();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
@@ -9,7 +14,7 @@ export async function GET() {
   if (url && secret) {
     try {
       // Check PostgREST and PostgreSQL without retrieving any feedback rows.
-      const response = await fetch(new URL("/rest/v1/feedback?select=id&limit=0", url), {
+      const response = await dbFetch(new URL("/rest/v1/feedback?select=id&limit=0", url), {
         method: "HEAD",
         headers: { apikey: secret },
         redirect: "error",

@@ -1,7 +1,12 @@
+import { measureApi } from "@/app/api/performance";
 import { countries, emailFor, nickPattern, userPattern } from "@/lib/member";
 import { captureMessage, logger } from "@sentry/nextjs";
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return measureApi("register",dbFetch=>handle(request,dbFetch));
+}
+
+async function handle(request: Request,dbFetch:typeof fetch) {
   const fail = (error: string, status = 400) => Response.json({error},{status});
   const unavailable = (step:string) => {
     logger.error("Registration service unavailable", {step});
@@ -30,13 +35,13 @@ export async function POST(request: Request) {
   if (!session.ok) return fail("익명 세션을 다시 확인하세요.",403);
   const user = await session.json();
   if (!user.is_anonymous) return fail("이미 가입한 계정입니다.",403);
-  const attempt = await fetch(url+"/rest/v1/rpc/morse_registration_attempt",{
+  const attempt = await dbFetch(url+"/rest/v1/rpc/morse_registration_attempt",{
     method:"POST",headers,body:"{}",signal,
   }).catch(()=>null);
   if (attempt?.status===429) return limited();
   if (!attempt?.ok) return unavailable("limit");
   if (await attempt.json() !== true) return fail("회원가입은 10분에 5회까지 시도할 수 있습니다.",429);
-  const check = await fetch(url+"/rest/v1/rpc/morse_study",{
+  const check = await dbFetch(url+"/rest/v1/rpc/morse_study",{
     method:"POST",headers,body:JSON.stringify({owner_id:user.id}),signal,
   }).catch(()=>null);
   if (check?.status===429) return limited();
